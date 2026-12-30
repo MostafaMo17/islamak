@@ -41,7 +41,10 @@ void main() {
     await p.setCalcMethod(CalcMethod.ummAlQura);
     await p.setMadhab(AsrMadhab.hanafi);
     await p.setHijriOffsetDays(-1);
-    await p.setMuadhinId('makkah');
+    await p.setMuadhin(Muadhin.afasy);
+    await p.setShowDedication(false);
+    await p.setAdhkarAutoAdvance(false);
+    await p.setReadingFontSize(28);
     await p.setPreAdhanEnabled(true);
     await p.setPreAdhanMinutes(15);
     await p.setTasbihHaptics(false);
@@ -69,7 +72,10 @@ void main() {
     expect(q.calcMethod, CalcMethod.ummAlQura);
     expect(q.madhab, AsrMadhab.hanafi);
     expect(q.hijriOffsetDays, -1);
-    expect(q.muadhinId, 'makkah');
+    expect(q.muadhin, Muadhin.afasy);
+    expect(q.showDedication, isFalse);
+    expect(q.adhkarAutoAdvance, isFalse);
+    expect(q.readingFontSize, 28);
     expect(q.preAdhanEnabled, isTrue);
     expect(q.preAdhanMinutes, 15);
     expect(q.tasbihHaptics, isFalse);
@@ -77,6 +83,35 @@ void main() {
       expect(q.prayerAdjustment(slot), slot.index + 1);
       expect(q.adhanEnabled(slot), slot == PrayerSlot.sunrise);
     }
+  });
+
+  test('exports only what was set, and restores exactly that', () async {
+    final p = await createTestPreferences();
+    await p.setThemeMode(ThemeMode.dark);
+    await p.setCityId(27);
+    final exported = p.exportAll();
+    expect(exported, {
+      PreferenceKeys.themeMode: 'dark',
+      PreferenceKeys.cityId: 27,
+    });
+    await p.setCityId(1);
+    await p.setMadhab(AsrMadhab.hanafi);
+    await p.replaceAll(PreferencesService.validate(exported));
+    expect(p.exportAll(), exported);
+  });
+
+  test('validation drops unknown keys and rejects wrong types', () {
+    expect(
+      PreferencesService.validate({
+        'some.future.key': 1,
+        PreferenceKeys.mushafFontSize: 30,
+      }),
+      {PreferenceKeys.mushafFontSize: 30.0},
+    );
+    expect(
+      () => PreferencesService.validate({PreferenceKeys.cityId: 'قنا'}),
+      throwsFormatException,
+    );
   });
 
   test('clamps out-of-range values', () async {

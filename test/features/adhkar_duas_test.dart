@@ -39,7 +39,7 @@ void main() {
         appDatabaseProvider.overrideWithValue(database),
         clockProvider.overrideWithValue(() => now),
         hapticsServiceProvider.overrideWithValue(haptics),
-        preferencesServiceProvider.overrideWithValue(
+        loadedPreferencesProvider.overrideWithValue(
           await createTestPreferences(),
         ),
       ],

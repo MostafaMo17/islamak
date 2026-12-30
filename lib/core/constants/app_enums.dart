@@ -65,9 +65,21 @@ enum AsrMadhab implements StoredEnum {
   final String labelAr;
 }
 
+enum Muadhin implements StoredEnum {
+  abdelbasset('abdelbasset', 'عبد الباسط عبد الصمد'),
+  afasy('afasy', 'مشاري راشد العفاسي'),
+  nakshabandi('nakshabandi', 'سيد النقشبندي');
+
+  const Muadhin(this.key, this.labelAr);
+
+  @override
+  final String key;
+  final String labelAr;
+}
+
 enum MushafReadingTheme implements StoredEnum {
   paper('paper', 'ورقي'),
-  sepia('sepia', 'دافئ'),
+  sepia('sepia', 'سيبيا'),
   night('night', 'ليلي');
 
   const MushafReadingTheme(this.key, this.labelAr);

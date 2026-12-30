@@ -1,10 +1,13 @@
 import 'package:sakina/core/constants/app_enums.dart';
 
-/// Storage keys. A key missing from [all] cannot be read or written, because
-/// [all] is the allow-list of the underlying cache.
+enum PreferenceType { boolean, integer, decimal, text }
+
+/// Storage keys. A key missing from [types] cannot be read or written, because
+/// they are the allow-list of the underlying cache.
 abstract final class PreferenceKeys {
   static const String themeMode = 'app.themeMode';
   static const String onboardingCompleted = 'app.onboardingCompleted';
+  static const String showDedication = 'app.showDedication';
   static const String activeFontScale = 'app.fontScale';
   static const String selectedLanguage = 'app.language';
 
@@ -36,34 +39,38 @@ abstract final class PreferenceKeys {
       'prayer.adjust.${slot.key}';
   static String adhanEnabled(PrayerSlot slot) => 'adhan.enabled.${slot.key}';
 
-  static final Set<String> all = {
-    themeMode,
-    onboardingCompleted,
-    activeFontScale,
-    selectedLanguage,
-    mushafLastPage,
-    mushafReadingTheme,
-    mushafFontSize,
-    tafsirFontSize,
-    autoScrollSpeedIdx,
-    keepScreenOn,
-    cityId,
-    gpsLat,
-    gpsLng,
-    gpsCountryCode,
-    gpsLabel,
-    calcMethod,
-    madhab,
-    hijriOffsetDays,
-    muadhinId,
-    preAdhanEnabled,
-    preAdhanMinutes,
-    tasbihHaptics,
-    adhkarAutoAdvance,
-    readingFontSize,
-    for (final slot in PrayerSlot.values) ...[
-      prayerAdjustment(slot),
-      adhanEnabled(slot),
-    ],
+  /// The type of every key, which a restored backup has to match.
+  static final Map<String, PreferenceType> types = {
+    themeMode: PreferenceType.text,
+    onboardingCompleted: PreferenceType.boolean,
+    showDedication: PreferenceType.boolean,
+    activeFontScale: PreferenceType.decimal,
+    selectedLanguage: PreferenceType.text,
+    mushafLastPage: PreferenceType.integer,
+    mushafReadingTheme: PreferenceType.text,
+    mushafFontSize: PreferenceType.decimal,
+    tafsirFontSize: PreferenceType.decimal,
+    autoScrollSpeedIdx: PreferenceType.integer,
+    keepScreenOn: PreferenceType.boolean,
+    cityId: PreferenceType.integer,
+    gpsLat: PreferenceType.decimal,
+    gpsLng: PreferenceType.decimal,
+    gpsCountryCode: PreferenceType.text,
+    gpsLabel: PreferenceType.text,
+    calcMethod: PreferenceType.text,
+    madhab: PreferenceType.text,
+    hijriOffsetDays: PreferenceType.integer,
+    muadhinId: PreferenceType.text,
+    preAdhanEnabled: PreferenceType.boolean,
+    preAdhanMinutes: PreferenceType.integer,
+    tasbihHaptics: PreferenceType.boolean,
+    adhkarAutoAdvance: PreferenceType.boolean,
+    readingFontSize: PreferenceType.decimal,
+    for (final slot in PrayerSlot.values) ...{
+      prayerAdjustment(slot): PreferenceType.integer,
+      adhanEnabled(slot): PreferenceType.boolean,
+    },
   };
+
+  static final Set<String> all = types.keys.toSet();
 }

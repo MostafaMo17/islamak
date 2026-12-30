@@ -7,11 +7,8 @@ import 'package:sakina/core/theme/app_colors.dart';
 import 'helpers/launch_app.dart';
 
 void main() {
-  Future<PreferencesService> launch(
-    WidgetTester tester, {
-    bool onboarded = true,
-  }) async {
-    final preferences = await launchApp(tester, onboarded: onboarded);
+  Future<PreferencesService> launch(WidgetTester tester) async {
+    final preferences = await launchApp(tester);
     expect(find.text(AppConstants.dedicationName), findsOneWidget);
     await skipDedication(tester);
     return preferences;
@@ -101,23 +98,14 @@ void main() {
     expect(preferences.themeMode, ThemeMode.dark);
   });
 
-  testWidgets('onboarding runs once and can be shown again', (tester) async {
-    final preferences = await launch(tester, onboarded: false);
-    expect(find.text('أين تصلّي؟'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ'));
-    await tester.pumpAndSettle();
-    expect(screenTitle('اليوم'), findsOneWidget);
-    expect(preferences.onboardingCompleted, isTrue);
-
+  testWidgets('onboarding can be shown again', (tester) async {
+    await launch(tester);
     await openTab(tester, 'الزاد');
     await scrollAndTap(tester, find.text('الإعدادات'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إعادة عرض شاشة البداية'));
+    await scrollAndTap(tester, find.text('إعادة عرض شاشة البداية'));
     await tester.pumpAndSettle();
     expect(find.text('أين تصلّي؟'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 }

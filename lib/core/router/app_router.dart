@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/router/main_shell_scaffold.dart';
+import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/features/adhkar/adhkar.dart';
 import 'package:sakina/features/fiqh/fiqh.dart';
 import 'package:sakina/features/home/home.dart';
@@ -26,7 +26,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppConstants.showDedicationOnLaunch
+    initialLocation: ref.read(preferencesServiceProvider).showDedication
         ? AppRoutes.dedication
         : AppRoutes.home,
     debugLogDiagnostics: kDebugMode,
@@ -113,7 +113,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   _child(AppRoutes.khatmah, const KhatmahScreen()),
                   _child(AppRoutes.fiqh, const FiqhScreen()),
                   _child(AppRoutes.sadaqah, const SadaqahScreen()),
-                  _child(AppRoutes.settings, const SettingsScreen()),
+                  _child(
+                    AppRoutes.settings,
+                    const SettingsScreen(),
+                    routes: [
+                      _child(
+                        AppRoutes.batteryGuide,
+                        const BatteryGuideScreen(),
+                      ),
+                      _child(AppRoutes.backup, const BackupScreen()),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -130,13 +140,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// A route one level below a tab. go_router wants only the last segment.
+/// A route one level below its parent. go_router wants only the last segment.
 GoRoute _child(
   String location,
   Widget screen, {
   GlobalKey<NavigatorState>? navigatorKey,
+  List<RouteBase> routes = const [],
 }) => GoRoute(
   path: location.split('/').last,
   parentNavigatorKey: navigatorKey,
   builder: (_, _) => screen,
+  routes: routes,
 );

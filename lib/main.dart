@@ -8,7 +8,7 @@ Future<void> main() async {
   final preferences = await PreferencesService.create();
   runApp(
     ProviderScope(
-      overrides: [preferencesServiceProvider.overrideWithValue(preferences)],
+      overrides: [loadedPreferencesProvider.overrideWithValue(preferences)],
       child: const App(),
     ),
   );

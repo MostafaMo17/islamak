@@ -56,13 +56,13 @@ final class PrayerSettings {
 
 final class AdhanSettings {
   const AdhanSettings({
-    required this.muadhinId,
+    required this.muadhin,
     required this.enabledSlots,
     required this.preAdhanEnabled,
     required this.preAdhanMinutes,
   });
 
-  final String muadhinId;
+  final Muadhin muadhin;
   final Set<PrayerSlot> enabledSlots;
   final bool preAdhanEnabled;
   final int preAdhanMinutes;

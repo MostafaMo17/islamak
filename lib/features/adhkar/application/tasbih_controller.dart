@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/services/haptics_service.dart';
+import 'package:sakina/core/storage/data_revision.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/core/utils/clock.dart';
 import 'package:sakina/features/adhkar/data/drift_adhkar_repositories.dart';
@@ -39,7 +40,10 @@ class TasbihController extends AsyncNotifier<TasbihState> {
   TasbihRepository get _repository => ref.read(tasbihRepositoryProvider);
 
   @override
-  Future<TasbihState> build() => ref.watch(tasbihRepositoryProvider).load();
+  Future<TasbihState> build() {
+    ref.watch(dataRevisionProvider);
+    return ref.watch(tasbihRepositoryProvider).load();
+  }
 
   Future<void> increment() {
     final session = _updateActive(

@@ -14,17 +14,25 @@ Future<void> showCityPicker(BuildContext context) => showAppBottomSheet<void>(
   context,
   title: 'اختر مدينتك',
   fullHeight: true,
-  builder: (_) => const _CityPicker(),
+  builder: (context) => CityPicker(onSelected: () => Navigator.pop(context)),
 );
 
-class _CityPicker extends ConsumerStatefulWidget {
-  const _CityPicker();
+/// Search field, a few suggestions and the list. Choosing saves at once. Needs a
+/// bounded height.
+class CityPicker extends ConsumerStatefulWidget {
+  const CityPicker({this.onSelected, super.key});
+
+  /// Called after the choice has been saved.
+  final VoidCallback? onSelected;
 
   @override
-  ConsumerState<_CityPicker> createState() => _CityPickerState();
+  ConsumerState<CityPicker> createState() => _CityPickerState();
 }
 
-class _CityPickerState extends ConsumerState<_CityPicker> {
+class _CityPickerState extends ConsumerState<CityPicker> {
+  /// Qena, Cairo, Alexandria and Makkah in `cities.json`.
+  static const List<int> _suggestedIds = [27, 1, 3, 100];
+
   String _query = '';
 
   /// Shown while the next search runs, so the list does not blink.
@@ -33,7 +41,7 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
   Future<void> _select(City city) async {
     unawaited(ref.read(hapticsServiceProvider).selection());
     await ref.read(prayerSettingsControllerProvider.notifier).selectCity(city);
-    if (mounted) Navigator.pop(context);
+    if (mounted) widget.onSelected?.call();
   }
 
   @override
@@ -51,6 +59,22 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
+        if (_query.trim().isEmpty && cities != null)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final id in _suggestedIds)
+                  for (final city in cities)
+                    if (city.id == id)
+                      ActionChip(
+                        label: Text(city.nameAr),
+                        onPressed: () => _select(city),
+                      ),
+              ],
+            ),
+          ),
         Expanded(
           child: search.hasError
               ? Center(

@@ -22,7 +22,6 @@ abstract final class AppConstants {
 
   static const int maxHijriOffsetDays = 2;
   static const int maxPrayerAdjustmentMinutes = 30;
-  static const String defaultMuadhinId = 'default';
   static const int defaultPreAdhanMinutes = 10;
 
   // --- Dedication (sadaqah jariyah) ---

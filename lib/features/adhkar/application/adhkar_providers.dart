@@ -5,6 +5,7 @@ import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_dataset.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
 import 'package:sakina/core/services/haptics_service.dart';
+import 'package:sakina/core/storage/data_revision.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/core/utils/clock.dart';
 import 'package:sakina/features/adhkar/data/drift_adhkar_repositories.dart';
@@ -49,8 +50,12 @@ final adhkarCountsProvider =
 /// Counts in memory first and saves each tap right after, like the tasbih.
 class AdhkarCountsController extends AsyncNotifier<Map<int, int>> {
   @override
-  Future<Map<int, int>> build() =>
-      ref.watch(adhkarRepositoryProvider).countsOn(ref.watch(todayProvider));
+  Future<Map<int, int>> build() {
+    ref.watch(dataRevisionProvider);
+    return ref
+        .watch(adhkarRepositoryProvider)
+        .countsOn(ref.watch(todayProvider));
+  }
 
   /// Counts one repetition, stopping at the target. Returns whether this one
   /// completed the dhikr.

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/app.dart';
@@ -23,6 +24,7 @@ Future<PreferencesService> launchApp(
   AppDatabase? database,
   DateTime Function()? clock,
   HapticsService? haptics,
+  List<Override> overrides = const [],
 }) async {
   tester.view
     ..physicalSize = size * 3
@@ -44,11 +46,12 @@ Future<PreferencesService> launchApp(
       bundle: FakeAssetBundle(assets),
       child: ProviderScope(
         overrides: [
-          preferencesServiceProvider.overrideWithValue(store),
+          loadedPreferencesProvider.overrideWithValue(store),
           appDatabaseProvider.overrideWithValue(database),
           if (clock != null) clockProvider.overrideWithValue(clock),
           if (haptics != null)
             hapticsServiceProvider.overrideWithValue(haptics),
+          ...overrides,
         ],
         child: const App(),
       ),

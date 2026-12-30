@@ -12,7 +12,8 @@ class AdhanSettingsController extends Notifier<AdhanSettings> {
   @override
   AdhanSettings build() => _read(ref.watch(preferencesServiceProvider));
 
-  Future<void> setMuadhin(String id) => _save((p) => p.setMuadhinId(id));
+  Future<void> setMuadhin(Muadhin muadhin) =>
+      _save((p) => p.setMuadhin(muadhin));
 
   Future<void> setAdhanEnabled(PrayerSlot slot, bool enabled) =>
       _save((p) => p.setAdhanEnabled(slot, enabled));
@@ -30,7 +31,7 @@ class AdhanSettingsController extends Notifier<AdhanSettings> {
   }
 
   static AdhanSettings _read(PreferencesService p) => AdhanSettings(
-    muadhinId: p.muadhinId,
+    muadhin: p.muadhin,
     enabledSlots: PrayerSlot.values.where(p.adhanEnabled).toSet(),
     preAdhanEnabled: p.preAdhanEnabled,
     preAdhanMinutes: p.preAdhanMinutes,

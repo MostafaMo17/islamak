@@ -2,13 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/storage/data_revision.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Overridden in `main()` once the store has been loaded.
-final preferencesServiceProvider = Provider<PreferencesService>(
-  (ref) => throw StateError('preferencesServiceProvider must be overridden'),
+/// The settings loaded before the first frame. Overridden in `main()`.
+final loadedPreferencesProvider = Provider<PreferencesService>(
+  (ref) => throw StateError('loadedPreferencesProvider must be overridden'),
 );
+
+/// What everything reads settings from. Restoring a backup makes it emit again,
+/// so every controller built on it reloads.
+final preferencesServiceProvider = Provider<PreferencesService>((ref) {
+  ref.watch(dataRevisionProvider);
+  return PreferencesService._(ref.watch(loadedPreferencesProvider)._store);
+});
 
 /// Typed access to lightweight settings. Reads are synchronous (cached);
 /// anything larger or relational belongs in the database.
@@ -26,6 +34,45 @@ class PreferencesService {
 
   final SharedPreferencesWithCache _store;
 
+  // --- Backup ---
+
+  /// Every setting the user has changed.
+  Map<String, Object> exportAll() => {
+    for (final key in PreferenceKeys.all) key: ?_store.get(key),
+  };
+
+  /// Checks exported settings. Keys this version does not know are dropped; a
+  /// value of the wrong type throws a [FormatException].
+  static Map<String, Object> validate(Map<String, Object?> exported) => {
+    for (final MapEntry(:key, :value) in PreferenceKeys.types.entries)
+      if (exported[key] case final stored?)
+        key: switch ((value, stored)) {
+          (PreferenceType.boolean, final bool v) => v,
+          (PreferenceType.integer, final int v) => v,
+          (PreferenceType.decimal, final num v) => v.toDouble(),
+          (PreferenceType.text, final String v) => v,
+          _ => throw FormatException('Setting $key has the wrong type'),
+        },
+  };
+
+  /// Replaces all settings with [settings], which must have passed [validate].
+  Future<void> replaceAll(Map<String, Object> settings) async {
+    for (final key in PreferenceKeys.all) {
+      switch (settings[key]) {
+        case null:
+          await _store.remove(key);
+        case final bool value:
+          await _store.setBool(key, value);
+        case final int value:
+          await _store.setInt(key, value);
+        case final double value:
+          await _store.setDouble(key, value);
+        case final Object value:
+          await _store.setString(key, value as String);
+      }
+    }
+  }
+
   // --- App state ---
 
   ThemeMode get themeMode {
@@ -41,6 +88,13 @@ class PreferencesService {
 
   Future<void> setOnboardingCompleted(bool value) =>
       _store.setBool(PreferenceKeys.onboardingCompleted, value);
+
+  bool get showDedication =>
+      _store.getBool(PreferenceKeys.showDedication) ??
+      AppConstants.showDedicationOnLaunch;
+
+  Future<void> setShowDedication(bool value) =>
+      _store.setBool(PreferenceKeys.showDedication, value);
 
   double get activeFontScale =>
       _store.getDouble(PreferenceKeys.activeFontScale) ?? 1;
@@ -168,12 +222,14 @@ class PreferencesService {
 
   // --- Adhan ---
 
-  String get muadhinId =>
-      _store.getString(PreferenceKeys.muadhinId) ??
-      AppConstants.defaultMuadhinId;
+  Muadhin get muadhin => enumFromKey(
+    Muadhin.values,
+    _store.getString(PreferenceKeys.muadhinId),
+    Muadhin.abdelbasset,
+  );
 
-  Future<void> setMuadhinId(String value) =>
-      _store.setString(PreferenceKeys.muadhinId, value);
+  Future<void> setMuadhin(Muadhin value) =>
+      _store.setString(PreferenceKeys.muadhinId, value.key);
 
   bool adhanEnabled(PrayerSlot slot) =>
       _store.getBool(PreferenceKeys.adhanEnabled(slot)) ?? slot.isPrayer;

@@ -262,7 +262,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
-          preferencesServiceProvider.overrideWithValue(
+          loadedPreferencesProvider.overrideWithValue(
             await createTestPreferences(),
           ),
         ],

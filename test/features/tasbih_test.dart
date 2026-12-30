@@ -51,7 +51,7 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
           hapticsServiceProvider.overrideWithValue(haptics),
-          preferencesServiceProvider.overrideWithValue(
+          loadedPreferencesProvider.overrideWithValue(
             await createTestPreferences(),
           ),
         ],
