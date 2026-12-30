@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.islamak.app.platform.systemService
+import com.islamak.app.widget.NextPrayerWidgetProvider
 
 /** Turns the stored schedule into Android alarms. */
 object AdhanAlarmScheduler {
@@ -23,11 +24,17 @@ object AdhanAlarmScheduler {
     fun cancelSchedule(context: Context) {
         cancelAlarms(context)
         AdhanPrefsStore(context).clearSchedule()
+        NextPrayerWidgetProvider.refresh(context)
     }
 
     /** After a restart, a clock change or an app update. Needs no Flutter. */
     fun rescheduleAllFromPrefs(context: Context) {
         cancelAlarms(context)
+        setAlarms(context)
+        NextPrayerWidgetProvider.refresh(context)
+    }
+
+    private fun setAlarms(context: Context) {
         val store = AdhanPrefsStore(context)
         val schedule = store.loadSchedule() ?: return
         val now = System.currentTimeMillis()

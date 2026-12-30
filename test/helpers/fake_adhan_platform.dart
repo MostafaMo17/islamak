@@ -20,6 +20,8 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
     AppFailure(AppFailureKind.permissionDenied),
   );
 
+  bool hasCompassSensor = false;
+
   final StreamController<void> _previewStopped = StreamController.broadcast();
 
   static AdhanPermissions permissionsWith({
@@ -123,6 +125,9 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
   @override
   Future<Result<void>> openLocationSettings() async =>
       _done('openLocationSettings', null);
+
+  @override
+  Future<Result<bool>> hasCompass() async => Ok(hasCompassSensor);
 
   @override
   Future<Result<void>> setKeepScreenOn(bool enabled) async {

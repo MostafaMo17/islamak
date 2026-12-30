@@ -3,6 +3,7 @@ package com.islamak.app.adhan
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.islamak.app.widget.NextPrayerWidgetProvider
 
 class AdhanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -18,6 +19,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             }
             ACTION_REMINDER -> if (!isLate) AdhanNotifications.showReminder(context, alert)
         }
+        // Last: nothing may come before the adhan itself.
+        NextPrayerWidgetProvider.refresh(context)
     }
 
     companion object {

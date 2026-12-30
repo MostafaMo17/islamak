@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/router/app_routes.dart';
+import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
@@ -43,16 +44,7 @@ class QiblaScreen extends ConsumerWidget {
 class _QiblaCompass extends ConsumerWidget {
   const _QiblaCompass(this.state);
 
-  /// How close counts as facing the qibla, in degrees.
-  static const double _tolerance = 4;
-
   final QiblaState state;
-
-  /// Difference between two directions, from 0 to 180.
-  static double _angleBetween(double a, double b) {
-    final difference = (a - b).abs() % 360;
-    return difference > 180 ? 360 - difference : difference;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,9 +52,12 @@ class _QiblaCompass extends ConsumerWidget {
     final reading = state.hasCompass
         ? ref.watch(compassReadingProvider).value
         : null;
-    final isFacing =
-        reading != null &&
-        _angleBetween(reading.heading, state.bearing) <= _tolerance;
+    final isFacing = state.hasCompass && ref.watch(isFacingQiblaProvider);
+    if (state.hasCompass) {
+      ref.listen(isFacingQiblaProvider, (wasFacing, isFacing) {
+        if (isFacing) ref.read(hapticsServiceProvider).success();
+      });
+    }
     final degrees = '${state.bearing.round()}°'.toArabicDigits();
     final placeName = state.placeName;
     return Column(
@@ -102,7 +97,7 @@ class _QiblaCompass extends ConsumerWidget {
           const _Tip(
             icon: Icons.explore_off_outlined,
             text:
-                'البوصلة الحية غير متاحة الآن. اجعل أعلى الهاتف نحو الشمال، ثم '
+                'هاتفك بلا بوصلة. اجعل أعلى الهاتف نحو الشمال، ثم '
                 'اتبع السهم الذهبي.',
           )
         else

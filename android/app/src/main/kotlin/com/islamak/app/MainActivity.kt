@@ -13,12 +13,14 @@ import com.islamak.app.adhan.AdhanPrefsStore
 import com.islamak.app.adhan.AdhanSchedule
 import com.islamak.app.adhan.AdhanVoices
 import com.islamak.app.adhan.ScheduledPrayer
+import com.islamak.app.compass.CompassStreamHandler
 import com.islamak.app.platform.CustomAudioPicker
 import com.islamak.app.platform.FileSharer
 import com.islamak.app.platform.LocationFinder
 import com.islamak.app.platform.PermissionHelper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
@@ -33,6 +35,7 @@ class MainActivity : FlutterActivity() {
     private lateinit var audioPicker: CustomAudioPicker
 
     private var channel: MethodChannel? = null
+    private var compass: CompassStreamHandler? = null
     private var preview: AdhanPlayer? = null
     private var previewFocus: AdhanAudioFocus? = null
     private var shownAlert: AdhanAlert? = null
@@ -43,7 +46,12 @@ class MainActivity : FlutterActivity() {
         locationFinder = LocationFinder(this, permissions)
         audioPicker = CustomAudioPicker(this)
 
-        val newChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.islamak/adhan")
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        val newCompass = CompassStreamHandler(this)
+        EventChannel(messenger, "com.islamak/compass").setStreamHandler(newCompass)
+        compass = newCompass
+
+        val newChannel = MethodChannel(messenger, "com.islamak/adhan")
         newChannel.setMethodCallHandler { call, result -> onMethodCall(call, result) }
         channel = newChannel
     }
@@ -51,6 +59,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         channel?.setMethodCallHandler(null)
         channel = null
+        compass?.onCancel(null)
+        compass = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -64,6 +74,16 @@ class MainActivity : FlutterActivity() {
         if (alert === shownAlert) return
         shownAlert = alert
         startActivity(Intent(this, AdhanAlertActivity::class.java))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        compass?.resume()
+    }
+
+    override fun onPause() {
+        compass?.pause()
+        super.onPause()
     }
 
     override fun onStop() {
@@ -135,6 +155,7 @@ class MainActivity : FlutterActivity() {
             )
             "openLocationSettings" -> answer(result) { permissions.openLocationSettings() }
 
+            "hasCompass" -> result.success(compass?.isAvailable == true)
             "setKeepScreenOn" -> answer(result) {
                 val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (call.argument<Boolean>("enabled") == true) window.addFlags(flag) else window.clearFlags(flag)

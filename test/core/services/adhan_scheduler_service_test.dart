@@ -60,6 +60,7 @@ void main() {
     await service.clearCustomAdhanAudio(),
     await service.getCurrentLocation(),
     await service.openLocationSettings(),
+    await service.hasCompass(),
     await service.setKeepScreenOn(true),
     await share.sharePng(Uint8List(1), fileName: 'a.png'),
     await share.shareJson('{}', fileName: 'a.json'),
@@ -101,11 +102,12 @@ void main() {
       return null;
     });
     await callAll();
-    expect({for (final call in calls) call.method}, hasLength(19));
+    expect({for (final call in calls) call.method}, hasLength(20));
 
     const root = 'android/app/src/main/kotlin/com/islamak/app';
     final activity = File('$root/MainActivity.kt').readAsStringSync();
     expect(activity, contains('"${AppConstants.nativeChannel}"'));
+    expect(activity, contains('"${AppConstants.compassChannel}"'));
     for (final call in calls) {
       expect(activity, contains('"${call.method}" ->'), reason: call.method);
       for (final name

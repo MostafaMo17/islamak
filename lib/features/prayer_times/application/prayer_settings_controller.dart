@@ -19,7 +19,12 @@ class PrayerSettingsController extends Notifier<PrayerSettings> {
     await p.setCalcMethod(city.defaultCalcMethod);
   });
 
-  Future<void> useGpsLocation(PrayerLocation location) => _save((p) async {
+  /// Keeps the current method when [calcMethod] is `null`.
+  Future<void> useGpsLocation(
+    PrayerLocation location, {
+    CalcMethod? calcMethod,
+  }) => _save((p) async {
+    if (calcMethod != null) await p.setCalcMethod(calcMethod);
     await p.setGpsLat(location.latitude);
     await p.setGpsLng(location.longitude);
     await p.setGpsCountryCode(location.countryCode);

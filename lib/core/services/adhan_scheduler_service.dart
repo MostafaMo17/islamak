@@ -193,6 +193,8 @@ abstract interface class AdhanSchedulerService {
   Future<Result<DeviceLocation>> getCurrentLocation();
   Future<Result<void>> openLocationSettings();
 
+  /// Whether the phone can tell where north is.
+  Future<Result<bool>> hasCompass();
   Future<Result<void>> setKeepScreenOn(bool enabled);
 }
 
@@ -281,6 +283,10 @@ class MethodChannelAdhanSchedulerService implements AdhanSchedulerService {
   @override
   Future<Result<void>> openLocationSettings() =>
       _native.run('openLocationSettings');
+
+  @override
+  Future<Result<bool>> hasCompass() =>
+      _native.call('hasCompass', (reply) => reply == true);
 
   @override
   Future<Result<void>> setKeepScreenOn(bool enabled) =>

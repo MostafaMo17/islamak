@@ -13,7 +13,8 @@ import 'package:sakina/features/prayer_times/application/prayer_times_providers.
 import 'package:sakina/features/prayer_times/domain/prayer_calendar.dart';
 import 'package:sakina/features/prayer_times/domain/prayer_settings.dart';
 
-/// The prayers of the next [days] days, from [now] on.
+/// Every prayer of [days] days, from the beginning of today. The native side
+/// skips what is over, but the home screen widget needs the date of today.
 AdhanSchedulePayload buildAdhanSchedule({
   required PrayerCalendar calendar,
   required AdhanSettings settings,
@@ -29,7 +30,7 @@ AdhanSchedulePayload buildAdhanSchedule({
     final dateLabel = HijriFormatter.format(day, offsetDays: hijriOffsetDays);
     for (final slot in PrayerSlot.values) {
       final time = times[slot];
-      if (!slot.isPrayer || !time.isAfter(now)) continue;
+      if (!slot.isPrayer) continue;
       prayers.add(
         ScheduledPrayer(
           slot: slot,

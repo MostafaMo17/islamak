@@ -91,7 +91,20 @@ class _PermissionRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleSmall),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    if (!isGranted)
+                      Text(
+                        'مطلوب',
+                        style: theme.textTheme.labelSmall!.copyWith(
+                          color: scheme.tertiary,
+                        ),
+                      ),
+                  ],
+                ),
                 Text(reason, style: theme.textTheme.bodySmall),
               ],
             ),

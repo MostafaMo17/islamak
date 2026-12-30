@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
+import 'package:sakina/features/prayer_times/application/gps_location_controller.dart';
 import 'package:sakina/features/prayer_times/application/prayer_settings_controller.dart';
 import 'package:sakina/features/prayer_times/application/prayer_times_providers.dart';
 import 'package:sakina/features/prayer_times/domain/city.dart';
@@ -59,6 +61,7 @@ class _CityPickerState extends ConsumerState<CityPicker> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
+        _GpsTile(onDetected: () => widget.onSelected?.call()),
         if (_query.trim().isEmpty && cities != null)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -104,6 +107,63 @@ class _CityPickerState extends ConsumerState<CityPicker> {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Finds the place by itself. Asks for the location permission when tapped.
+class _GpsTile extends ConsumerWidget {
+  const _GpsTile({required this.onDetected});
+
+  final VoidCallback onDetected;
+
+  static String _describe(AppFailure failure) => switch (failure.kind) {
+    AppFailureKind.permissionDenied =>
+      'لم يُسمح بالموقع. اختر مدينتك من القائمة.',
+    AppFailureKind.serviceDisabled =>
+      'الموقع مغلق في الهاتف. اضغط هنا لتشغيله.',
+    _ => 'تعذّر تحديد الموقع. حاول مرة أخرى أو اختر مدينتك.',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final search = ref.watch(gpsLocationControllerProvider);
+    final controller = ref.read(gpsLocationControllerProvider.notifier);
+    final gpsLabel = ref.watch(
+      prayerSettingsControllerProvider.select(
+        (s) => s.cityId == null ? s.gpsLocation?.label : null,
+      ),
+    );
+    final failure = search.failure;
+    final subtitle = search.isSearching
+        ? 'جارٍ تحديد موقعك…'
+        : failure != null
+        ? _describe(failure)
+        : gpsLabel;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      leading: Icon(Icons.my_location, color: scheme.primary),
+      title: const Text('تحديد موقعي تلقائيًا'),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: search.isSearching
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : gpsLabel != null && failure == null
+          ? Icon(Icons.check, color: scheme.primary)
+          : null,
+      onTap: search.isSearching
+          ? null
+          : () async {
+              if (failure?.kind == AppFailureKind.serviceDisabled) {
+                await controller.openLocationSettings();
+                ref.invalidate(gpsLocationControllerProvider);
+              } else if (await controller.detect()) {
+                if (context.mounted) onDetected();
+              }
+            },
     );
   }
 }
