@@ -24,7 +24,6 @@ dependencies:
   uuid: ^4.7.0
   material_ui: ^1.14.0
   timezone: ^0.11.2
-  share_plus: ^13.3.1
   file_selector: ^1.1.0
 
 dev_dependencies:

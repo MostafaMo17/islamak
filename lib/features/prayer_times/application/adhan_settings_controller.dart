@@ -24,6 +24,9 @@ class AdhanSettingsController extends Notifier<AdhanSettings> {
   Future<void> setPreAdhanMinutes(int minutes) =>
       _save((p) => p.setPreAdhanMinutes(minutes));
 
+  Future<void> setRespectSilentMode(bool enabled) =>
+      _save((p) => p.setRespectSilentMode(enabled));
+
   Future<void> _save(Future<void> Function(PreferencesService) write) async {
     final preferences = ref.read(preferencesServiceProvider);
     await write(preferences);
@@ -35,5 +38,6 @@ class AdhanSettingsController extends Notifier<AdhanSettings> {
     enabledSlots: PrayerSlot.values.where(p.adhanEnabled).toSet(),
     preAdhanEnabled: p.preAdhanEnabled,
     preAdhanMinutes: p.preAdhanMinutes,
+    respectSilentMode: p.respectSilentMode,
   );
 }

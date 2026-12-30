@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#163244</color>
+
+    <!-- Same values as AppColors in Dart. -->
+    <color name="lapis">#163244</color>
+    <color name="midnight">#0D1318</color>
+    <color name="antique_gold">#C4A05A</color>
+    <color name="champagne_gold">#D8B779</color>
+    <color name="night_text">#EFECE4</color>
+    <color name="night_text_muted">#9AA6B0</color>
+    <color name="ivory">#F8F5EE</color>
 </resources>

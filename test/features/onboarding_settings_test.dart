@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
@@ -31,6 +30,7 @@ class _FakeShare implements ShareService {
   Future<Result<void>> sharePng(
     Uint8List bytes, {
     required String fileName,
+    String? text,
   }) async => const Err(AppFailure(AppFailureKind.unsupported));
 }
 
@@ -59,10 +59,12 @@ void main() {
       await tester.tap(next);
       await tester.pumpAndSettle();
 
-      final afasy = find.text('مشاري راشد العفاسي');
+      final afasy = find.text('الشيخ مشاري راشد العفاسي');
       expect(Directionality.of(tester.element(afasy)), TextDirection.rtl);
       await tester.tap(afasy);
-      await tester.tap(find.text('تذكير قبل الأذان'));
+      await tester.ensureVisible(find.text('تنبيه قبل الأذان'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تنبيه قبل الأذان'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('ابدأ'));
       await tester.pumpAndSettle();
@@ -165,26 +167,12 @@ void main() {
       expect(screenTitle('اليوم'), findsOneWidget);
     });
 
-    testWidgets('the battery guide is safe without the native side', (
-      tester,
-    ) async {
-      const channel = MethodChannel(AppConstants.adhanChannel);
-      final messenger = tester.binding.defaultBinaryMessenger
-        ..setMockMethodCallHandler(
-          channel,
-          (_) => throw MissingPluginException(),
-        );
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      await open(tester, screen: 'الأذان والبطارية');
-      await scrollAndTap(
-        tester,
-        find.text('استثناء التطبيق من توفير البطارية'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('غير متاح في هذه النسخة'), findsOneWidget);
+    testWidgets('the battery guide explains each phone', (tester) async {
+      await open(tester, screen: 'إرشادات البطارية');
       await scrollAndTap(tester, find.text('سامسونج'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(find.textContaining('وضع السكون'), findsOneWidget);
     });
 
     testWidgets('a backup goes out as a file and comes back', (tester) async {

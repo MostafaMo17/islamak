@@ -1,49 +1,44 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:sakina/core/services/native_channel.dart';
 
 final shareServiceProvider = Provider<ShareService>(
-  (ref) => const SystemShareService(),
+  (ref) => NativeShareService(ref.watch(nativeChannelProvider)),
 );
 
-/// Hands content to the system share sheet, which can also save it.
+/// Opens the Android share sheet, which can also save the file.
 abstract interface class ShareService {
-  Future<Result<void>> sharePng(Uint8List bytes, {required String fileName});
+  Future<Result<void>> sharePng(
+    Uint8List bytes, {
+    required String fileName,
+    String? text,
+  });
   Future<Result<void>> shareJson(String json, {required String fileName});
 }
 
-class SystemShareService implements ShareService {
-  const SystemShareService();
+class NativeShareService implements ShareService {
+  const NativeShareService(this._native);
+
+  final NativeChannel _native;
 
   @override
-  Future<Result<void>> sharePng(Uint8List bytes, {required String fileName}) =>
-      _share(bytes, fileName, 'image/png');
+  Future<Result<void>> sharePng(
+    Uint8List bytes, {
+    required String fileName,
+    String? text,
+  }) => _native.run('shareImageBytes', {
+    'bytes': bytes,
+    'fileName': fileName,
+    'text': text,
+  });
 
   @override
   Future<Result<void>> shareJson(String json, {required String fileName}) =>
-      _share(utf8.encode(json), fileName, 'application/json');
-
-  Future<Result<void>> _share(
-    Uint8List bytes,
-    String fileName,
-    String mimeType,
-  ) async {
-    try {
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile.fromData(bytes, mimeType: mimeType)],
-          fileNameOverrides: [fileName],
-        ),
-      );
-      return const Ok(null);
-    } on MissingPluginException {
-      return const Err(AppFailure(AppFailureKind.unsupported, 'share'));
-    } on PlatformException catch (error) {
-      return Err(AppFailure(AppFailureKind.platform, error.message));
-    }
-  }
+      _native.run('shareTextFile', {
+        'bytes': utf8.encode(json),
+        'fileName': fileName,
+      });
 }

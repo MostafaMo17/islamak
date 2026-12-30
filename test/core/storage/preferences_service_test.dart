@@ -43,6 +43,7 @@ void main() {
     await p.setHijriOffsetDays(-1);
     await p.setMuadhin(Muadhin.afasy);
     await p.setShowDedication(false);
+    await p.setRespectSilentMode(true);
     await p.setAdhkarAutoAdvance(false);
     await p.setReadingFontSize(28);
     await p.setPreAdhanEnabled(true);
@@ -74,6 +75,7 @@ void main() {
     expect(q.hijriOffsetDays, -1);
     expect(q.muadhin, Muadhin.afasy);
     expect(q.showDedication, isFalse);
+    expect(q.respectSilentMode, isTrue);
     expect(q.adhkarAutoAdvance, isFalse);
     expect(q.readingFontSize, 28);
     expect(q.preAdhanEnabled, isTrue);

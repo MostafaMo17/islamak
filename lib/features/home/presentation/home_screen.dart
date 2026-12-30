@@ -27,6 +27,8 @@ class HomeScreen extends ConsumerWidget {
       title: 'اليوم',
       children: [
         NextPrayerHero(onTap: () => context.go(AppRoutes.prayerTimes)),
+        if (AdhanPermissionNotice.isNeeded(ref))
+          const AdhanPermissionNotice.compact(),
         CalmLinkCard(
           icon: Icons.menu_book_outlined,
           title: 'أكمل وردك',

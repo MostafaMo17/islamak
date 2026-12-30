@@ -64,6 +64,12 @@ kotlin {
     }
 }
 
+dependencies {
+    // Notifications, the foreground service and file sharing. The same version
+    // the Flutter engine is built with.
+    implementation("androidx.core:core-ktx:1.13.1")
+}
+
 flutter {
     source = "../.."
 }

@@ -2,6 +2,10 @@ enum AppFailureKind {
   /// The feature has no native implementation on this platform or build.
   unsupported,
   permissionDenied,
+
+  /// Something the user has to switch on, such as location.
+  serviceDisabled,
+  notFound,
   platform,
   invalidData,
 }

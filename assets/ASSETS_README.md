@@ -1,8 +1,8 @@
 # Assets
 
 `pubspec.yaml` declares the dedication photo and `assets/data/`. Declaring a
-missing file breaks the build, so for fonts and audio add the files first, then
-their declaration.
+missing file breaks the build, so for fonts add the files first, then their
+declaration.
 
 ## Images: `assets/images/`
 
@@ -70,17 +70,24 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 | `adhkar.json`, `duas.json`, `fiqh.json` | Included starter content, to be reviewed |
 | `extra_adhkar.json`, `extra_duas.json` | Optional additions |
 
-## Adhan audio: `assets/audio/`
+## Adhan sounds: `android/app/src/main/res/raw/`
 
-One `.mp3` per muadhin: `abdelbasset.mp3`, `afasy.mp3`, `nakshabandi.mp3`. Declare the
-folder once it has files:
+The adhan rings while Flutter is not running, so its sounds are Android resources
+and not Flutter assets. Drop a file in and rebuild; nothing has to be declared.
 
-```yaml
-flutter:
-  assets:
-    - assets/audio/
-```
+| File | Voice in the app |
+|---|---|
+| `adhan_abdelbasset.mp3` | الشيخ عبد الباسط عبد الصمد |
+| `adhan_refaat.mp3` | الشيخ محمد رفعت |
+| `adhan_afasy.mp3` | الشيخ مشاري راشد العفاسي |
+| `adhan_makkah.mp3` | أذان الحرم المكي |
+| `pre_adhan_reminder.mp3` | Short sound of the reminder before the adhan |
 
-The native alarm cannot wait for Flutter, so it plays its own copies from
-`android/app/src/main/res/raw/`, named `adhan_abdelbasset.mp3` and so on. See
-[docs/ANDROID_NATIVE_SETUP.md](../docs/ANDROID_NATIVE_SETUP.md).
+- MP3, mono, 64–96 kbps, under 1.5 MB each (about two to three minutes).
+- Names exactly as above: lower case, or the Android build fails.
+- Only recordings you are allowed to distribute. This repository is public.
+
+Every file is optional. A voice without a file is marked `أضف الملف أو اختر من جهازك`.
+If it is chosen anyway, the adhan uses another voice that has a file, or else the
+alarm sound of the phone. A sound the user picks from the phone is copied into the
+app's own storage and needs nothing here.

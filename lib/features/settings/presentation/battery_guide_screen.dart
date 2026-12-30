@@ -4,12 +4,11 @@ import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
-import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
 
-/// Muadhin, and how to stop a phone from silencing the adhan to save battery.
+/// How to stop a phone from silencing the adhan to save battery.
 class BatteryGuideScreen extends ConsumerWidget {
   const BatteryGuideScreen({super.key});
 
@@ -49,10 +48,8 @@ class BatteryGuideScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return AppPage(
-      title: 'الأذان والبطارية',
+      title: 'إرشادات البطارية',
       children: [
-        const SectionHeader('صوت المؤذن'),
-        const CalmCard(padding: EdgeInsets.zero, child: AdhanPreferencesForm()),
         const SectionHeader('ليصلك الأذان في وقته'),
         CalmCard(
           child: Column(
@@ -102,9 +99,10 @@ class BatteryGuideScreen extends ConsumerWidget {
         .read(adhanSchedulerServiceProvider)
         .requestBatteryExemption();
     if (!context.mounted) return;
+    // `false` means that Android is asking right now.
+    if (result case Ok(value: false)) return;
     final message = switch (result) {
-      Ok(value: true) => 'التطبيق مستثنى من توفير البطارية.',
-      Ok(value: false) => 'لم يُستثنَ التطبيق. يمكنك المحاولة مرة أخرى.',
+      Ok() => 'التطبيق مستثنى من توفير البطارية.',
       Err(failure: AppFailure(kind: AppFailureKind.unsupported)) =>
         'هذا الزر غير متاح في هذه النسخة. اتبع الخطوات أدناه.',
       Err() => 'تعذّر فتح الإعداد. اتبع الخطوات أدناه.',

@@ -9,6 +9,7 @@ abstract final class AppRoutes {
   static const String zad = '/zad';
 
   static const String qibla = '$prayerTimes/qibla';
+  static const String adhan = '$prayerTimes/adhan';
 
   static const String adhkar = '$zad/adhkar';
   static const String tasbih = '$zad/tasbih';

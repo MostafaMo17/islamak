@@ -259,6 +259,13 @@ class PreferencesService {
   Future<void> setPreAdhanMinutes(int value) =>
       _store.setInt(PreferenceKeys.preAdhanMinutes, value);
 
+  /// Off by default: an adhan is an alarm, and rings like one.
+  bool get respectSilentMode =>
+      _store.getBool(PreferenceKeys.respectSilentMode) ?? false;
+
+  Future<void> setRespectSilentMode(bool value) =>
+      _store.setBool(PreferenceKeys.respectSilentMode, value);
+
   // --- Zad ---
 
   bool get tasbihHaptics =>

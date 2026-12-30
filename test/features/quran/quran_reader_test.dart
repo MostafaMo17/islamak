@@ -6,7 +6,6 @@ import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/error/result.dart';
-import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/services/audio_service_contract.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
@@ -14,18 +13,9 @@ import 'package:sakina/features/quran/presentation/reader/ayah_paragraph.dart';
 import 'package:sakina/features/quran/presentation/reader/mushaf_page.dart';
 import 'package:sakina/features/quran/presentation/reader/surah_reader.dart';
 
+import '../../helpers/fake_adhan_platform.dart';
 import '../../helpers/launch_app.dart';
 import '../../helpers/test_environment.dart';
-
-class _FakePlatform extends Fake implements AdhanSchedulerService {
-  final List<bool> screenLocks = [];
-
-  @override
-  Future<Result<void>> setKeepScreenOn(bool enabled) async {
-    screenLocks.add(enabled);
-    return const Ok(null);
-  }
-}
 
 class _FakeAudio extends Fake
     implements AudioServiceContract, RecitationPlayer {
@@ -46,10 +36,10 @@ class _FakeAudio extends Fake
 
 void main() {
   late AppDatabase database;
-  late _FakePlatform platform;
+  late FakeAdhanPlatform platform;
 
   setUp(() async {
-    platform = _FakePlatform();
+    platform = FakeAdhanPlatform();
     database = createTestDatabase();
     await seedBundledContent(database);
   });
@@ -70,10 +60,8 @@ void main() {
         PreferenceKeys.mushafLastPage: page,
         PreferenceKeys.mushafReadingMode: mode.key,
       },
-      overrides: [
-        adhanSchedulerServiceProvider.overrideWithValue(platform),
-        ...overrides,
-      ],
+      adhan: platform,
+      overrides: overrides,
     );
     await skipDedication(tester);
     await tester.tap(tabLabel('المصحف'));

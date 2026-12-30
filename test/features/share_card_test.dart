@@ -30,6 +30,7 @@ class _RecordingShare extends Fake implements ShareService {
   Future<Result<void>> sharePng(
     Uint8List bytes, {
     required String fileName,
+    String? text,
   }) async {
     png = bytes;
     return const Ok(null);

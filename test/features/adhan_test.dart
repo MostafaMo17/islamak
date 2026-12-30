@@ -1,0 +1,338 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/database/app_database.dart';
+import 'package:sakina/core/error/app_failure.dart';
+import 'package:sakina/core/error/result.dart';
+import 'package:sakina/core/storage/preference_keys.dart';
+import 'package:sakina/core/storage/preferences_service.dart';
+import 'package:sakina/features/prayer_times/application/adhan_schedule_sync.dart';
+import 'package:sakina/features/prayer_times/data/adhan_prayer_times_calculator.dart';
+import 'package:sakina/features/prayer_times/domain/prayer_calendar.dart';
+import 'package:sakina/features/prayer_times/domain/prayer_settings.dart';
+
+import '../helpers/fake_adhan_platform.dart';
+import '../helpers/launch_app.dart';
+import '../helpers/test_environment.dart';
+
+void main() {
+  group('buildAdhanSchedule', () {
+    const calculator = AdhanPrayerTimesCalculator();
+    final calendar = PrayerCalendar(
+      location: const PrayerLocation(
+        latitude: 30.0444,
+        longitude: 31.2357,
+        label: 'القاهرة',
+        timeZone: 'Africa/Cairo',
+      ),
+      settings: const PrayerSettings(
+        calcMethod: CalcMethod.egyptian,
+        madhab: AsrMadhab.standard,
+        hijriOffsetDays: 0,
+        adjustments: {},
+      ),
+      calculator: calculator,
+    );
+    AdhanSettings settings({Set<PrayerSlot>? enabled, bool preAdhan = false}) =>
+        AdhanSettings(
+          muadhin: Muadhin.refaat,
+          enabledSlots: enabled ?? {...PrayerSlot.values},
+          preAdhanEnabled: preAdhan,
+          preAdhanMinutes: 15,
+          respectSilentMode: true,
+        );
+    // 13:00 in Cairo: Asr is next.
+    final now = DateTime.utc(2026, 12, 30, 11);
+
+    test('covers two weeks of future prayers in order, without sunrise', () {
+      final payload = buildAdhanSchedule(
+        calendar: calendar,
+        settings: settings(),
+        hijriOffsetDays: 0,
+        now: now,
+      );
+      // Two of the five prayers of the first day are over.
+      expect(payload.prayers, hasLength(14 * 5 - 2));
+      expect(payload.prayers.first.slot, PrayerSlot.asr);
+      expect(payload.prayers.first.timeLabel, '٢:٤٦ م');
+      expect(payload.prayers.first.dateLabel, 'الأربعاء ٢١ رجب ١٤٤٨ هـ');
+      expect(
+        payload.prayers.map((p) => p.slot),
+        isNot(contains(PrayerSlot.sunrise)),
+      );
+      final times = [for (final p in payload.prayers) p.time];
+      expect(times, [...times]..sort());
+      expect(times.first.isAfter(now), isTrue);
+      expect(times.last.difference(now).inDays, 13);
+      expect((payload.city, payload.muadhin), ('القاهرة', Muadhin.refaat));
+      expect(payload.respectSilentMode, isTrue);
+      expect(payload.preAdhanMinutes, isNull);
+    });
+
+    test('keeps muted prayers for the widget, and passes the reminder on', () {
+      final payload = buildAdhanSchedule(
+        calendar: calendar,
+        settings: settings(enabled: {PrayerSlot.isha}, preAdhan: true),
+        hijriOffsetDays: -1,
+        now: now,
+      );
+      for (final prayer in payload.prayers) {
+        expect(prayer.adhanEnabled, prayer.slot == PrayerSlot.isha);
+      }
+      expect(payload.preAdhanMinutes, 15);
+      expect(payload.prayers.first.dateLabel, 'الأربعاء ٢٠ رجب ١٤٤٨ هـ');
+    });
+  });
+
+  group('app', () {
+    late AppDatabase database;
+    late FakeAdhanPlatform platform;
+    final now = DateTime.utc(2026, 12, 30, 11);
+
+    setUp(() async {
+      database = createTestDatabase();
+      await seedBundledContent(database);
+      platform = FakeAdhanPlatform();
+    });
+    tearDown(() => database.close());
+
+    Future<PreferencesService> launch(
+      WidgetTester tester, {
+      int? cityId = 1,
+      bool onboarded = true,
+    }) async {
+      final preferences = await launchApp(
+        tester,
+        database: database,
+        adhan: platform,
+        clock: () => now,
+        onboarded: onboarded,
+        preferences: {PreferenceKeys.cityId: ?cityId},
+      );
+      await skipDedication(tester);
+      await tester.pump(const Duration(seconds: 1));
+      return preferences;
+    }
+
+    Future<void> openAdhan(WidgetTester tester) async {
+      await tester.tap(tabLabel('المواقيت'));
+      await tester.pumpAndSettle();
+      await scrollAndTap(tester, find.text('الأذان'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> returnFromSettings(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('schedules at launch, after changes and on return', (
+      tester,
+    ) async {
+      await launch(tester);
+      expect(platform.schedules, hasLength(1));
+      expect(platform.schedules.last.city, 'القاهرة');
+
+      await tester.tap(tabLabel('المواقيت'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('إعدادات المواقيت'));
+      await tester.pumpAndSettle();
+      final before = platform.schedules.last.prayers.first.time;
+      final plus = find.byTooltip('زيادة العصر');
+      await tester.ensureVisible(plus);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(plus);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      // Three quick taps are one change.
+      expect(platform.schedules, hasLength(2));
+      expect(
+        platform.schedules.last.prayers.first.time.difference(before),
+        const Duration(minutes: 3),
+      );
+
+      await returnFromSettings(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(platform.schedules, hasLength(3));
+    });
+
+    testWidgets('without a city there is nothing to ring', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith(
+        notifications: false,
+      );
+      await launch(tester, cityId: null);
+      expect(platform.schedules, isEmpty);
+      expect(platform.calls, contains('cancelSchedule'));
+      expect(find.text('الأذان يحتاج إلى إذن'), findsNothing);
+    });
+
+    testWidgets('a missing permission is announced, then disappears', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith(
+        notifications: false,
+        exactAlarms: false,
+      );
+      await launch(tester);
+      await tester.tap(find.text('الأذان يحتاج إلى إذن'));
+      await tester.pumpAndSettle();
+      expect(screenTitle('الأذان'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('الإشعارات'))),
+        TextDirection.rtl,
+      );
+      expect(find.text('مفعّل'), findsNWidgets(2));
+
+      await tester.tap(find.widgetWithText(FilledButton, 'سماح'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'تفعيل'));
+      await tester.pumpAndSettle();
+      expect(
+        platform.calls,
+        containsAllInOrder([
+          'askNotificationPermission',
+          'openExactAlarmSettings',
+        ]),
+      );
+
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      await returnFromSettings(tester);
+      expect(find.text('مفعّل'), findsNWidgets(4));
+      await tester.tap(tabLabel('اليوم'));
+      await tester.pumpAndSettle();
+      expect(find.text('الأذان يحتاج إلى إذن'), findsNothing);
+    });
+
+    testWidgets('warns that a test can be late without exact alarms', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith(
+        exactAlarms: false,
+      );
+      await launch(tester);
+      await openAdhan(tester);
+      await scrollAndTap(tester, find.textContaining('قد تتأخر التجربة'));
+      expect(find.textContaining('أقفل الشاشة لترى'), findsNothing);
+    });
+
+    testWidgets('voices show what is ready and can be previewed', (
+      tester,
+    ) async {
+      platform
+        ..permissions = FakeAdhanPlatform.permissionsWith()
+        ..availableVoices = {Muadhin.makkah, Muadhin.afasy};
+      final preferences = await launch(tester);
+      await openAdhan(tester);
+      expect(find.text('جاهز'), findsNWidgets(2));
+      expect(find.text('أضف الملف أو اختر من جهازك'), findsNWidgets(2));
+
+      final play = find.byTooltip('استمع: أذان الحرم المكي');
+      final stop = find.byTooltip('إيقاف التجربة');
+      await scrollAndTap(tester, play);
+      await tester.pumpAndSettle();
+      expect(platform.calls, contains('previewAdhan makkah'));
+      expect(stop, findsOneWidget);
+      platform.endPreview();
+      await tester.pumpAndSettle();
+      expect(stop, findsNothing);
+
+      await tester.tap(play);
+      await tester.pumpAndSettle();
+      platform.calls.clear();
+      await tester.tap(find.byType(BackButton).hitTestable());
+      await tester.pumpAndSettle();
+      expect(platform.calls, contains('stopPreview'));
+      expect(preferences.muadhin, Muadhin.abdelbasset);
+    });
+
+    testWidgets('a sound from the phone is selected, and can go again', (
+      tester,
+    ) async {
+      platform
+        ..permissions = FakeAdhanPlatform.permissionsWith()
+        ..nextPick = const Err(AppFailure(AppFailureKind.invalidData));
+      final preferences = await launch(tester);
+      await openAdhan(tester);
+      final pick = find.text('اختر صوت شيخ من جهازك (MP3)');
+      await scrollAndTap(tester, pick);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('لا يمكن تشغيل هذا الملف'), findsOneWidget);
+      expect(preferences.muadhin, Muadhin.abdelbasset);
+
+      platform.nextPick = const Ok('أذان جدي');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await scrollAndTap(tester, pick);
+      await tester.pumpAndSettle();
+      expect(find.text('أذان جدي'), findsOneWidget);
+      expect(preferences.muadhin, Muadhin.custom);
+      await tester.pump(const Duration(seconds: 1));
+      expect(platform.schedules.last.muadhin, Muadhin.custom);
+
+      await scrollAndTap(tester, find.byTooltip('حذف الصوت'));
+      await tester.pumpAndSettle();
+      expect(find.text('أذان جدي'), findsNothing);
+      expect(preferences.muadhin, Muadhin.abdelbasset);
+    });
+
+    testWidgets('reminder, silent mode and tests reach the native side', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final preferences = await launch(tester);
+      await openAdhan(tester);
+      await scrollAndTap(tester, find.text('تنبيه قبل الأذان'));
+      await tester.pumpAndSettle();
+      await scrollAndTap(tester, find.text('٢٠ دقيقة'));
+      await tester.pumpAndSettle();
+      await scrollAndTap(tester, find.text('احترام الوضع الصامت للهاتف'));
+      await tester.pumpAndSettle();
+      expect(preferences.preAdhanMinutes, 20);
+      await tester.pump(const Duration(seconds: 1));
+      expect(platform.schedules.last.preAdhanMinutes, 20);
+      expect(platform.schedules.last.respectSilentMode, isTrue);
+
+      await scrollAndTap(tester, find.text('جرّب الأذان بعد ١٠ ثواني'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('أقفل الشاشة الآن'), findsOneWidget);
+      expect(platform.calls, contains('scheduleSingleTest 10'));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await scrollAndTap(tester, find.text('جرّب تنبيه ما قبل الأذان'));
+      await tester.pumpAndSettle();
+      expect(platform.calls, contains('scheduleTestPreAdhanReminder 5'));
+    });
+
+    testWidgets('onboarding offers notifications with a reason', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith(
+        notifications: false,
+      );
+      await launch(tester, cityId: null, onboarded: false);
+      await tester.tap(find.widgetWithText(ActionChip, 'القاهرة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('نحتاج إذن الإشعارات'), findsOneWidget);
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      await tester.tap(find.text('السماح بالإشعارات'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('نحتاج إذن الإشعارات'), findsNothing);
+      await tester.tap(find.text('ابدأ'));
+      await tester.pumpAndSettle();
+      expect(screenTitle('اليوم'), findsOneWidget);
+    });
+  });
+}

@@ -83,7 +83,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.prayerTimes,
                 builder: (_, _) => const PrayerTimesScreen(),
-                routes: [_child(AppRoutes.qibla, const QiblaScreen())],
+                routes: [
+                  _child(AppRoutes.qibla, const QiblaScreen()),
+                  _child(AppRoutes.adhan, const AdhanScreen()),
+                ],
               ),
             ],
           ),

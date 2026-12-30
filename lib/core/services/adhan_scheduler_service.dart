@@ -1,184 +1,288 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
-import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
+import 'package:sakina/core/services/native_channel.dart';
 
-final adhanSchedulerServiceProvider = Provider<AdhanSchedulerService>(
-  (ref) => MethodChannelAdhanSchedulerService(),
-);
+final adhanSchedulerServiceProvider = Provider<AdhanSchedulerService>((ref) {
+  final service = MethodChannelAdhanSchedulerService(
+    ref.watch(nativeChannelProvider),
+  );
+  ref.onDispose(service.dispose);
+  return service;
+});
 
-/// One exact alarm. Times cross the channel as UTC epoch milliseconds.
-final class AdhanAlarm {
-  const AdhanAlarm({required this.slot, required this.time});
+/// One prayer as the native side needs it: when, and texts ready to show.
+final class ScheduledPrayer {
+  const ScheduledPrayer({
+    required this.slot,
+    required this.time,
+    required this.timeLabel,
+    required this.dateLabel,
+    required this.adhanEnabled,
+  });
 
   final PrayerSlot slot;
   final DateTime time;
+
+  /// `٥:١٨ ص` on the clock of the chosen city.
+  final String timeLabel;
+
+  /// The Hijri date of that day.
+  final String dateLabel;
+
+  /// `false` for a muted prayer, which the home screen widget still shows.
+  final bool adhanEnabled;
 
   Map<String, Object?> toMap() => {
     'slot': slot.key,
     'label': slot.labelAr,
     'timeMillis': time.millisecondsSinceEpoch,
+    'timeLabel': timeLabel,
+    'dateLabel': dateLabel,
+    'adhanEnabled': adhanEnabled,
   };
 }
 
-/// Everything the native side needs to ring without Flutter running. It must
-/// store this payload itself so that `BOOT_COMPLETED` can re-arm the alarms.
+/// Everything the native side needs to ring without Flutter running.
 final class AdhanSchedulePayload {
   const AdhanSchedulePayload({
-    required this.alarms,
-    required this.muadhinId,
+    required this.prayers,
+    required this.city,
+    required this.muadhin,
+    required this.respectSilentMode,
     this.preAdhanMinutes,
   });
 
-  final List<AdhanAlarm> alarms;
-  final String muadhinId;
+  final List<ScheduledPrayer> prayers;
+  final String city;
+  final Muadhin muadhin;
+  final bool respectSilentMode;
 
-  /// `null` turns the pre-adhan reminder off.
+  /// `null` turns the reminder before the adhan off.
   final int? preAdhanMinutes;
 
   Map<String, Object?> toMap() => {
-    'alarms': [for (final alarm in alarms) alarm.toMap()],
-    'muadhinId': muadhinId,
+    'prayers': [for (final prayer in prayers) prayer.toMap()],
+    'city': city,
+    'muadhinId': muadhin.key,
+    'respectSilentMode': respectSilentMode,
     'preAdhanMinutes': preAdhanMinutes,
   };
 }
 
+/// What Android allows right now.
 final class AdhanPermissions {
   const AdhanPermissions({
     required this.notifications,
     required this.exactAlarms,
     required this.fullScreenIntent,
+    required this.batteryUnrestricted,
+    required this.location,
+    required this.sdkInt,
   });
 
   factory AdhanPermissions.fromMap(Map<String, Object?> map) =>
       AdhanPermissions(
-        notifications: map['notifications'] == true,
-        exactAlarms: map['exactAlarms'] == true,
-        fullScreenIntent: map['fullScreenIntent'] == true,
+        notifications: map['notifications']! as bool,
+        exactAlarms: map['exactAlarms']! as bool,
+        fullScreenIntent: map['fullScreenIntent']! as bool,
+        batteryUnrestricted: map['batteryUnrestricted']! as bool,
+        location: map['location']! as bool,
+        sdkInt: map['sdkInt']! as int,
       );
 
   final bool notifications;
+
+  /// To the minute. Without it Android may delay the adhan.
   final bool exactAlarms;
+
+  /// The adhan screen over the lock screen (a choice since Android 14).
   final bool fullScreenIntent;
+  final bool batteryUnrestricted;
+
+  /// Not needed for the adhan itself.
+  final bool location;
+  final int sdkInt;
+
+  bool get isAdhanReady =>
+      notifications && exactAlarms && fullScreenIntent && batteryUnrestricted;
+}
+
+/// Which voices have a sound file.
+final class AdhanVoices {
+  const AdhanVoices({required this.available, this.customName});
+
+  factory AdhanVoices.fromMap(Map<String, Object?> map) {
+    final keys = (map['available']! as List<Object?>).toSet();
+    return AdhanVoices(
+      available: {
+        for (final muadhin in Muadhin.values)
+          if (keys.contains(muadhin.key)) muadhin,
+      },
+      customName: map['customName'] as String?,
+    );
+  }
+
+  final Set<Muadhin> available;
+
+  /// Name of the file behind [Muadhin.custom].
+  final String? customName;
 }
 
 final class DeviceLocation {
   const DeviceLocation({
     required this.latitude,
     required this.longitude,
+    this.accuracy,
     this.countryCode,
-    this.label,
   });
+
+  factory DeviceLocation.fromMap(Map<String, Object?> map) => DeviceLocation(
+    latitude: (map['latitude']! as num).toDouble(),
+    longitude: (map['longitude']! as num).toDouble(),
+    accuracy: (map['accuracy'] as num?)?.toDouble(),
+    countryCode: map['countryCode'] as String?,
+  );
 
   final double latitude;
   final double longitude;
+
+  /// In metres.
+  final double? accuracy;
+
+  /// From the mobile network, so `null` without a SIM card.
   final String? countryCode;
-  final String? label;
 }
 
-/// Contract of the native Android adhan module.
-///
-/// No method throws when the native side is missing: it returns an [Err] with
-/// [AppFailureKind.unsupported] instead.
+/// The native Android side of the adhan, and the few other things only the
+/// activity can do. No method throws; see [NativeChannel].
 abstract interface class AdhanSchedulerService {
   /// Replaces every previously scheduled alarm.
   Future<Result<void>> scheduleAlarms(AdhanSchedulePayload payload);
   Future<Result<void>> cancelSchedule();
 
-  Future<Result<void>> scheduleSingleTest();
-  Future<Result<void>> scheduleTestPreAdhanReminder();
+  /// Rings like a real adhan after [seconds], also with the screen locked.
+  Future<Result<void>> scheduleSingleTest({int seconds = 10});
+  Future<Result<void>> scheduleTestPreAdhanReminder({int seconds = 5});
 
+  Future<Result<AdhanPermissions>> getPermissionStatus();
+
+  /// Asks once; after a refusal it opens the settings instead. Returns whether
+  /// notifications are on now.
+  Future<Result<bool>> askNotificationPermission();
+  Future<Result<void>> openExactAlarmSettings();
+  Future<Result<void>> openFullScreenIntentSettings();
+
+  /// `true` when the app is exempt already, `false` when Android now asks.
+  Future<Result<bool>> requestBatteryExemption();
+
+  Future<Result<AdhanVoices>> getAvailableVoices();
+  Future<Result<void>> previewAdhan(Muadhin muadhin);
+  Future<Result<void>> stopPreview();
+
+  /// Emits whenever a preview ends, by itself or not.
+  Stream<void> get previewStopped;
+
+  /// Lets the user choose a sound and copies it. `Ok(null)` when they cancel.
+  Future<Result<String?>> pickCustomAdhanAudio();
+  Future<Result<void>> clearCustomAdhanAudio();
+
+  /// Asks for the permission if needed. Can take up to half a minute.
   Future<Result<DeviceLocation>> getCurrentLocation();
   Future<Result<void>> openLocationSettings();
-
-  Future<Result<AdhanPermissions>> askNotificationAndExactAlarmPermissions();
-
-  /// Whether the app is exempt from battery optimisation after the request.
-  Future<Result<bool>> requestBatteryExemption();
 
   Future<Result<void>> setKeepScreenOn(bool enabled);
 }
 
 class MethodChannelAdhanSchedulerService implements AdhanSchedulerService {
-  MethodChannelAdhanSchedulerService({
-    this._channel = const MethodChannel(AppConstants.adhanChannel),
-  });
+  MethodChannelAdhanSchedulerService(this._native) {
+    _native.listen((method) async {
+      if (method == 'onPreviewStopped') _previewStopped.add(null);
+    });
+  }
 
-  final MethodChannel _channel;
+  final NativeChannel _native;
+  final StreamController<void> _previewStopped = StreamController.broadcast();
+
+  void dispose() {
+    _native.listen(null);
+    _previewStopped.close();
+  }
 
   @override
   Future<Result<void>> scheduleAlarms(AdhanSchedulePayload payload) =>
-      _run('scheduleAlarms', payload.toMap());
+      _native.run('scheduleAlarms', payload.toMap());
 
   @override
-  Future<Result<void>> cancelSchedule() => _run('cancelSchedule');
+  Future<Result<void>> cancelSchedule() => _native.run('cancelSchedule');
 
   @override
-  Future<Result<void>> scheduleSingleTest() => _run('scheduleSingleTest');
+  Future<Result<void>> scheduleSingleTest({int seconds = 10}) =>
+      _native.run('scheduleSingleTest', {'seconds': seconds});
 
   @override
-  Future<Result<void>> scheduleTestPreAdhanReminder() =>
-      _run('scheduleTestPreAdhanReminder');
+  Future<Result<void>> scheduleTestPreAdhanReminder({int seconds = 5}) =>
+      _native.run('scheduleTestPreAdhanReminder', {'seconds': seconds});
 
   @override
-  Future<Result<DeviceLocation>> getCurrentLocation() =>
-      _invoke('getCurrentLocation', null, (value) {
-        final map = _asMap(value);
-        return DeviceLocation(
-          latitude: (map['latitude']! as num).toDouble(),
-          longitude: (map['longitude']! as num).toDouble(),
-          countryCode: map['countryCode'] as String?,
-          label: map['label'] as String?,
-        );
-      });
+  Future<Result<AdhanPermissions>> getPermissionStatus() => _native.call(
+    'getPermissionStatus',
+    (reply) => AdhanPermissions.fromMap(NativeChannel.asMap(reply)),
+  );
 
   @override
-  Future<Result<void>> openLocationSettings() => _run('openLocationSettings');
+  Future<Result<bool>> askNotificationPermission() =>
+      _native.call('askNotificationPermission', (reply) => reply == true);
 
   @override
-  Future<Result<AdhanPermissions>> askNotificationAndExactAlarmPermissions() =>
-      _invoke(
-        'askNotificationAndExactAlarmPermissions',
-        null,
-        (value) => AdhanPermissions.fromMap(_asMap(value)),
-      );
+  Future<Result<void>> openExactAlarmSettings() =>
+      _native.run('openExactAlarmSettings');
+
+  @override
+  Future<Result<void>> openFullScreenIntentSettings() =>
+      _native.run('openFullScreenIntentSettings');
 
   @override
   Future<Result<bool>> requestBatteryExemption() =>
-      _invoke('requestBatteryExemption', null, (value) => value == true);
+      _native.call('requestBatteryExemption', (reply) => reply == true);
+
+  @override
+  Future<Result<AdhanVoices>> getAvailableVoices() => _native.call(
+    'getAvailableVoices',
+    (reply) => AdhanVoices.fromMap(NativeChannel.asMap(reply)),
+  );
+
+  @override
+  Future<Result<void>> previewAdhan(Muadhin muadhin) =>
+      _native.run('previewAdhan', {'muadhinId': muadhin.key});
+
+  @override
+  Future<Result<void>> stopPreview() => _native.run('stopPreview');
+
+  @override
+  Stream<void> get previewStopped => _previewStopped.stream;
+
+  @override
+  Future<Result<String?>> pickCustomAdhanAudio() =>
+      _native.call('pickCustomAdhanAudio', (reply) => reply as String?);
+
+  @override
+  Future<Result<void>> clearCustomAdhanAudio() =>
+      _native.run('clearCustomAdhanAudio');
+
+  @override
+  Future<Result<DeviceLocation>> getCurrentLocation() => _native.call(
+    'getCurrentLocation',
+    (reply) => DeviceLocation.fromMap(NativeChannel.asMap(reply)),
+  );
+
+  @override
+  Future<Result<void>> openLocationSettings() =>
+      _native.run('openLocationSettings');
 
   @override
   Future<Result<void>> setKeepScreenOn(bool enabled) =>
-      _run('setKeepScreenOn', {'enabled': enabled});
-
-  Future<Result<void>> _run(String method, [Map<String, Object?>? arguments]) =>
-      _invoke<void>(method, arguments, (_) {});
-
-  Future<Result<T>> _invoke<T>(
-    String method,
-    Map<String, Object?>? arguments,
-    T Function(Object? value) parse,
-  ) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-      return Err(AppFailure(AppFailureKind.unsupported, method));
-    }
-    try {
-      return Ok(parse(await _channel.invokeMethod<Object?>(method, arguments)));
-    } on MissingPluginException {
-      return Err(AppFailure(AppFailureKind.unsupported, method));
-    } on PlatformException catch (error) {
-      final kind = error.code == 'PERMISSION_DENIED'
-          ? AppFailureKind.permissionDenied
-          : AppFailureKind.platform;
-      return Err(AppFailure(kind, '$method: ${error.code} ${error.message}'));
-    } on TypeError catch (error) {
-      return Err(AppFailure(AppFailureKind.invalidData, '$method: $error'));
-    }
-  }
-
-  static Map<String, Object?> _asMap(Object? value) =>
-      (value! as Map<Object?, Object?>).cast<String, Object?>();
+      _native.run('setKeepScreenOn', {'enabled': enabled});
 }

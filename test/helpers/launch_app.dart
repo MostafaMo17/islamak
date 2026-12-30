@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sakina/app.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
+import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/core/utils/clock.dart';
 
+import 'fake_adhan_platform.dart';
 import 'fake_asset_bundle.dart';
 import 'test_environment.dart';
 
@@ -25,6 +27,7 @@ Future<PreferencesService> launchApp(
   AppDatabase? database,
   DateTime Function()? clock,
   HapticsService? haptics,
+  FakeAdhanPlatform? adhan,
   List<Override> overrides = const [],
 }) async {
   tester.view
@@ -56,6 +59,9 @@ Future<PreferencesService> launchApp(
           if (clock != null) clockProvider.overrideWithValue(clock),
           if (haptics != null)
             hapticsServiceProvider.overrideWithValue(haptics),
+          adhanSchedulerServiceProvider.overrideWithValue(
+            adhan ?? FakeAdhanPlatform(),
+          ),
           ...overrides,
         ],
         child: const App(),

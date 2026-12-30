@@ -8,8 +8,9 @@ abstract final class AppConstants {
   /// For file names and other places that need Latin letters.
   static const String appNameLatin = 'Islamak';
 
-  /// Must match the channel registered by the native Kotlin side.
-  static const String adhanChannel = 'com.islamak/adhan';
+  /// Must match `MainActivity.kt`.
+  static const String nativeChannel = 'com.islamak/adhan';
+  static const String compassChannel = 'com.islamak/compass';
 
   static const String databaseFileName = 'islamak.sqlite';
 

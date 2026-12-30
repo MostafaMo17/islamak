@@ -57,8 +57,14 @@ class SettingsScreen extends ConsumerWidget {
         ),
         CalmLinkCard(
           icon: Icons.notifications_active_outlined,
-          title: 'الأذان والبطارية',
-          subtitle: 'صوت المؤذن، وليصلك الأذان في وقته',
+          title: 'الأذان',
+          subtitle: 'صوت المؤذن والتنبيه والصلاحيات',
+          onTap: () => context.go(AppRoutes.adhan),
+        ),
+        CalmLinkCard(
+          icon: Icons.battery_saver_outlined,
+          title: 'إرشادات البطارية',
+          subtitle: 'إن تأخر الأذان على هاتفك',
           onTap: () => context.go(AppRoutes.batteryGuide),
         ),
         const SectionHeader('بياناتك'),

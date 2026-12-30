@@ -60,10 +60,12 @@ final class AdhanSettings {
     required this.enabledSlots,
     required this.preAdhanEnabled,
     required this.preAdhanMinutes,
+    required this.respectSilentMode,
   });
 
   final Muadhin muadhin;
   final Set<PrayerSlot> enabledSlots;
   final bool preAdhanEnabled;
   final int preAdhanMinutes;
+  final bool respectSilentMode;
 }

@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
+import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/onboarding/application/onboarding_controller.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 
-/// Two optional steps: city, then muadhin. Asks for no permissions; those wait
-/// until a feature needs them.
+/// Two optional steps: city, then muadhin. The only permission offered here is
+/// notifications, with its reason first, and it can be skipped.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -101,16 +102,61 @@ class _CityStep extends StatelessWidget {
   }
 }
 
-class _MuadhinStep extends StatelessWidget {
+class _MuadhinStep extends ConsumerWidget {
   const _MuadhinStep();
 
   @override
-  Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final permissions = ref.watch(adhanPermissionsProvider).value;
+    return SingleChildScrollView(
       child: Column(
         children: [
-          _StepTitle('اختر صوت المؤذن', 'يمكنك تغييره في أي وقت من الإعدادات.'),
-          CalmCard(padding: EdgeInsets.zero, child: AdhanPreferencesForm()),
+          const _StepTitle(
+            'اختر صوت المؤذن',
+            'يمكنك تغييره في أي وقت من شاشة الأذان.',
+          ),
+          if (permissions != null && !permissions.notifications)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: _NotificationRequest(),
+            ),
+          const CalmCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [MuadhinPicker(), Divider(), AdhanReminderForm()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Explains before Android asks. Can be ignored.
+class _NotificationRequest extends ConsumerWidget {
+  const _NotificationRequest();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return CalmCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(
+            'نحتاج إذن الإشعارات عشان الأذان يرن في وقته، بدون إعلانات أو '
+            'إزعاج.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          FilledButton.tonal(
+            onPressed: () async {
+              await ref
+                  .read(adhanSchedulerServiceProvider)
+                  .askNotificationPermission();
+              ref.invalidate(adhanPermissionsProvider);
+            },
+            child: const Text('السماح بالإشعارات'),
+          ),
         ],
       ),
     );
