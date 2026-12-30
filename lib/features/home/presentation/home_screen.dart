@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
@@ -53,7 +54,32 @@ class HomeScreen extends ConsumerWidget {
           title: 'التسبيح',
           onTap: () => context.go(AppRoutes.tasbih),
         ),
+        const _DedicationFooter(),
       ],
+    );
+  }
+}
+
+class _DedicationFooter extends StatelessWidget {
+  const _DedicationFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return TextButton(
+      onPressed: () => context.go(AppRoutes.sadaqah),
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurfaceVariant,
+      ),
+      // Shrinks on narrow phones: the name must never be cut off.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          AppConstants.dedicationFullLine,
+          maxLines: 1,
+          style: theme.textTheme.bodySmall,
+        ),
+      ),
     );
   }
 }

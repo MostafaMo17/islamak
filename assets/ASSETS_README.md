@@ -1,14 +1,36 @@
 # Assets
 
-Nothing here is declared in `pubspec.yaml` yet, because declaring a missing file
-breaks the build. Add the file first, then its declaration.
+Only `assets/images/` is declared in `pubspec.yaml` so far. Declaring a missing
+file breaks the build, so for fonts and content add the file first, then its
+declaration.
+
+## Images: `assets/images/`
+
+The folder is declared as a whole: drop a file in and rebuild.
+
+| File | What it is |
+|---|---|
+| `dedication_photo.jpg` | Portrait on the dedication screens |
+| `app_icon.png` | Future launcher icon: 1024x1024, lapis `#163244` and gold `#C4A05A`. Not used yet |
+
+To replace `dedication_photo.jpg`:
+
+- Portrait 4:5 (about 800x1000 px) or square 1:1 (about 800x800 px). The arch is
+  about 4:5: a slightly taller photo loses a little at the bottom, a square one
+  loses some at the sides.
+- Face centred, in the upper-middle third. The frame keeps the top of the photo
+  and rounds off its upper corners, so leave some space above the head.
+- JPEG, under 300 KB, longest side at most 1000 px.
+
+If the file is missing, the app draws a crescent in its place. The path and
+all dedication texts are in `AppConstants`.
 
 ## Fonts: `assets/fonts/`
 
 | File | Family (must match `AppTypography`) |
 |---|---|
-| `IBMPlexSansArabic-Regular.ttf` (400), `-Medium` (500), `-SemiBold` (600) | `IBMPlexSansArabic` |
-| `UthmanicHafs.ttf` | `UthmanicHafs` |
+| `IBMPlexSansArabic-Regular.ttf` (400), `-Medium` (500), `-SemiBold` (600), `-Bold` (700) | `IBMPlexSansArabic` |
+| `UthmanicHafs.ttf`, from the King Fahd Complex (KFGQPC) | `UthmanicHafs` |
 
 Until then the app uses the phone's own Arabic fonts.
 
@@ -22,6 +44,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
     - family: UthmanicHafs
       fonts:
         - asset: assets/fonts/UthmanicHafs.ttf
@@ -39,8 +63,8 @@ Paths are in `AssetPaths`. After changing a file, raise its version in
 `ContentDataset`, or installed apps keep the old content. Ids must never be
 reused for different content: bookmarks, favourites and progress point at them.
 
-Take Quran text from a verified source (for example Tanzil or the King Fahd
-Complex), check its licence, and never edit it by hand.
+Take the Quran text from the King Fahd Complex (KFGQPC) or Tanzil, check the
+licence, and never edit it by hand.
 
 `quran.json`. `text_imlaei` is the modern spelling and feeds the search index;
 `text_uthmani` is what the reader shows.
@@ -79,8 +103,17 @@ Complex), check its licence, and never edit it by hand.
             "latitude": 0.0, "longitude": 0.0, "calc_method": "egyptian"}]}
 ```
 
-## Adhan audio
+## Adhan audio: `assets/audio/`
 
-Adhan sounds go in `android/app/src/main/res/raw/` (lowercase names), not here:
-the native alarm plays them while Flutter is not running. `assets/audio/` is for
-sounds played inside the app.
+One `.mp3` per muadhin, with a lowercase name such as `makkah.mp3`. Declare the
+folder once it has files:
+
+```yaml
+flutter:
+  assets:
+    - assets/audio/
+```
+
+The native alarm has to play these while Flutter is not running. Phase 2A decides
+whether it reads them from here or needs copies in
+`android/app/src/main/res/raw/`.

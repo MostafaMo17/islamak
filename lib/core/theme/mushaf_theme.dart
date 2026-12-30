@@ -8,7 +8,7 @@ import 'package:sakina/core/theme/app_colors.dart';
 final class MushafThemeColors {
   const MushafThemeColors._({
     required this.background,
-    required this.text,
+    required this.ink,
     required this.marker,
   });
 
@@ -19,26 +19,26 @@ final class MushafThemeColors {
   };
 
   final Color background;
-  final Color text;
+  final Color ink;
 
   /// Ayah-end markers and page ornaments.
   final Color marker;
 
   static const MushafThemeColors paper = MushafThemeColors._(
     background: AppColors.mushafPaper,
-    text: AppColors.lightText,
+    ink: AppColors.mushafPaperInk,
     marker: AppColors.lightAccent,
   );
 
   static const MushafThemeColors sepia = MushafThemeColors._(
     background: AppColors.mushafSepia,
-    text: Color(0xFF3A2E1F),
-    marker: Color(0xFF96733A),
+    ink: AppColors.mushafSepiaInk,
+    marker: AppColors.lightAccentStrong,
   );
 
   static const MushafThemeColors night = MushafThemeColors._(
     background: AppColors.mushafNight,
-    text: Color(0xFFE2DED4),
+    ink: AppColors.mushafNightInk,
     marker: AppColors.darkAccent,
   );
 }

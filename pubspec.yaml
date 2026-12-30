@@ -33,4 +33,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Fonts and content files: see assets/ASSETS_README.md
+  # Fonts and content files are not here yet: see assets/ASSETS_README.md
+  assets:
+    - assets/images/

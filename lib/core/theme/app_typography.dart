@@ -62,6 +62,16 @@ abstract final class AppTypography {
       Theme.of(context).textTheme.displayLarge!
           .copyWith(fontFeatures: _tabular);
 
+  /// Gold headings. Large and bold on purpose: `tertiary` gold is not dark
+  /// enough for smaller text on light surfaces.
+  static TextStyle goldHeading(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.textTheme.titleLarge!.copyWith(
+      fontWeight: FontWeight.w700,
+      color: theme.colorScheme.tertiary,
+    );
+  }
+
   static TextStyle quran({required double fontSize, required Color color}) {
     return TextStyle(
       fontFamily: quranFamily,

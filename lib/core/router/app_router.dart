@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/router/main_shell_scaffold.dart';
 import 'package:sakina/features/adhkar/adhkar.dart';
@@ -12,6 +13,7 @@ import 'package:sakina/features/onboarding/onboarding.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/features/qibla/qibla.dart';
 import 'package:sakina/features/quran/quran.dart';
+import 'package:sakina/features/sadaqah/sadaqah.dart';
 import 'package:sakina/features/settings/settings.dart';
 import 'package:sakina/features/zad/zad.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
@@ -24,10 +26,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.home,
+    initialLocation: AppConstants.showDedicationOnLaunch
+        ? AppRoutes.dedication
+        : AppRoutes.home,
     debugLogDiagnostics: kDebugMode,
     refreshListenable: onboarded,
     redirect: (context, state) {
+      // Shown to everyone; it moves on to home, which may redirect below.
+      if (state.matchedLocation == AppRoutes.dedication) return null;
       final isOnboarding = state.matchedLocation == AppRoutes.onboarding;
       if (!onboarded.value) return isOnboarding ? null : AppRoutes.onboarding;
       return isOnboarding ? AppRoutes.home : null;
@@ -43,6 +49,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ),
     routes: [
+      GoRoute(
+        path: AppRoutes.dedication,
+        builder: (_, _) => const DedicationSplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
@@ -91,6 +101,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   _child(AppRoutes.duas, const DuasScreen()),
                   _child(AppRoutes.khatmah, const KhatmahScreen()),
                   _child(AppRoutes.fiqh, const FiqhScreen()),
+                  _child(AppRoutes.sadaqah, const SadaqahScreen()),
                   _child(AppRoutes.settings, const SettingsScreen()),
                 ],
               ),

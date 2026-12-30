@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/asset_paths.dart';
@@ -10,27 +9,15 @@ import 'package:sakina/core/database/seed/content_dataset.dart';
 import 'package:sakina/core/database/seed/content_json_mappers.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
 
+import '../../helpers/fake_asset_bundle.dart';
 import '../../helpers/sample_content.dart';
 import '../../helpers/test_environment.dart';
 
-class _FakeBundle extends CachingAssetBundle {
-  _FakeBundle(this._files);
-
-  final Map<String, Map<String, Object?>> _files;
-
-  @override
-  Future<ByteData> load(String key) async {
-    if (key == 'AssetManifest.bin') {
-      return const StandardMessageCodec().encodeMessage({
-        for (final path in _files.keys)
-          path: [
-            {'asset': path},
-          ],
-      })!;
-    }
-    return ByteData.sublistView(utf8.encode(jsonEncode(_files[key]!)));
-  }
-}
+FakeAssetBundle _jsonBundle(Map<String, Map<String, Object?>> files) =>
+    FakeAssetBundle({
+      for (final MapEntry(:key, :value) in files.entries)
+        key: utf8.encode(jsonEncode(value)),
+    });
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -132,13 +119,13 @@ void main() {
 
     test('does nothing while no file is bundled', () async {
       expect(
-        await ContentSeeder(database, _FakeBundle({})).seedPending(),
+        await ContentSeeder(database, _jsonBundle({})).seedPending(),
         isEmpty,
       );
     });
 
     test('imports every dataset once', () async {
-      final seeder = ContentSeeder(database, _FakeBundle(allFiles));
+      final seeder = ContentSeeder(database, _jsonBundle(allFiles));
       expect(await seeder.seedPending(), ContentDataset.values);
       expect(await seeder.seedPending(), isEmpty);
 
@@ -154,7 +141,7 @@ void main() {
     });
 
     test('a new version updates content and keeps favourites', () async {
-      final seeder = ContentSeeder(database, _FakeBundle(allFiles));
+      final seeder = ContentSeeder(database, _jsonBundle(allFiles));
       await seeder.seedPending();
       await database.adhkarDao.setDuaFavorite(1, isFavorite: true);
       await database.fiqhDao.setFavorite(1, isFavorite: true);
@@ -178,7 +165,7 @@ void main() {
     test('a broken file leaves nothing behind', () async {
       final seeder = ContentSeeder(
         database,
-        _FakeBundle({
+        _jsonBundle({
           AssetPaths.citiesJson: {
             'items': [
               {'id': 1, 'name_ar': 'مدينة', 'calc_method': 'unknown'},

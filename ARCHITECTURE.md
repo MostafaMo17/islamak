@@ -32,7 +32,8 @@ Inside a feature:
 | `presentation/` | screens and widgets | `application/`, `domain/`, `core/`, `shared/`, other features' barrels |
 
 Leave out folders a feature does not need. `home`, `zad` and `settings` only
-have `presentation/`.
+have `presentation/`. `sadaqah` has no `application/`: its content is constant,
+so its screens read `data/` directly.
 
 ## Import rules
 
@@ -66,6 +67,19 @@ Widget ─ref.read(controller.notifier).action()→ write → stream emits → W
 - Read the time through `clockProvider`.
 - Operations that can fail in normal use return `Result<T>`. A missing native
   implementation is `Err(unsupported)`, never an exception.
+
+## Launch
+
+The router starts at `/dedication` (`AppConstants.showDedicationOnLaunch`), which
+moves on to `/home` by itself or on a tap. The router then redirects first-time
+users from `/home` to `/onboarding`.
+
+## Theme
+
+Widgets take colours from `Theme.of(context).colorScheme`, never from
+`AppColors`. Gold has two roles: `secondary` is decorative (rings, hairlines) and
+`tertiary` is for icons and large bold text. On light surfaces neither is dark
+enough for body text. `test/core/theme/app_theme_test.dart` checks the contrast.
 
 ## Search
 

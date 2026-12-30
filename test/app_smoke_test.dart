@@ -1,46 +1,24 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sakina/app.dart';
-import 'package:sakina/core/storage/preference_keys.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/core/theme/app_colors.dart';
 
-import 'helpers/test_environment.dart';
+import 'helpers/launch_app.dart';
 
 void main() {
   Future<PreferencesService> launch(
     WidgetTester tester, {
     bool onboarded = true,
   }) async {
-    tester.view
-      ..physicalSize = const Size(1080, 2340)
-      ..devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-
-    final preferences = await createTestPreferences({
-      PreferenceKeys.onboardingCompleted: onboarded,
-      PreferenceKeys.themeMode: 'light',
-    });
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [preferencesServiceProvider.overrideWithValue(preferences)],
-        child: const App(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    final preferences = await launchApp(tester, onboarded: onboarded);
+    expect(find.text(AppConstants.dedicationName), findsOneWidget);
+    await skipDedication(tester);
     return preferences;
   }
 
-  Finder tab(String label) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(label),
-  );
-  Finder title(String text) =>
-      find.descendant(of: find.byType(AppBar), matching: find.text(text));
-
   Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(tab(label));
+    await tester.tap(tabLabel(label));
     await tester.pumpAndSettle();
   }
 
@@ -49,12 +27,12 @@ void main() {
   ) async {
     await launch(tester);
 
-    final context = tester.element(title('اليوم'));
+    final context = tester.element(screenTitle('اليوم'));
     expect(Directionality.of(context), TextDirection.rtl);
     expect(Localizations.localeOf(context), const Locale('ar', 'EG'));
 
     const labels = ['اليوم', 'المصحف', 'المواقيت', 'الزاد'];
-    final centers = [for (final l in labels) tester.getCenter(tab(l)).dx];
+    final centers = [for (final l in labels) tester.getCenter(tabLabel(l)).dx];
     // The first tab is the rightmost one.
     expect(centers, [...centers]..sort((a, b) => b.compareTo(a)));
   });
@@ -63,26 +41,27 @@ void main() {
     await launch(tester);
     for (final label in ['المصحف', 'المواقيت', 'الزاد', 'اليوم']) {
       await openTab(tester, label);
-      expect(title(label), findsOneWidget);
+      expect(screenTitle(label), findsOneWidget);
     }
 
     await openTab(tester, 'المواقيت');
     await tester.tap(find.text('القبلة'));
     await tester.pumpAndSettle();
-    expect(title('القبلة'), findsOneWidget);
+    expect(screenTitle('القبلة'), findsOneWidget);
 
     await openTab(tester, 'المصحف');
     await openTab(tester, 'المواقيت');
-    expect(title('القبلة'), findsOneWidget);
+    expect(screenTitle('القبلة'), findsOneWidget);
 
     await openTab(tester, 'المواقيت');
-    expect(title('المواقيت'), findsOneWidget);
+    expect(screenTitle('المواقيت'), findsOneWidget);
   });
 
   testWidgets('opens every zad screen; tasbih hides the tabs', (tester) async {
     await launch(tester);
     await openTab(tester, 'الزاد');
     for (final name in [
+      'صدقة جارية',
       'الأذكار',
       'التسبيح',
       'الأدعية',
@@ -90,9 +69,9 @@ void main() {
       'الفقه الميسّر',
       'الإعدادات',
     ]) {
-      await tester.tap(find.text(name));
+      await scrollAndTap(tester, find.text(name));
       await tester.pumpAndSettle();
-      expect(title(name), findsOneWidget);
+      expect(screenTitle(name), findsOneWidget);
       expect(
         find.byType(NavigationBar).hitTestable(),
         name == 'التسبيح' ? findsNothing : findsOneWidget,
@@ -100,7 +79,7 @@ void main() {
       await tester.tap(find.byType(BackButton).hitTestable());
       await tester.pumpAndSettle();
     }
-    expect(title('الزاد'), findsOneWidget);
+    expect(screenTitle('الزاد'), findsOneWidget);
   });
 
   testWidgets('the settings toggle switches and stores the theme', (
@@ -108,11 +87,12 @@ void main() {
   ) async {
     final preferences = await launch(tester);
     await openTab(tester, 'الزاد');
-    await tester.tap(find.text('الإعدادات'));
+    await scrollAndTap(tester, find.text('الإعدادات'));
     await tester.pumpAndSettle();
 
     Color background() =>
-        Theme.of(tester.element(title('الإعدادات'))).scaffoldBackgroundColor;
+        Theme.of(tester.element(screenTitle('الإعدادات')))
+            .scaffoldBackgroundColor;
     expect(background(), AppColors.lightBackground);
 
     await tester.tap(find.text('داكن'));
@@ -130,11 +110,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ابدأ'));
     await tester.pumpAndSettle();
-    expect(title('اليوم'), findsOneWidget);
+    expect(screenTitle('اليوم'), findsOneWidget);
     expect(preferences.onboardingCompleted, isTrue);
 
     await openTab(tester, 'الزاد');
-    await tester.tap(find.text('الإعدادات'));
+    await scrollAndTap(tester, find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إعادة عرض شاشة البداية'));
     await tester.pumpAndSettle();

@@ -1,5 +1,6 @@
 /// Every location in the app. Navigate with these, never with literals.
 abstract final class AppRoutes {
+  static const String dedication = '/dedication';
   static const String onboarding = '/onboarding';
 
   static const String home = '/home';
@@ -14,5 +15,6 @@ abstract final class AppRoutes {
   static const String duas = '$zad/duas';
   static const String khatmah = '$zad/khatmah';
   static const String fiqh = '$zad/fiqh';
+  static const String sadaqah = '$zad/sadaqah';
   static const String settings = '$zad/settings';
 }

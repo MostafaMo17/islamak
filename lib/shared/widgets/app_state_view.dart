@@ -28,7 +28,7 @@ class AppStateView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: theme.colorScheme.secondary),
+          Icon(icon, size: 40, color: theme.colorScheme.tertiary),
           const SizedBox(height: AppSpacing.md),
           Text(
             title,

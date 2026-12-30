@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
@@ -12,6 +13,12 @@ class ZadScreen extends StatelessWidget {
     ({IconData icon, String title, String subtitle, String route})
   >
   _links = [
+    (
+      icon: Icons.nightlight_outlined,
+      title: AppConstants.dedicationLabel,
+      subtitle: AppConstants.dedicationPersonLine,
+      route: AppRoutes.sadaqah,
+    ),
     (
       icon: Icons.wb_twilight_outlined,
       title: 'الأذكار',

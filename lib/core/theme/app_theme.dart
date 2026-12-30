@@ -4,18 +4,24 @@ import 'package:sakina/core/theme/app_colors.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 
+/// How the palette maps to [ColorScheme]:
+/// - `secondary`: decorative gold, for rings, hairlines and ornaments.
+/// - `tertiary`: gold for icons and large bold text.
+/// - `outlineVariant`: the 1px border around every surface.
 abstract final class AppTheme {
   static final ThemeData light = _build(
     const ColorScheme.light(
       primary: AppColors.lightPrimary,
-      onPrimary: AppColors.lightSurface,
+      onPrimary: AppColors.lightOnPrimary,
       primaryContainer: AppColors.lightPrimaryContainer,
       onPrimaryContainer: AppColors.lightPrimary,
       secondary: AppColors.lightAccent,
       onSecondary: AppColors.lightText,
-      // Selected segments and chips: the soft green, not a block of gold.
+      // Selected segments and chips: a soft lapis tint, not a block of gold.
       secondaryContainer: AppColors.lightPrimaryContainer,
       onSecondaryContainer: AppColors.lightPrimary,
+      tertiary: AppColors.lightAccentStrong,
+      onTertiary: AppColors.lightSurface,
       error: AppColors.lightError,
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
@@ -30,14 +36,16 @@ abstract final class AppTheme {
   static final ThemeData dark = _build(
     const ColorScheme.dark(
       primary: AppColors.darkPrimary,
-      onPrimary: AppColors.darkBackground,
+      onPrimary: AppColors.darkOnPrimary,
       primaryContainer: AppColors.darkPrimaryContainer,
       onPrimaryContainer: AppColors.darkPrimary,
       secondary: AppColors.darkAccent,
       onSecondary: AppColors.darkBackground,
-      // Selected segments and chips: the soft green, not a block of gold.
+      // Selected segments and chips: a soft lapis tint, not a block of gold.
       secondaryContainer: AppColors.darkPrimaryContainer,
       onSecondaryContainer: AppColors.darkPrimary,
+      tertiary: AppColors.darkAccent,
+      onTertiary: AppColors.darkBackground,
       error: AppColors.darkError,
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkText,
@@ -58,6 +66,7 @@ abstract final class AppTheme {
     final overlay = isDark
         ? SystemUiOverlayStyle.light
         : SystemUiOverlayStyle.dark;
+    final hairline = BorderSide(color: scheme.outlineVariant);
 
     return ThemeData(
       colorScheme: scheme,
@@ -78,6 +87,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
+        shape: Border(bottom: hairline),
         titleTextStyle: text.titleLarge,
         systemOverlayStyle: overlay.copyWith(
           statusBarColor: Colors.transparent,
@@ -102,10 +112,26 @@ abstract final class AppTheme {
         elevation: 0,
         showDragHandle: true,
         dragHandleColor: scheme.outlineVariant,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet),
           ),
+          side: hairline,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        // Tinted, or it would vanish over cards of the same colour.
+        backgroundColor: scheme.primaryContainer,
+        contentTextStyle: text.bodyMedium!.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
+        actionTextColor: scheme.primary,
+        elevation: 0,
+        insetPadding: const EdgeInsets.all(AppSpacing.md),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: hairline,
         ),
       ),
       dividerTheme: DividerThemeData(
