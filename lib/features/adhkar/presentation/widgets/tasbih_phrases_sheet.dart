@@ -5,6 +5,7 @@ import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/adhkar/application/tasbih_controller.dart';
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
 import 'package:sakina/shared/widgets/app_bottom_sheet.dart';
+import 'package:sakina/shared/widgets/confirm_dialog.dart';
 
 Future<void> showTasbihPhrases(BuildContext context) =>
     showAppBottomSheet<void>(
@@ -40,6 +41,20 @@ class _PhrasesState extends ConsumerState<_Phrases> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _delete(TasbihSession session) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'حذف الذكر؟',
+      message: 'يُحذف «${session.label}» مع عدّه ومجموعه الكلي.',
+      confirmLabel: 'حذف',
+    );
+    if (confirmed && mounted) {
+      await ref
+          .read(tasbihControllerProvider.notifier)
+          .deletePhrase(session.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(tasbihControllerProvider).value;
@@ -54,9 +69,19 @@ class _PhrasesState extends ConsumerState<_Phrases> {
             subtitle: Text(
               'المجموع: ${session.lifetimeCount}'.toArabicDigits(),
             ),
-            trailing: session.id == state?.activeId
-                ? Icon(Icons.check, color: scheme.primary)
-                : null,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (session.isCustom)
+                  IconButton(
+                    tooltip: 'حذف ${session.label}',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(session),
+                  ),
+                if (session.id == state?.activeId)
+                  Icon(Icons.check, color: scheme.primary),
+              ],
+            ),
             onTap: () => _select(session.id),
           ),
         const SizedBox(height: AppSpacing.md),

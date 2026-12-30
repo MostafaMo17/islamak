@@ -82,6 +82,11 @@ class TasbihController extends AsyncNotifier<TasbihState> {
     if (ref.mounted) state = AsyncData(updated);
   }
 
+  Future<void> deletePhrase(int id) async {
+    final updated = await _repository.deletePhrase(id);
+    if (ref.mounted) state = AsyncData(updated);
+  }
+
   TasbihSession? _updateActive(TasbihSession Function(TasbihSession) change) {
     final current = state.value;
     if (current == null) return null;

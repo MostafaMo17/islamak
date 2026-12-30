@@ -18,6 +18,10 @@ abstract interface class TasbihRepository {
   /// Adds [label], or finds the phrase that already has it, and activates it.
   Future<TasbihState> addPhrase(String label);
 
+  /// Deletes a custom phrase with its counts. If it was active, the first
+  /// phrase takes over.
+  Future<TasbihState> deletePhrase(int id);
+
   Future<void> activate(int id);
   Future<void> setTarget(int id, int target);
   Future<void> increment(int id);

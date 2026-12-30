@@ -7,6 +7,7 @@ import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
 import 'package:sakina/features/adhkar/presentation/widgets/tasbih_phrases_sheet.dart';
 import 'package:sakina/features/adhkar/presentation/widgets/tasbih_ring.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
+import 'package:sakina/shared/widgets/confirm_dialog.dart';
 
 /// Full-screen counter. The whole middle of the screen is the button.
 class TasbihScreen extends ConsumerWidget {
@@ -57,26 +58,14 @@ class TasbihScreen extends ConsumerWidget {
     WidgetRef ref,
     TasbihSession session,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تصفير العداد؟'),
-        content: Text(
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'تصفير العداد؟',
+      message:
           'يعود عدّ «${session.label}» إلى الصفر، ويبقى مجموعه الكلي محفوظًا.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('تصفير'),
-          ),
-        ],
-      ),
+      confirmLabel: 'تصفير',
     );
-    if (confirmed ?? false) {
+    if (confirmed) {
       await ref.read(tasbihControllerProvider.notifier).reset();
     }
   }

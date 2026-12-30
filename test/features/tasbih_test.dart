@@ -137,6 +137,21 @@ void main() {
       expect(state.active.label, 'سبحان الله وبحمده');
       expect(state.active.count, 1);
     });
+
+    test('only custom phrases can go, and another takes over', () async {
+      final custom = await session((controller, _) async {
+        await controller.addPhrase('ذكر مخصص');
+        return (await controller.future).active;
+      });
+      expect(custom.isCustom, isTrue);
+      await session((controller, state) async {
+        expect(state.sessions.first.isCustom, isFalse);
+        await controller.deletePhrase(custom.id);
+      });
+      final state = await restart();
+      expect(state.sessions, hasLength(6));
+      expect(state.active.label, 'سبحان الله');
+    });
   });
 
   group('TasbihScreen', () {
@@ -229,6 +244,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
       expect(find.text('حسبي الله'), findsOneWidget);
+
+      await tester.tap(find.text('حسبي الله'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('حذف سبحان الله'), findsNothing);
+      final delete = find.byTooltip('حذف حسبي الله');
+      await tester.ensureVisible(delete);
+      await tester.pumpAndSettle();
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حذف'));
+      await tester.pumpAndSettle();
+      expect(find.text('حسبي الله'), findsNothing);
     });
 
     testWidgets('haptics can be turned off, and stay off', (tester) async {

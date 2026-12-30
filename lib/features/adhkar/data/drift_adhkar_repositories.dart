@@ -93,6 +93,12 @@ class DriftTasbihRepository implements TasbihRepository {
   });
 
   @override
+  Future<TasbihState> deletePhrase(int id) async {
+    await _dao.deleteTasbih(id);
+    return load();
+  }
+
+  @override
   Future<void> activate(int id) => _dao.activateTasbih(id);
 
   @override
@@ -121,6 +127,7 @@ class DriftTasbihRepository implements TasbihRepository {
           target: row.target,
           count: row.currentCount,
           lifetimeCount: row.totalLifetimeCount,
+          isCustom: !_defaultPhrases.contains(row.label),
         ),
     ],
   );

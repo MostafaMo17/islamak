@@ -41,10 +41,14 @@ final class TasbihSession {
     required this.target,
     required this.count,
     required this.lifetimeCount,
+    this.isCustom = false,
   });
 
   final int id;
   final String label;
+
+  /// Added by the user, so it can be deleted.
+  final bool isCustom;
 
   /// 33, 99, or 0 for an open count.
   final int target;
@@ -72,6 +76,7 @@ final class TasbihSession {
         target: target ?? this.target,
         count: count ?? this.count,
         lifetimeCount: lifetimeCount ?? this.lifetimeCount,
+        isCustom: isCustom,
       );
 }
 

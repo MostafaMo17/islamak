@@ -95,6 +95,9 @@ class AdhkarDao extends DatabaseAccessor<AppDatabase> with _$AdhkarDaoMixin {
     TasbihSessionsCompanion.custom(isActive: tasbihSessions.id.equals(id)),
   );
 
+  Future<void> deleteTasbih(int id) =>
+      (delete(tasbihSessions)..where((t) => t.id.equals(id))).go();
+
   Future<void> setTasbihTarget(int id, int target, DateTime now) =>
       (update(tasbihSessions)..where((t) => t.id.equals(id))).write(
         TasbihSessionsCompanion(target: Value(target), updatedAt: Value(now)),
