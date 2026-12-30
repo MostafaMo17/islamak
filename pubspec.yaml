@@ -1,0 +1,36 @@
+name: sakina
+description: "Offline-first Islamic companion app."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  drift: ^2.36.0
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  shared_preferences: ^2.5.6
+  adhan: ^2.0.0+1
+  intl: ^0.20.3
+  uuid: ^4.7.0
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true
+  # Fonts and content files: see assets/ASSETS_README.md

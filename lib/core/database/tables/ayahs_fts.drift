@@ -1,0 +1,29 @@
+import 'quran_tables.dart';
+
+-- Search index only (content=''): it keeps no copy of the text, so results are
+-- always joined back to ayahs by rowid.
+CREATE VIRTUAL TABLE ayahs_fts USING fts5(
+  text_normalized,
+  surah_name_normalized,
+  content='',
+  tokenize='unicode61 remove_diacritics 0',
+  prefix='2 3'
+);
+
+-- There are no sync triggers: Quran text only changes through
+-- QuranDao.importQuran, which refills the index in the same transaction.
+fillAyahsFts:
+  INSERT INTO ayahs_fts(rowid, text_normalized, surah_name_normalized)
+  SELECT ayahs.id, ayahs.text_normalized, surahs.name_normalized
+  FROM ayahs
+  INNER JOIN surahs ON surahs.id = ayahs.surah_id;
+
+-- A match in the ayah text outranks a match in the surah name.
+searchAyahsFts(:query AS TEXT, :max_results AS INTEGER):
+  SELECT ayahs.**, surahs.name_ar AS surah_name_ar
+  FROM ayahs_fts
+  INNER JOIN ayahs ON ayahs.id = ayahs_fts.rowid
+  INNER JOIN surahs ON surahs.id = ayahs.surah_id
+  WHERE ayahs_fts MATCH :query
+  ORDER BY bm25(ayahs_fts, 10.0, 1.0), ayahs.id
+  LIMIT :max_results;

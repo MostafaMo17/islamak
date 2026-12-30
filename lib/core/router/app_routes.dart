@@ -1,0 +1,18 @@
+/// Every location in the app. Navigate with these, never with literals.
+abstract final class AppRoutes {
+  static const String onboarding = '/onboarding';
+
+  static const String home = '/home';
+  static const String quran = '/quran';
+  static const String prayerTimes = '/prayer-times';
+  static const String zad = '/zad';
+
+  static const String qibla = '$prayerTimes/qibla';
+
+  static const String adhkar = '$zad/adhkar';
+  static const String tasbih = '$zad/tasbih';
+  static const String duas = '$zad/duas';
+  static const String khatmah = '$zad/khatmah';
+  static const String fiqh = '$zad/fiqh';
+  static const String settings = '$zad/settings';
+}

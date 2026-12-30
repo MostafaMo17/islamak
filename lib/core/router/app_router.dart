@@ -1,0 +1,120 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/router/app_routes.dart';
+import 'package:sakina/core/router/main_shell_scaffold.dart';
+import 'package:sakina/features/adhkar/adhkar.dart';
+import 'package:sakina/features/fiqh/fiqh.dart';
+import 'package:sakina/features/home/home.dart';
+import 'package:sakina/features/khatmah/khatmah.dart';
+import 'package:sakina/features/onboarding/onboarding.dart';
+import 'package:sakina/features/prayer_times/prayer_times.dart';
+import 'package:sakina/features/qibla/qibla.dart';
+import 'package:sakina/features/quran/quran.dart';
+import 'package:sakina/features/settings/settings.dart';
+import 'package:sakina/features/zad/zad.dart';
+import 'package:sakina/shared/widgets/app_state_view.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+  final onboarded = ValueNotifier(ref.read(onboardingControllerProvider));
+  ref.listen(onboardingControllerProvider, (_, next) => onboarded.value = next);
+
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: AppRoutes.home,
+    debugLogDiagnostics: kDebugMode,
+    refreshListenable: onboarded,
+    redirect: (context, state) {
+      final isOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      if (!onboarded.value) return isOnboarding ? null : AppRoutes.onboarding;
+      return isOnboarding ? AppRoutes.home : null;
+    },
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: AppStateView(
+          icon: Icons.explore_off_outlined,
+          title: 'هذه الصفحة غير موجودة',
+          actionLabel: 'العودة إلى اليوم',
+          onAction: () => context.go(AppRoutes.home),
+        ),
+      ),
+    ),
+    routes: [
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => MainShellScaffold(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (_, _) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.quran,
+                builder: (_, _) => const QuranScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.prayerTimes,
+                builder: (_, _) => const PrayerTimesScreen(),
+                routes: [_child(AppRoutes.qibla, const QiblaScreen())],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.zad,
+                builder: (_, _) => const ZadScreen(),
+                routes: [
+                  _child(AppRoutes.adhkar, const AdhkarScreen()),
+                  // Full screen: covers the bottom navigation bar.
+                  _child(
+                    AppRoutes.tasbih,
+                    const TasbihScreen(),
+                    navigatorKey: rootNavigatorKey,
+                  ),
+                  _child(AppRoutes.duas, const DuasScreen()),
+                  _child(AppRoutes.khatmah, const KhatmahScreen()),
+                  _child(AppRoutes.fiqh, const FiqhScreen()),
+                  _child(AppRoutes.settings, const SettingsScreen()),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    onboarded.dispose();
+  });
+  return router;
+});
+
+/// A route one level below a tab. go_router wants only the last segment.
+GoRoute _child(
+  String location,
+  Widget screen, {
+  GlobalKey<NavigatorState>? navigatorKey,
+}) => GoRoute(
+  path: location.split('/').last,
+  parentNavigatorKey: navigatorKey,
+  builder: (_, _) => screen,
+);

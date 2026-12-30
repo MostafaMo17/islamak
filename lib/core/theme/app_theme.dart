@@ -1,0 +1,151 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/theme/app_colors.dart';
+import 'package:sakina/core/theme/app_tokens.dart';
+import 'package:sakina/core/theme/app_typography.dart';
+
+abstract final class AppTheme {
+  static final ThemeData light = _build(
+    const ColorScheme.light(
+      primary: AppColors.lightPrimary,
+      onPrimary: AppColors.lightSurface,
+      primaryContainer: AppColors.lightPrimaryContainer,
+      onPrimaryContainer: AppColors.lightPrimary,
+      secondary: AppColors.lightAccent,
+      onSecondary: AppColors.lightText,
+      // Selected segments and chips: the soft green, not a block of gold.
+      secondaryContainer: AppColors.lightPrimaryContainer,
+      onSecondaryContainer: AppColors.lightPrimary,
+      error: AppColors.lightError,
+      surface: AppColors.lightSurface,
+      onSurface: AppColors.lightText,
+      onSurfaceVariant: AppColors.lightTextMuted,
+      outline: AppColors.lightTextMuted,
+      outlineVariant: AppColors.lightBorder,
+      surfaceTint: Colors.transparent,
+    ),
+    background: AppColors.lightBackground,
+  );
+
+  static final ThemeData dark = _build(
+    const ColorScheme.dark(
+      primary: AppColors.darkPrimary,
+      onPrimary: AppColors.darkBackground,
+      primaryContainer: AppColors.darkPrimaryContainer,
+      onPrimaryContainer: AppColors.darkPrimary,
+      secondary: AppColors.darkAccent,
+      onSecondary: AppColors.darkBackground,
+      // Selected segments and chips: the soft green, not a block of gold.
+      secondaryContainer: AppColors.darkPrimaryContainer,
+      onSecondaryContainer: AppColors.darkPrimary,
+      error: AppColors.darkError,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkText,
+      onSurfaceVariant: AppColors.darkTextMuted,
+      outline: AppColors.darkTextMuted,
+      outlineVariant: AppColors.darkBorder,
+      surfaceTint: Colors.transparent,
+    ),
+    background: AppColors.darkBackground,
+  );
+
+  static ThemeData _build(ColorScheme scheme, {required Color background}) {
+    final isDark = scheme.brightness == Brightness.dark;
+    final text = AppTypography.textTheme(
+      scheme.onSurface,
+      scheme.onSurfaceVariant,
+    );
+    final overlay = isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
+      fontFamily: AppTypography.uiFamily,
+      fontFamilyFallback: AppTypography.uiFallback,
+      textTheme: text,
+      splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: const _CalmPageTransitionsBuilder(),
+        },
+      ),
+      appBarTheme: AppBarThemeData(
+        backgroundColor: background,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: text.titleLarge,
+        systemOverlayStyle: overlay.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: Colors.transparent,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        indicatorColor: scheme.primaryContainer,
+        elevation: 0,
+        height: 72,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(color: _navColor(states, scheme)),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) =>
+              text.labelSmall!.copyWith(color: _navColor(states, scheme)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        showDragHandle: true,
+        dragHandleColor: scheme.outlineVariant,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+    );
+  }
+
+  static Color _navColor(Set<WidgetState> states, ColorScheme scheme) =>
+      states.contains(WidgetState.selected)
+      ? scheme.primary
+      : scheme.onSurfaceVariant;
+}
+
+class _CalmPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _CalmPageTransitionsBuilder();
+
+  static final Animatable<Offset> _rise = Tween<Offset>(
+    begin: const Offset(0, 0.02),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: AppMotion.curve));
+
+  static final Animatable<double> _fade = CurveTween(curve: AppMotion.curve);
+
+  @override
+  Duration get transitionDuration => AppMotion.standard;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return FadeTransition(
+      opacity: animation.drive(_fade),
+      child: SlideTransition(position: animation.drive(_rise), child: child),
+    );
+  }
+}
