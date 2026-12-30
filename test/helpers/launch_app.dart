@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/app.dart';
+import 'package:sakina/core/database/app_database.dart';
+import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
+import 'package:sakina/core/utils/clock.dart';
 
 import 'fake_asset_bundle.dart';
 import 'test_environment.dart';
@@ -15,28 +18,43 @@ Future<PreferencesService> launchApp(
   WidgetTester tester, {
   bool onboarded = true,
   Map<String, Uint8List> assets = const {},
+  Map<String, Object> preferences = const {},
   Size size = const Size(360, 780),
+  AppDatabase? database,
+  DateTime Function()? clock,
+  HapticsService? haptics,
 }) async {
   tester.view
     ..physicalSize = size * 3
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  if (database == null) {
+    database = createTestDatabase();
+    addTearDown(database.close);
+  }
 
-  final preferences = await createTestPreferences({
+  final store = await createTestPreferences({
     PreferenceKeys.onboardingCompleted: onboarded,
     PreferenceKeys.themeMode: 'light',
+    ...preferences,
   });
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: FakeAssetBundle(assets),
       child: ProviderScope(
-        overrides: [preferencesServiceProvider.overrideWithValue(preferences)],
+        overrides: [
+          preferencesServiceProvider.overrideWithValue(store),
+          appDatabaseProvider.overrideWithValue(database),
+          if (clock != null) clockProvider.overrideWithValue(clock),
+          if (haptics != null)
+            hapticsServiceProvider.overrideWithValue(haptics),
+        ],
         child: const App(),
       ),
     ),
   );
   await tester.pump();
-  return preferences;
+  return store;
 }
 
 /// Leaves the dedication screen the way a user would.
@@ -64,4 +82,18 @@ Future<void> scrollAndTap(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
   await tester.tap(target);
+}
+
+/// Records which haptics the app asked for.
+class RecordingHaptics implements HapticsService {
+  final List<String> events = [];
+
+  @override
+  Future<void> selection() async => events.add('selection');
+
+  @override
+  Future<void> light() async => events.add('light');
+
+  @override
+  Future<void> success() async => events.add('success');
 }

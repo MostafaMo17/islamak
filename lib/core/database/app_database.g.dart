@@ -3197,6 +3197,21 @@ class $TasbihSessionsTable extends TasbihSessions
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -3215,6 +3230,7 @@ class $TasbihSessionsTable extends TasbihSessions
     target,
     currentCount,
     totalLifetimeCount,
+    isActive,
     updatedAt,
   ];
   @override
@@ -3264,6 +3280,12 @@ class $TasbihSessionsTable extends TasbihSessions
         ),
       );
     }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -3301,6 +3323,10 @@ class $TasbihSessionsTable extends TasbihSessions
         DriftSqlType.int,
         data['${effectivePrefix}total_lifetime_count'],
       )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -3323,6 +3349,9 @@ class TasbihSessionRow extends DataClass
   final int target;
   final int currentCount;
   final int totalLifetimeCount;
+
+  /// The phrase shown when the tasbih opens. At most one row.
+  final bool isActive;
   final DateTime updatedAt;
   const TasbihSessionRow({
     required this.id,
@@ -3330,6 +3359,7 @@ class TasbihSessionRow extends DataClass
     required this.target,
     required this.currentCount,
     required this.totalLifetimeCount,
+    required this.isActive,
     required this.updatedAt,
   });
   @override
@@ -3340,6 +3370,7 @@ class TasbihSessionRow extends DataClass
     map['target'] = Variable<int>(target);
     map['current_count'] = Variable<int>(currentCount);
     map['total_lifetime_count'] = Variable<int>(totalLifetimeCount);
+    map['is_active'] = Variable<bool>(isActive);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -3351,6 +3382,7 @@ class TasbihSessionRow extends DataClass
       target: Value(target),
       currentCount: Value(currentCount),
       totalLifetimeCount: Value(totalLifetimeCount),
+      isActive: Value(isActive),
       updatedAt: Value(updatedAt),
     );
   }
@@ -3366,6 +3398,7 @@ class TasbihSessionRow extends DataClass
       target: serializer.fromJson<int>(json['target']),
       currentCount: serializer.fromJson<int>(json['currentCount']),
       totalLifetimeCount: serializer.fromJson<int>(json['totalLifetimeCount']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -3378,6 +3411,7 @@ class TasbihSessionRow extends DataClass
       'target': serializer.toJson<int>(target),
       'currentCount': serializer.toJson<int>(currentCount),
       'totalLifetimeCount': serializer.toJson<int>(totalLifetimeCount),
+      'isActive': serializer.toJson<bool>(isActive),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -3388,6 +3422,7 @@ class TasbihSessionRow extends DataClass
     int? target,
     int? currentCount,
     int? totalLifetimeCount,
+    bool? isActive,
     DateTime? updatedAt,
   }) => TasbihSessionRow(
     id: id ?? this.id,
@@ -3395,6 +3430,7 @@ class TasbihSessionRow extends DataClass
     target: target ?? this.target,
     currentCount: currentCount ?? this.currentCount,
     totalLifetimeCount: totalLifetimeCount ?? this.totalLifetimeCount,
+    isActive: isActive ?? this.isActive,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   TasbihSessionRow copyWithCompanion(TasbihSessionsCompanion data) {
@@ -3408,6 +3444,7 @@ class TasbihSessionRow extends DataClass
       totalLifetimeCount: data.totalLifetimeCount.present
           ? data.totalLifetimeCount.value
           : this.totalLifetimeCount,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3420,6 +3457,7 @@ class TasbihSessionRow extends DataClass
           ..write('target: $target, ')
           ..write('currentCount: $currentCount, ')
           ..write('totalLifetimeCount: $totalLifetimeCount, ')
+          ..write('isActive: $isActive, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3432,6 +3470,7 @@ class TasbihSessionRow extends DataClass
     target,
     currentCount,
     totalLifetimeCount,
+    isActive,
     updatedAt,
   );
   @override
@@ -3443,6 +3482,7 @@ class TasbihSessionRow extends DataClass
           other.target == this.target &&
           other.currentCount == this.currentCount &&
           other.totalLifetimeCount == this.totalLifetimeCount &&
+          other.isActive == this.isActive &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3452,6 +3492,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
   final Value<int> target;
   final Value<int> currentCount;
   final Value<int> totalLifetimeCount;
+  final Value<bool> isActive;
   final Value<DateTime> updatedAt;
   const TasbihSessionsCompanion({
     this.id = const Value.absent(),
@@ -3459,6 +3500,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
     this.target = const Value.absent(),
     this.currentCount = const Value.absent(),
     this.totalLifetimeCount = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   TasbihSessionsCompanion.insert({
@@ -3467,6 +3509,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
     this.target = const Value.absent(),
     this.currentCount = const Value.absent(),
     this.totalLifetimeCount = const Value.absent(),
+    this.isActive = const Value.absent(),
     required DateTime updatedAt,
   }) : label = Value(label),
        updatedAt = Value(updatedAt);
@@ -3476,6 +3519,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
     Expression<int>? target,
     Expression<int>? currentCount,
     Expression<int>? totalLifetimeCount,
+    Expression<bool>? isActive,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -3485,6 +3529,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
       if (currentCount != null) 'current_count': currentCount,
       if (totalLifetimeCount != null)
         'total_lifetime_count': totalLifetimeCount,
+      if (isActive != null) 'is_active': isActive,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -3495,6 +3540,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
     Value<int>? target,
     Value<int>? currentCount,
     Value<int>? totalLifetimeCount,
+    Value<bool>? isActive,
     Value<DateTime>? updatedAt,
   }) {
     return TasbihSessionsCompanion(
@@ -3503,6 +3549,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
       target: target ?? this.target,
       currentCount: currentCount ?? this.currentCount,
       totalLifetimeCount: totalLifetimeCount ?? this.totalLifetimeCount,
+      isActive: isActive ?? this.isActive,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -3525,6 +3572,9 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
     if (totalLifetimeCount.present) {
       map['total_lifetime_count'] = Variable<int>(totalLifetimeCount.value);
     }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3539,6 +3589,7 @@ class TasbihSessionsCompanion extends UpdateCompanion<TasbihSessionRow> {
           ..write('target: $target, ')
           ..write('currentCount: $currentCount, ')
           ..write('totalLifetimeCount: $totalLifetimeCount, ')
+          ..write('isActive: $isActive, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -4787,6 +4838,17 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _regionArMeta = const VerificationMeta(
+    'regionAr',
+  );
+  @override
+  late final GeneratedColumn<String> regionAr = GeneratedColumn<String>(
+    'region_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nameNormalizedMeta = const VerificationMeta(
     'nameNormalized',
   );
@@ -4846,6 +4908,17 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<CalcMethod, String>
   defaultCalcMethod = GeneratedColumn<String>(
@@ -4859,11 +4932,13 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
   List<GeneratedColumn> get $columns => [
     id,
     nameAr,
+    regionAr,
     nameNormalized,
     countryCode,
     countryNameAr,
     latitude,
     longitude,
+    timeZone,
     defaultCalcMethod,
   ];
   @override
@@ -4888,6 +4963,12 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
       );
     } else if (isInserting) {
       context.missing(_nameArMeta);
+    }
+    if (data.containsKey('region_ar')) {
+      context.handle(
+        _regionArMeta,
+        regionAr.isAcceptableOrUnknown(data['region_ar']!, _regionArMeta),
+      );
     }
     if (data.containsKey('name_normalized')) {
       context.handle(
@@ -4938,6 +5019,14 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
     } else if (isInserting) {
       context.missing(_longitudeMeta);
     }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
     return context;
   }
 
@@ -4955,6 +5044,10 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
         DriftSqlType.string,
         data['${effectivePrefix}name_ar'],
       )!,
+      regionAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}region_ar'],
+      ),
       nameNormalized: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name_normalized'],
@@ -4974,6 +5067,10 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
       longitude: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}longitude'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
       )!,
       defaultCalcMethod: $CitiesTable.$converterdefaultCalcMethod.fromSql(
         attachedDatabase.typeMapping.read(
@@ -4996,20 +5093,30 @@ class $CitiesTable extends Cities with TableInfo<$CitiesTable, CityRow> {
 class CityRow extends DataClass implements Insertable<CityRow> {
   final int id;
   final String nameAr;
+
+  /// Governorate or emirate, when people know the place by that name.
+  final String? regionAr;
+
+  /// Normalized name and region, for searching.
   final String nameNormalized;
   final String countryCode;
   final String countryNameAr;
   final double latitude;
   final double longitude;
+
+  /// IANA name such as `Africa/Cairo`: times are shown on the city's clock.
+  final String timeZone;
   final CalcMethod defaultCalcMethod;
   const CityRow({
     required this.id,
     required this.nameAr,
+    this.regionAr,
     required this.nameNormalized,
     required this.countryCode,
     required this.countryNameAr,
     required this.latitude,
     required this.longitude,
+    required this.timeZone,
     required this.defaultCalcMethod,
   });
   @override
@@ -5017,11 +5124,15 @@ class CityRow extends DataClass implements Insertable<CityRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name_ar'] = Variable<String>(nameAr);
+    if (!nullToAbsent || regionAr != null) {
+      map['region_ar'] = Variable<String>(regionAr);
+    }
     map['name_normalized'] = Variable<String>(nameNormalized);
     map['country_code'] = Variable<String>(countryCode);
     map['country_name_ar'] = Variable<String>(countryNameAr);
     map['latitude'] = Variable<double>(latitude);
     map['longitude'] = Variable<double>(longitude);
+    map['time_zone'] = Variable<String>(timeZone);
     {
       map['default_calc_method'] = Variable<String>(
         $CitiesTable.$converterdefaultCalcMethod.toSql(defaultCalcMethod),
@@ -5034,11 +5145,15 @@ class CityRow extends DataClass implements Insertable<CityRow> {
     return CitiesCompanion(
       id: Value(id),
       nameAr: Value(nameAr),
+      regionAr: regionAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(regionAr),
       nameNormalized: Value(nameNormalized),
       countryCode: Value(countryCode),
       countryNameAr: Value(countryNameAr),
       latitude: Value(latitude),
       longitude: Value(longitude),
+      timeZone: Value(timeZone),
       defaultCalcMethod: Value(defaultCalcMethod),
     );
   }
@@ -5051,11 +5166,13 @@ class CityRow extends DataClass implements Insertable<CityRow> {
     return CityRow(
       id: serializer.fromJson<int>(json['id']),
       nameAr: serializer.fromJson<String>(json['nameAr']),
+      regionAr: serializer.fromJson<String?>(json['regionAr']),
       nameNormalized: serializer.fromJson<String>(json['nameNormalized']),
       countryCode: serializer.fromJson<String>(json['countryCode']),
       countryNameAr: serializer.fromJson<String>(json['countryNameAr']),
       latitude: serializer.fromJson<double>(json['latitude']),
       longitude: serializer.fromJson<double>(json['longitude']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
       defaultCalcMethod: serializer.fromJson<CalcMethod>(
         json['defaultCalcMethod'],
       ),
@@ -5067,11 +5184,13 @@ class CityRow extends DataClass implements Insertable<CityRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'nameAr': serializer.toJson<String>(nameAr),
+      'regionAr': serializer.toJson<String?>(regionAr),
       'nameNormalized': serializer.toJson<String>(nameNormalized),
       'countryCode': serializer.toJson<String>(countryCode),
       'countryNameAr': serializer.toJson<String>(countryNameAr),
       'latitude': serializer.toJson<double>(latitude),
       'longitude': serializer.toJson<double>(longitude),
+      'timeZone': serializer.toJson<String>(timeZone),
       'defaultCalcMethod': serializer.toJson<CalcMethod>(defaultCalcMethod),
     };
   }
@@ -5079,26 +5198,31 @@ class CityRow extends DataClass implements Insertable<CityRow> {
   CityRow copyWith({
     int? id,
     String? nameAr,
+    Value<String?> regionAr = const Value.absent(),
     String? nameNormalized,
     String? countryCode,
     String? countryNameAr,
     double? latitude,
     double? longitude,
+    String? timeZone,
     CalcMethod? defaultCalcMethod,
   }) => CityRow(
     id: id ?? this.id,
     nameAr: nameAr ?? this.nameAr,
+    regionAr: regionAr.present ? regionAr.value : this.regionAr,
     nameNormalized: nameNormalized ?? this.nameNormalized,
     countryCode: countryCode ?? this.countryCode,
     countryNameAr: countryNameAr ?? this.countryNameAr,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
+    timeZone: timeZone ?? this.timeZone,
     defaultCalcMethod: defaultCalcMethod ?? this.defaultCalcMethod,
   );
   CityRow copyWithCompanion(CitiesCompanion data) {
     return CityRow(
       id: data.id.present ? data.id.value : this.id,
       nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
+      regionAr: data.regionAr.present ? data.regionAr.value : this.regionAr,
       nameNormalized: data.nameNormalized.present
           ? data.nameNormalized.value
           : this.nameNormalized,
@@ -5110,6 +5234,7 @@ class CityRow extends DataClass implements Insertable<CityRow> {
           : this.countryNameAr,
       latitude: data.latitude.present ? data.latitude.value : this.latitude,
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
       defaultCalcMethod: data.defaultCalcMethod.present
           ? data.defaultCalcMethod.value
           : this.defaultCalcMethod,
@@ -5121,11 +5246,13 @@ class CityRow extends DataClass implements Insertable<CityRow> {
     return (StringBuffer('CityRow(')
           ..write('id: $id, ')
           ..write('nameAr: $nameAr, ')
+          ..write('regionAr: $regionAr, ')
           ..write('nameNormalized: $nameNormalized, ')
           ..write('countryCode: $countryCode, ')
           ..write('countryNameAr: $countryNameAr, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
+          ..write('timeZone: $timeZone, ')
           ..write('defaultCalcMethod: $defaultCalcMethod')
           ..write(')'))
         .toString();
@@ -5135,11 +5262,13 @@ class CityRow extends DataClass implements Insertable<CityRow> {
   int get hashCode => Object.hash(
     id,
     nameAr,
+    regionAr,
     nameNormalized,
     countryCode,
     countryNameAr,
     latitude,
     longitude,
+    timeZone,
     defaultCalcMethod,
   );
   @override
@@ -5148,41 +5277,49 @@ class CityRow extends DataClass implements Insertable<CityRow> {
       (other is CityRow &&
           other.id == this.id &&
           other.nameAr == this.nameAr &&
+          other.regionAr == this.regionAr &&
           other.nameNormalized == this.nameNormalized &&
           other.countryCode == this.countryCode &&
           other.countryNameAr == this.countryNameAr &&
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
+          other.timeZone == this.timeZone &&
           other.defaultCalcMethod == this.defaultCalcMethod);
 }
 
 class CitiesCompanion extends UpdateCompanion<CityRow> {
   final Value<int> id;
   final Value<String> nameAr;
+  final Value<String?> regionAr;
   final Value<String> nameNormalized;
   final Value<String> countryCode;
   final Value<String> countryNameAr;
   final Value<double> latitude;
   final Value<double> longitude;
+  final Value<String> timeZone;
   final Value<CalcMethod> defaultCalcMethod;
   const CitiesCompanion({
     this.id = const Value.absent(),
     this.nameAr = const Value.absent(),
+    this.regionAr = const Value.absent(),
     this.nameNormalized = const Value.absent(),
     this.countryCode = const Value.absent(),
     this.countryNameAr = const Value.absent(),
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
+    this.timeZone = const Value.absent(),
     this.defaultCalcMethod = const Value.absent(),
   });
   CitiesCompanion.insert({
     this.id = const Value.absent(),
     required String nameAr,
+    this.regionAr = const Value.absent(),
     required String nameNormalized,
     required String countryCode,
     required String countryNameAr,
     required double latitude,
     required double longitude,
+    required String timeZone,
     required CalcMethod defaultCalcMethod,
   }) : nameAr = Value(nameAr),
        nameNormalized = Value(nameNormalized),
@@ -5190,25 +5327,30 @@ class CitiesCompanion extends UpdateCompanion<CityRow> {
        countryNameAr = Value(countryNameAr),
        latitude = Value(latitude),
        longitude = Value(longitude),
+       timeZone = Value(timeZone),
        defaultCalcMethod = Value(defaultCalcMethod);
   static Insertable<CityRow> custom({
     Expression<int>? id,
     Expression<String>? nameAr,
+    Expression<String>? regionAr,
     Expression<String>? nameNormalized,
     Expression<String>? countryCode,
     Expression<String>? countryNameAr,
     Expression<double>? latitude,
     Expression<double>? longitude,
+    Expression<String>? timeZone,
     Expression<String>? defaultCalcMethod,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (nameAr != null) 'name_ar': nameAr,
+      if (regionAr != null) 'region_ar': regionAr,
       if (nameNormalized != null) 'name_normalized': nameNormalized,
       if (countryCode != null) 'country_code': countryCode,
       if (countryNameAr != null) 'country_name_ar': countryNameAr,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
+      if (timeZone != null) 'time_zone': timeZone,
       if (defaultCalcMethod != null) 'default_calc_method': defaultCalcMethod,
     });
   }
@@ -5216,21 +5358,25 @@ class CitiesCompanion extends UpdateCompanion<CityRow> {
   CitiesCompanion copyWith({
     Value<int>? id,
     Value<String>? nameAr,
+    Value<String?>? regionAr,
     Value<String>? nameNormalized,
     Value<String>? countryCode,
     Value<String>? countryNameAr,
     Value<double>? latitude,
     Value<double>? longitude,
+    Value<String>? timeZone,
     Value<CalcMethod>? defaultCalcMethod,
   }) {
     return CitiesCompanion(
       id: id ?? this.id,
       nameAr: nameAr ?? this.nameAr,
+      regionAr: regionAr ?? this.regionAr,
       nameNormalized: nameNormalized ?? this.nameNormalized,
       countryCode: countryCode ?? this.countryCode,
       countryNameAr: countryNameAr ?? this.countryNameAr,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      timeZone: timeZone ?? this.timeZone,
       defaultCalcMethod: defaultCalcMethod ?? this.defaultCalcMethod,
     );
   }
@@ -5243,6 +5389,9 @@ class CitiesCompanion extends UpdateCompanion<CityRow> {
     }
     if (nameAr.present) {
       map['name_ar'] = Variable<String>(nameAr.value);
+    }
+    if (regionAr.present) {
+      map['region_ar'] = Variable<String>(regionAr.value);
     }
     if (nameNormalized.present) {
       map['name_normalized'] = Variable<String>(nameNormalized.value);
@@ -5259,6 +5408,9 @@ class CitiesCompanion extends UpdateCompanion<CityRow> {
     if (longitude.present) {
       map['longitude'] = Variable<double>(longitude.value);
     }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
     if (defaultCalcMethod.present) {
       map['default_calc_method'] = Variable<String>(
         $CitiesTable.$converterdefaultCalcMethod.toSql(defaultCalcMethod.value),
@@ -5272,11 +5424,13 @@ class CitiesCompanion extends UpdateCompanion<CityRow> {
     return (StringBuffer('CitiesCompanion(')
           ..write('id: $id, ')
           ..write('nameAr: $nameAr, ')
+          ..write('regionAr: $regionAr, ')
           ..write('nameNormalized: $nameNormalized, ')
           ..write('countryCode: $countryCode, ')
           ..write('countryNameAr: $countryNameAr, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
+          ..write('timeZone: $timeZone, ')
           ..write('defaultCalcMethod: $defaultCalcMethod')
           ..write(')'))
         .toString();
@@ -8616,6 +8770,7 @@ typedef $$TasbihSessionsTableCreateCompanionBuilder =
       Value<int> target,
       Value<int> currentCount,
       Value<int> totalLifetimeCount,
+      Value<bool> isActive,
       required DateTime updatedAt,
     });
 typedef $$TasbihSessionsTableUpdateCompanionBuilder =
@@ -8625,6 +8780,7 @@ typedef $$TasbihSessionsTableUpdateCompanionBuilder =
       Value<int> target,
       Value<int> currentCount,
       Value<int> totalLifetimeCount,
+      Value<bool> isActive,
       Value<DateTime> updatedAt,
     });
 
@@ -8659,6 +8815,11 @@ class $$TasbihSessionsTableFilterComposer
 
   ColumnFilters<int> get totalLifetimeCount => $composableBuilder(
     column: $table.totalLifetimeCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8702,6 +8863,11 @@ class $$TasbihSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8735,6 +8901,9 @@ class $$TasbihSessionsTableAnnotationComposer
     column: $table.totalLifetimeCount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -8782,6 +8951,7 @@ class $$TasbihSessionsTableTableManager
                 Value<int> target = const Value.absent(),
                 Value<int> currentCount = const Value.absent(),
                 Value<int> totalLifetimeCount = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => TasbihSessionsCompanion(
                 id: id,
@@ -8789,6 +8959,7 @@ class $$TasbihSessionsTableTableManager
                 target: target,
                 currentCount: currentCount,
                 totalLifetimeCount: totalLifetimeCount,
+                isActive: isActive,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -8798,6 +8969,7 @@ class $$TasbihSessionsTableTableManager
                 Value<int> target = const Value.absent(),
                 Value<int> currentCount = const Value.absent(),
                 Value<int> totalLifetimeCount = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 required DateTime updatedAt,
               }) => TasbihSessionsCompanion.insert(
                 id: id,
@@ -8805,6 +8977,7 @@ class $$TasbihSessionsTableTableManager
                 target: target,
                 currentCount: currentCount,
                 totalLifetimeCount: totalLifetimeCount,
+                isActive: isActive,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -9516,21 +9689,25 @@ typedef $$KhatmahPlansTableProcessedTableManager =
 typedef $$CitiesTableCreateCompanionBuilder = CitiesCompanion Function({
   Value<int> id,
   required String nameAr,
+  Value<String?> regionAr,
   required String nameNormalized,
   required String countryCode,
   required String countryNameAr,
   required double latitude,
   required double longitude,
+  required String timeZone,
   required CalcMethod defaultCalcMethod,
 });
 typedef $$CitiesTableUpdateCompanionBuilder = CitiesCompanion Function({
   Value<int> id,
   Value<String> nameAr,
+  Value<String?> regionAr,
   Value<String> nameNormalized,
   Value<String> countryCode,
   Value<String> countryNameAr,
   Value<double> latitude,
   Value<double> longitude,
+  Value<String> timeZone,
   Value<CalcMethod> defaultCalcMethod,
 });
 
@@ -9550,6 +9727,11 @@ class $$CitiesTableFilterComposer
 
   ColumnFilters<String> get nameAr => $composableBuilder(
     column: $table.nameAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get regionAr => $composableBuilder(
+    column: $table.regionAr,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9575,6 +9757,11 @@ class $$CitiesTableFilterComposer
 
   ColumnFilters<double> get longitude => $composableBuilder(
     column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9604,6 +9791,11 @@ class $$CitiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get regionAr => $composableBuilder(
+    column: $table.regionAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get nameNormalized => $composableBuilder(
     column: $table.nameNormalized,
     builder: (column) => ColumnOrderings(column),
@@ -9629,6 +9821,11 @@ class $$CitiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get defaultCalcMethod => $composableBuilder(
     column: $table.defaultCalcMethod,
     builder: (column) => ColumnOrderings(column),
@@ -9650,6 +9847,9 @@ class $$CitiesTableAnnotationComposer
   GeneratedColumn<String> get nameAr =>
       $composableBuilder(column: $table.nameAr, builder: (column) => column);
 
+  GeneratedColumn<String> get regionAr =>
+      $composableBuilder(column: $table.regionAr, builder: (column) => column);
+
   GeneratedColumn<String> get nameNormalized => $composableBuilder(
     column: $table.nameNormalized,
     builder: (column) => column,
@@ -9670,6 +9870,9 @@ class $$CitiesTableAnnotationComposer
 
   GeneratedColumn<double> get longitude =>
       $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<CalcMethod, String> get defaultCalcMethod =>
       $composableBuilder(
@@ -9708,40 +9911,48 @@ class $$CitiesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> nameAr = const Value.absent(),
+                Value<String?> regionAr = const Value.absent(),
                 Value<String> nameNormalized = const Value.absent(),
                 Value<String> countryCode = const Value.absent(),
                 Value<String> countryNameAr = const Value.absent(),
                 Value<double> latitude = const Value.absent(),
                 Value<double> longitude = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
                 Value<CalcMethod> defaultCalcMethod = const Value.absent(),
               }) => CitiesCompanion(
                 id: id,
                 nameAr: nameAr,
+                regionAr: regionAr,
                 nameNormalized: nameNormalized,
                 countryCode: countryCode,
                 countryNameAr: countryNameAr,
                 latitude: latitude,
                 longitude: longitude,
+                timeZone: timeZone,
                 defaultCalcMethod: defaultCalcMethod,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String nameAr,
+                Value<String?> regionAr = const Value.absent(),
                 required String nameNormalized,
                 required String countryCode,
                 required String countryNameAr,
                 required double latitude,
                 required double longitude,
+                required String timeZone,
                 required CalcMethod defaultCalcMethod,
               }) => CitiesCompanion.insert(
                 id: id,
                 nameAr: nameAr,
+                regionAr: regionAr,
                 nameNormalized: nameNormalized,
                 countryCode: countryCode,
                 countryNameAr: countryNameAr,
                 latitude: latitude,
                 longitude: longitude,
+                timeZone: timeZone,
                 defaultCalcMethod: defaultCalcMethod,
               ),
           withReferenceMapper: (p0) => p0

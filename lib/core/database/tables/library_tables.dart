@@ -35,11 +35,19 @@ class KhatmahPlans extends Table {
 class Cities extends Table {
   IntColumn get id => integer()();
   TextColumn get nameAr => text()();
+
+  /// Governorate or emirate, when people know the place by that name.
+  TextColumn get regionAr => text().nullable()();
+
+  /// Normalized name and region, for searching.
   TextColumn get nameNormalized => text()();
   TextColumn get countryCode => text().withLength(min: 2, max: 2)();
   TextColumn get countryNameAr => text()();
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
+
+  /// IANA name such as `Africa/Cairo`: times are shown on the city's clock.
+  TextColumn get timeZone => text()();
   TextColumn get defaultCalcMethod =>
       text().map(const StoredEnumConverter(CalcMethod.values))();
 

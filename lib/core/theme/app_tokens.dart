@@ -14,6 +14,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
+  static const double field = 14;
   static const double card = 20;
   static const double sheet = 28;
 }

@@ -3,15 +3,21 @@ import 'package:sakina/core/theme/app_tokens.dart';
 
 /// Standard screen: centred title and an evenly spaced, scrollable column.
 class AppPage extends StatelessWidget {
-  const AppPage({required this.title, required this.children, super.key});
+  const AppPage({
+    required this.title,
+    required this.children,
+    this.actions,
+    super.key,
+  });
 
   final String title;
   final List<Widget> children;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: actions),
       body: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.md),
         itemCount: children.length,

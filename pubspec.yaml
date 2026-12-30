@@ -22,6 +22,7 @@ dependencies:
   intl: ^0.20.3
   uuid: ^4.7.0
   material_ui: ^1.14.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +37,4 @@ flutter:
   # Fonts and content files are not here yet: see assets/ASSETS_README.md
   assets:
     - assets/images/
+    - assets/data/cities.json

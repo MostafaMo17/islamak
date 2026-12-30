@@ -12,11 +12,17 @@ abstract interface class AdhkarRepository {
 }
 
 abstract interface class TasbihRepository {
-  Stream<List<TasbihSession>> watchSessions();
-  Future<int> create({required String label, required int target});
+  /// All phrases. Creates the default ones the first time.
+  Future<TasbihState> load();
+
+  /// Adds [label], or finds the phrase that already has it, and activates it.
+  Future<TasbihState> addPhrase(String label);
+
+  Future<void> activate(int id);
+  Future<void> setTarget(int id, int target);
   Future<void> increment(int id);
 
-  /// Clears the current round and keeps the lifetime total.
+  /// Clears the current count and keeps the lifetime total.
   Future<void> reset(int id);
 }
 

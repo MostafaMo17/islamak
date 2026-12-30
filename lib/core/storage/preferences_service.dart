@@ -158,7 +158,13 @@ class PreferencesService {
       _store.getInt(PreferenceKeys.prayerAdjustment(slot)) ?? 0;
 
   Future<void> setPrayerAdjustment(PrayerSlot slot, int minutes) =>
-      _store.setInt(PreferenceKeys.prayerAdjustment(slot), minutes);
+      _store.setInt(
+        PreferenceKeys.prayerAdjustment(slot),
+        minutes.clamp(
+          -AppConstants.maxPrayerAdjustmentMinutes,
+          AppConstants.maxPrayerAdjustmentMinutes,
+        ),
+      );
 
   // --- Adhan ---
 
@@ -187,6 +193,14 @@ class PreferencesService {
 
   Future<void> setPreAdhanMinutes(int value) =>
       _store.setInt(PreferenceKeys.preAdhanMinutes, value);
+
+  // --- Tasbih ---
+
+  bool get tasbihHaptics =>
+      _store.getBool(PreferenceKeys.tasbihHaptics) ?? true;
+
+  Future<void> setTasbihHaptics(bool value) =>
+      _store.setBool(PreferenceKeys.tasbihHaptics, value);
 
   Future<void> _setOrRemove<T extends Object>(
     String key,

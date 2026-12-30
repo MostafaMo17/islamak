@@ -38,6 +38,15 @@ class PrayerSettingsController extends Notifier<PrayerSettings> {
   Future<void> setAdjustment(PrayerSlot slot, int minutes) =>
       _save((p) => p.setPrayerAdjustment(slot, minutes));
 
+  /// Clears every manual minute and Hijri correction. Keeps the location,
+  /// method and madhab.
+  Future<void> resetOffsets() => _save((p) async {
+    for (final slot in PrayerSlot.values) {
+      await p.setPrayerAdjustment(slot, 0);
+    }
+    await p.setHijriOffsetDays(0);
+  });
+
   Future<void> _save(Future<void> Function(PreferencesService) write) async {
     final preferences = ref.read(preferencesServiceProvider);
     await write(preferences);

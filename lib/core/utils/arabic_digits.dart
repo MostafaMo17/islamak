@@ -7,3 +7,11 @@ extension ArabicDigits on String {
     (match) => String.fromCharCode(0x0660 + int.parse(match[0]!)),
   );
 }
+
+/// `+٣`, `−٣` or `٠`. Isolated left to right, or Arabic text around it would
+/// move the sign to the other side of the number.
+String signedArabic(int value) {
+  if (value == 0) return '٠';
+  final sign = value > 0 ? '+' : '\u2212';
+  return '\u2066$sign${value.abs()}\u2069'.toArabicDigits();
+}

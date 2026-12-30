@@ -134,6 +134,45 @@ abstract final class AppTheme {
           side: hairline,
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        titleTextStyle: text.titleLarge,
+        contentTextStyle: text.bodyMedium,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: hairline,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surface,
+        side: hairline,
+        shape: const StadiumBorder(),
+        labelStyle: text.labelLarge,
+        iconTheme: IconThemeData(color: scheme.primary, size: 18),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(side: WidgetStatePropertyAll(hairline)),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: background,
+        hintStyle: text.bodyMedium!.copyWith(color: scheme.onSurfaceVariant),
+        prefixIconColor: scheme.onSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md - AppSpacing.xs,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.field),
+          borderSide: hairline,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.field),
+          borderSide: BorderSide(color: scheme.primary),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,
         thickness: 1,

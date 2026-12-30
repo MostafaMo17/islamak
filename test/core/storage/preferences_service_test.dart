@@ -44,6 +44,7 @@ void main() {
     await p.setMuadhinId('makkah');
     await p.setPreAdhanEnabled(true);
     await p.setPreAdhanMinutes(15);
+    await p.setTasbihHaptics(false);
     for (final slot in PrayerSlot.values) {
       await p.setPrayerAdjustment(slot, slot.index + 1);
       await p.setAdhanEnabled(slot, slot == PrayerSlot.sunrise);
@@ -71,6 +72,7 @@ void main() {
     expect(q.muadhinId, 'makkah');
     expect(q.preAdhanEnabled, isTrue);
     expect(q.preAdhanMinutes, 15);
+    expect(q.tasbihHaptics, isFalse);
     for (final slot in PrayerSlot.values) {
       expect(q.prayerAdjustment(slot), slot.index + 1);
       expect(q.adhanEnabled(slot), slot == PrayerSlot.sunrise);
@@ -83,6 +85,10 @@ void main() {
     expect(p.hijriOffsetDays, 2);
     await p.setHijriOffsetDays(-9);
     expect(p.hijriOffsetDays, -2);
+    await p.setPrayerAdjustment(PrayerSlot.fajr, 45);
+    expect(p.prayerAdjustment(PrayerSlot.fajr), 30);
+    await p.setPrayerAdjustment(PrayerSlot.fajr, -45);
+    expect(p.prayerAdjustment(PrayerSlot.fajr), -30);
     await p.setMushafLastPage(0);
     expect(p.mushafLastPage, 1);
     await p.setMushafLastPage(9999);

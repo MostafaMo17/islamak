@@ -57,7 +57,7 @@ void main() {
     );
 
     final sessions = await withAppDatabase(
-      (database) => database.adhkarDao.watchTasbihSessions().first,
+      (database) => database.adhkarDao.allTasbihSessions(),
     );
     expect(sessions.single.label, 'سبحان الله');
     expect(sessions.single.updatedAt, DateTime(2027));

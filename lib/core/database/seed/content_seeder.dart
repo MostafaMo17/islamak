@@ -14,8 +14,9 @@ final contentSeederProvider = Provider<ContentSeeder>(
 /// Imports bundled JSON into SQLite once per dataset version. The JSON is
 /// released afterwards; the app only ever reads content from the database.
 ///
-/// Not called yet: Phase 2B adds the files and decides what the first launch
-/// shows while the import runs.
+/// Cities are imported when a prayer screen first needs them. [seedPending] is
+/// for Phase 2B, which adds the other files and decides what the first launch
+/// shows while they load.
 class ContentSeeder {
   const ContentSeeder(this._database, this._bundle);
 
@@ -23,24 +24,25 @@ class ContentSeeder {
   final AssetBundle _bundle;
 
   /// Returns the datasets it imported. Files that are not bundled are skipped.
-  Future<List<ContentDataset>> seedPending() async {
-    final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
-    final bundled = manifest.listAssets().toSet();
-    final imported = <ContentDataset>[];
-    for (final dataset in ContentDataset.values) {
-      if (!bundled.contains(dataset.assetPath)) continue;
-      final current = await _database.contentVersion(dataset.name);
-      if (current == dataset.version) continue;
+  Future<List<ContentDataset>> seedPending() async => [
+    for (final dataset in ContentDataset.values)
+      if (await seed(dataset)) dataset,
+  ];
 
-      final source = await _bundle.loadString(dataset.assetPath, cache: false);
-      final json = await compute(_decode, source);
-      await _database.transaction(() async {
-        await _import(dataset, json);
-        await _database.setContentVersion(dataset.name, dataset.version);
-      });
-      imported.add(dataset);
-    }
-    return imported;
+  /// Returns whether [dataset] was imported now. Cheap when it is up to date.
+  Future<bool> seed(ContentDataset dataset) async {
+    final current = await _database.contentVersion(dataset.name);
+    if (current == dataset.version) return false;
+    final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
+    if (!manifest.listAssets().contains(dataset.assetPath)) return false;
+
+    final source = await _bundle.loadString(dataset.assetPath, cache: false);
+    final json = await compute(_decode, source);
+    await _database.transaction(() async {
+      await _import(dataset, json);
+      await _database.setContentVersion(dataset.name, dataset.version);
+    });
+    return true;
   }
 
   Future<void> _import(ContentDataset dataset, Json json) async {

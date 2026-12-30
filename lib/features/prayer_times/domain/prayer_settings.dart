@@ -6,12 +6,30 @@ final class PrayerLocation {
     required this.longitude,
     this.countryCode,
     this.label,
+    this.timeZone,
   });
 
   final double latitude;
   final double longitude;
   final String? countryCode;
   final String? label;
+
+  /// IANA name such as `Africa/Cairo`. `null` for a GPS fix, where the phone's
+  /// own clock is the right one.
+  final String? timeZone;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PrayerLocation &&
+      other.latitude == latitude &&
+      other.longitude == longitude &&
+      other.countryCode == countryCode &&
+      other.label == label &&
+      other.timeZone == timeZone;
+
+  @override
+  int get hashCode =>
+      Object.hash(latitude, longitude, countryCode, label, timeZone);
 }
 
 final class PrayerSettings {

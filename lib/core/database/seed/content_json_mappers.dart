@@ -132,11 +132,15 @@ List<CitiesCompanion> citiesFromJson(Json json) => [
     CitiesCompanion.insert(
       id: Value(item['id']! as int),
       nameAr: item['name_ar']! as String,
-      nameNormalized: ArabicNormalizer.normalize(item['name_ar']! as String),
+      regionAr: Value(item['region_ar'] as String?),
+      nameNormalized: ArabicNormalizer.normalize(
+        '${item['name_ar']!} ${item['region_ar'] ?? ''}',
+      ),
       countryCode: item['country_code']! as String,
       countryNameAr: item['country_name_ar']! as String,
       latitude: (item['latitude']! as num).toDouble(),
       longitude: (item['longitude']! as num).toDouble(),
+      timeZone: item['time_zone']! as String,
       defaultCalcMethod: _enumByKey(CalcMethod.values, item['calc_method']),
     ),
 ];

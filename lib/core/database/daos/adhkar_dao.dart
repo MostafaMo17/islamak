@@ -74,9 +74,9 @@ class AdhkarDao extends DatabaseAccessor<AppDatabase> with _$AdhkarDaoMixin {
 
   // --- Tasbih ---
 
-  Stream<List<TasbihSessionRow>> watchTasbihSessions() => (select(
+  Future<List<TasbihSessionRow>> allTasbihSessions() => (select(
     tasbihSessions,
-  )..orderBy([(t) => OrderingTerm(expression: t.id)])).watch();
+  )..orderBy([(t) => OrderingTerm(expression: t.id)])).get();
 
   Future<int> createTasbihSession({
     required String label,
@@ -89,6 +89,16 @@ class AdhkarDao extends DatabaseAccessor<AppDatabase> with _$AdhkarDaoMixin {
       updatedAt: now,
     ),
   );
+
+  /// Makes [id] the active phrase and every other one inactive.
+  Future<void> activateTasbih(int id) => update(tasbihSessions).write(
+    TasbihSessionsCompanion.custom(isActive: tasbihSessions.id.equals(id)),
+  );
+
+  Future<void> setTasbihTarget(int id, int target, DateTime now) =>
+      (update(tasbihSessions)..where((t) => t.id.equals(id))).write(
+        TasbihSessionsCompanion(target: Value(target), updatedAt: Value(now)),
+      );
 
   /// A single UPDATE, so fast taps cannot lose a count.
   Future<void> incrementTasbih(int id, DateTime now) =>

@@ -94,6 +94,7 @@ const Map<String, Object?> sampleCities = {
       'country_name_ar': 'مصر',
       'latitude': 30.0444,
       'longitude': 31.2357,
+      'time_zone': 'Africa/Cairo',
       'calc_method': 'egyptian',
     },
     {
@@ -103,6 +104,7 @@ const Map<String, Object?> sampleCities = {
       'country_name_ar': 'السعودية',
       'latitude': 21.4225,
       'longitude': 39.8262,
+      'time_zone': 'Asia/Riyadh',
       'calc_method': 'umm_al_qura',
     },
   ],

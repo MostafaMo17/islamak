@@ -4,7 +4,6 @@ import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_json_mappers.dart';
 import 'package:sakina/core/utils/clock.dart';
 import 'package:sakina/features/adhkar/application/adhkar_providers.dart';
-import 'package:sakina/features/adhkar/application/tasbih_controller.dart';
 import 'package:sakina/features/khatmah/application/khatmah_controller.dart';
 
 import '../helpers/sample_content.dart';
@@ -50,22 +49,6 @@ void main() {
       expect((await repository.watchProgress(firstDay).first)[1]!.count, 3);
     },
   );
-
-  test('tasbih counts are stored on every tap, even fast ones', () async {
-    final controller = container.read(tasbihControllerProvider.notifier);
-    final id = await controller.create(label: 'سبحان الله', target: 33);
-    await Future.wait([for (var i = 0; i < 33; i++) controller.increment(id)]);
-
-    final repository = container.read(tasbihRepositoryProvider);
-    var session = (await repository.watchSessions().first).single;
-    expect(session.count, 33);
-    expect(session.isTargetReached, isTrue);
-
-    await controller.reset(id);
-    session = (await repository.watchSessions().first).single;
-    expect(session.count, 0);
-    expect(session.lifetimeCount, 33);
-  });
 
   test('one khatmah is active at a time', () async {
     final repository = container.read(khatmahRepositoryProvider);

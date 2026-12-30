@@ -50,6 +50,9 @@ class TasbihSessions extends Table {
   IntColumn get currentCount => integer().withDefault(const Constant(0))();
   IntColumn get totalLifetimeCount =>
       integer().withDefault(const Constant(0))();
+
+  /// The phrase shown when the tasbih opens. At most one row.
+  BoolColumn get isActive => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();
 }
 

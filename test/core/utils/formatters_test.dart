@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/core/utils/date_key.dart';
 import 'package:sakina/core/utils/hijri_formatter.dart';
 import 'package:sakina/core/utils/time_formatter.dart';
@@ -21,6 +22,12 @@ void main() {
       expect(TimeFormatter.countdown(const Duration(hours: 25)), '٢٥:٠٠:٠٠');
       expect(TimeFormatter.countdown(const Duration(seconds: -5)), '٠٠:٠٠:٠٠');
     });
+  });
+
+  test('signedArabic keeps the sign next to its number', () {
+    expect(signedArabic(0), '٠');
+    expect(signedArabic(12), '\u2066+١٢\u2069');
+    expect(signedArabic(-3), '\u2066\u2212٣\u2069');
   });
 
   group('HijriFormatter', () {
@@ -52,6 +59,16 @@ void main() {
         HijriFormatter.fromGregorian(DateTime(2024, 3, 11, 23, 59)),
         const HijriDate(1445, 9, 1),
       );
+    });
+
+    test('every offset from -2 to +2 moves exactly that many days', () {
+      final day = DateTime(2026, 12, 30);
+      for (var offset = -2; offset <= 2; offset++) {
+        expect(
+          HijriFormatter.fromGregorian(day, offsetDays: offset),
+          HijriDate(1448, 7, 21 + offset),
+        );
+      }
     });
 
     test('applies the user offset across a month boundary', () {

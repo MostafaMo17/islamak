@@ -63,7 +63,7 @@ void main() {
     for (final name in [
       'صدقة جارية',
       'الأذكار',
-      'التسبيح',
+      'المسبحة',
       'الأدعية',
       'الختمة',
       'الفقه الميسّر',
@@ -74,7 +74,7 @@ void main() {
       expect(screenTitle(name), findsOneWidget);
       expect(
         find.byType(NavigationBar).hitTestable(),
-        name == 'التسبيح' ? findsNothing : findsOneWidget,
+        name == 'المسبحة' ? findsNothing : findsOneWidget,
       );
       await tester.tap(find.byType(BackButton).hitTestable());
       await tester.pumpAndSettle();

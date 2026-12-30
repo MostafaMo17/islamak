@@ -12,11 +12,12 @@ class CitiesDao extends DatabaseAccessor<AppDatabase> with _$CitiesDaoMixin {
   Future<CityRow?> byId(int id) =>
       (select(cities)..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  Future<List<CityRow>> search(String input, {int limit = 50}) {
+  /// Every city for an empty [input]. Keeps the order of the bundled file.
+  Future<List<CityRow>> search(String input, {int limit = 200}) {
     final term = ArabicNormalizer.normalize(input);
     return (select(cities)
           ..where((t) => t.nameNormalized.contains(term))
-          ..orderBy([(t) => OrderingTerm(expression: t.nameNormalized)])
+          ..orderBy([(t) => OrderingTerm(expression: t.id)])
           ..limit(limit))
         .get();
   }

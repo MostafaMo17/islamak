@@ -33,6 +33,7 @@ final class DhikrProgress {
   final bool completed;
 }
 
+/// One phrase with its own count and target.
 final class TasbihSession {
   const TasbihSession({
     required this.id,
@@ -47,10 +48,40 @@ final class TasbihSession {
 
   /// 33, 99, or 0 for an open count.
   final int target;
+
+  /// Keeps growing past [target]: the ring starts a new round, the count
+  /// does not start over.
   final int count;
   final int lifetimeCount;
 
-  bool get isTargetReached => target > 0 && count >= target;
+  int get completedRounds => target == 0 ? 0 : count ~/ target;
+
+  /// Whether the last tap finished a round.
+  bool get isRoundComplete => target > 0 && count > 0 && count % target == 0;
+
+  /// 0 to 1 within the current round. A finished round stays full.
+  double get roundProgress {
+    if (target == 0 || count == 0) return 0;
+    return ((count - 1) % target + 1) / target;
+  }
+
+  TasbihSession copyWith({int? target, int? count, int? lifetimeCount}) =>
+      TasbihSession(
+        id: id,
+        label: label,
+        target: target ?? this.target,
+        count: count ?? this.count,
+        lifetimeCount: lifetimeCount ?? this.lifetimeCount,
+      );
+}
+
+final class TasbihState {
+  const TasbihState({required this.sessions, required this.activeId});
+
+  final List<TasbihSession> sessions;
+  final int activeId;
+
+  TasbihSession get active => sessions.firstWhere((s) => s.id == activeId);
 }
 
 final class Dua {

@@ -52,6 +52,10 @@ abstract final class AppTypography {
     );
   }
 
+  /// [style] with digits of equal width, for times and small counters.
+  static TextStyle tabular(TextStyle style) =>
+      style.copyWith(fontFeatures: _tabular);
+
   /// Prayer countdowns: digits keep a fixed width so the text does not jitter.
   static TextStyle countdown(BuildContext context) =>
       Theme.of(context).textTheme.displaySmall!

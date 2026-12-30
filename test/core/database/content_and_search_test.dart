@@ -189,6 +189,7 @@ void main() {
         countryNameAr: 'السعودية',
         latitude: 21.5,
         longitude: 39.2,
+        timeZone: 'Asia/Riyadh',
         defaultCalcMethod: CalcMethod.ummAlQura,
       ),
     ]);

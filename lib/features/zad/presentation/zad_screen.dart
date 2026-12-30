@@ -27,8 +27,8 @@ class ZadScreen extends StatelessWidget {
     ),
     (
       icon: Icons.touch_app_outlined,
-      title: 'التسبيح',
-      subtitle: 'مسبحة تحفظ عددك',
+      title: 'المسبحة',
+      subtitle: 'تحفظ عدد كل ذكر',
       route: AppRoutes.tasbih,
     ),
     (

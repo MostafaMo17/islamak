@@ -21,12 +21,15 @@ class DriftCitiesRepository implements CitiesRepository {
 
   static City _toCity(CityRow row) => City(
     id: row.id,
+    nameAr: row.nameAr,
+    regionAr: row.regionAr,
     countryNameAr: row.countryNameAr,
     location: PrayerLocation(
       latitude: row.latitude,
       longitude: row.longitude,
       countryCode: row.countryCode,
       label: row.nameAr,
+      timeZone: row.timeZone,
     ),
     defaultCalcMethod: row.defaultCalcMethod,
   );

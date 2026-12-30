@@ -1,3 +1,4 @@
+import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/daos/adhkar_dao.dart';
 import 'package:sakina/core/utils/date_key.dart';
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
@@ -54,12 +55,65 @@ class DriftAdhkarRepository implements AdhkarRepository {
 class DriftTasbihRepository implements TasbihRepository {
   const DriftTasbihRepository(this._dao, this._now);
 
+  static const List<String> _defaultPhrases = [
+    'سبحان الله',
+    'الحمد لله',
+    'الله أكبر',
+    'لا إله إلا الله',
+    'أستغفر الله',
+    'اللهم صل على محمد',
+  ];
+  static const int _defaultTarget = 33;
+
   final AdhkarDao _dao;
   final DateTime Function() _now;
 
   @override
-  Stream<List<TasbihSession>> watchSessions() => _dao.watchTasbihSessions().map(
-    (rows) => [
+  Future<TasbihState> load() => _dao.transaction(() async {
+    var rows = await _dao.allTasbihSessions();
+    if (rows.isEmpty) {
+      for (final phrase in _defaultPhrases) {
+        await _create(phrase);
+      }
+      rows = await _dao.allTasbihSessions();
+    }
+    if (!rows.any((row) => row.isActive)) {
+      await _dao.activateTasbih(rows.first.id);
+      rows = await _dao.allTasbihSessions();
+    }
+    return _toState(rows);
+  });
+
+  @override
+  Future<TasbihState> addPhrase(String label) => _dao.transaction(() async {
+    final rows = await _dao.allTasbihSessions();
+    final existing = rows.where((row) => row.label == label).firstOrNull;
+    await _dao.activateTasbih(existing?.id ?? await _create(label));
+    return _toState(await _dao.allTasbihSessions());
+  });
+
+  @override
+  Future<void> activate(int id) => _dao.activateTasbih(id);
+
+  @override
+  Future<void> setTarget(int id, int target) =>
+      _dao.setTasbihTarget(id, target, _now());
+
+  @override
+  Future<void> increment(int id) => _dao.incrementTasbih(id, _now());
+
+  @override
+  Future<void> reset(int id) => _dao.resetTasbih(id, _now());
+
+  Future<int> _create(String label) => _dao.createTasbihSession(
+    label: label,
+    target: _defaultTarget,
+    now: _now(),
+  );
+
+  static TasbihState _toState(List<TasbihSessionRow> rows) => TasbihState(
+    activeId: rows.firstWhere((row) => row.isActive).id,
+    sessions: [
       for (final row in rows)
         TasbihSession(
           id: row.id,
@@ -70,16 +124,6 @@ class DriftTasbihRepository implements TasbihRepository {
         ),
     ],
   );
-
-  @override
-  Future<int> create({required String label, required int target}) =>
-      _dao.createTasbihSession(label: label, target: target, now: _now());
-
-  @override
-  Future<void> increment(int id) => _dao.incrementTasbih(id, _now());
-
-  @override
-  Future<void> reset(int id) => _dao.resetTasbih(id, _now());
 }
 
 class DriftDuasRepository implements DuasRepository {

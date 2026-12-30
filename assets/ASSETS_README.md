@@ -1,8 +1,8 @@
 # Assets
 
-Only `assets/images/` is declared in `pubspec.yaml` so far. Declaring a missing
-file breaks the build, so for fonts and content add the file first, then its
-declaration.
+`pubspec.yaml` declares `assets/images/` and `assets/data/cities.json` so far.
+Declaring a missing file breaks the build, so for fonts and content add the file
+first, then its declaration.
 
 ## Images: `assets/images/`
 
@@ -53,6 +53,15 @@ flutter:
 
 ## Content: `assets/data/`
 
+| File | Status |
+|---|---|
+| `cities.json` | Included: 78 cities |
+| `quran.json` | Needed for Phase 2B |
+| `tafsir_muyassar.json` | Needed for Phase 2B |
+| `adhkar.json`, `duas.json`, `fiqh.json` | Needed when those screens are built |
+
+Once they are all here, declare the folder in place of the single file:
+
 ```yaml
 flutter:
   assets:
@@ -96,11 +105,15 @@ licence, and never edit it by hand.
 {"items": [{"id": 1, "category": "", "title": "", "content": ""}]}
 ```
 
-`cities.json`. `calc_method` is a `CalcMethod` key, such as `egyptian`.
+`cities.json`. `time_zone` is an IANA name; `calc_method` is a `CalcMethod` key.
+`region_ar` is optional, for a governorate with another name than its city. The
+picker keeps the order of the file.
 
 ```json
-{"items": [{"id": 1, "name_ar": "", "country_code": "EG", "country_name_ar": "",
-            "latitude": 0.0, "longitude": 0.0, "calc_method": "egyptian"}]}
+{"items": [{"id": 5, "name_ar": "بنها", "region_ar": "القليوبية",
+            "country_code": "EG", "country_name_ar": "مصر",
+            "latitude": 30.4591, "longitude": 31.1786,
+            "time_zone": "Africa/Cairo", "calc_method": "egyptian"}]}
 ```
 
 ## Adhan audio: `assets/audio/`

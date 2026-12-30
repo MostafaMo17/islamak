@@ -55,7 +55,7 @@ enum CalcMethod implements StoredEnum {
 
 /// Decides the Asr shadow length. [standard] covers Shafi, Maliki and Hanbali.
 enum AsrMadhab implements StoredEnum {
-  standard('standard', 'الجمهور'),
+  standard('standard', 'الشافعي والجمهور'),
   hanafi('hanafi', 'الحنفي');
 
   const AsrMadhab(this.key, this.labelAr);
