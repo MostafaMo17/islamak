@@ -129,6 +129,15 @@ class PreferencesService {
   Future<void> setMushafReadingTheme(MushafReadingTheme value) =>
       _store.setString(PreferenceKeys.mushafReadingTheme, value.key);
 
+  MushafReadingMode get mushafReadingMode => enumFromKey(
+    MushafReadingMode.values,
+    _store.getString(PreferenceKeys.mushafReadingMode),
+    MushafReadingMode.page,
+  );
+
+  Future<void> setMushafReadingMode(MushafReadingMode value) =>
+      _store.setString(PreferenceKeys.mushafReadingMode, value.key);
+
   double get mushafFontSize =>
       _store.getDouble(PreferenceKeys.mushafFontSize) ?? 26;
 

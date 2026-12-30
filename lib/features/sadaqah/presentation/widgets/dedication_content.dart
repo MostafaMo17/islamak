@@ -3,7 +3,7 @@ import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/features/sadaqah/presentation/widgets/dedication_portrait.dart';
-import 'package:sakina/features/sadaqah/presentation/widgets/subtle_geometric_backdrop.dart';
+import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 /// Heading, portrait, name and prayer: the same on the splash and the screen.
 class DedicationContent extends StatelessWidget {

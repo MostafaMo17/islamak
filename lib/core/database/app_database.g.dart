@@ -938,7 +938,8 @@ class $AyahsTable extends Ayahs with TableInfo<$AyahsTable, AyahRow> {
 }
 
 class AyahRow extends DataClass implements Insertable<AyahRow> {
-  /// Position in the whole Quran, 1-6236.
+  /// `surahId * 1000 + ayahNumber`, see `ayahIdOf`. Never changes, whatever file
+  /// the text came from.
   final int id;
   final int surahId;
   final int ayahNumber;
@@ -947,7 +948,7 @@ class AyahRow extends DataClass implements Insertable<AyahRow> {
   final int hizbNumber;
   final String textUthmani;
 
-  /// Normalized from the imla'i text, not from [textUthmani].
+  /// Search text, see `ArabicNormalizer`.
   final String textNormalized;
   const AyahRow({
     required this.id,
@@ -1262,9 +1263,6 @@ class $TafsirEntriesTable extends TafsirEntries
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES ayahs (id)',
-    ),
   );
   static const VerificationMeta _textContentMeta = const VerificationMeta(
     'textContent',
@@ -6771,24 +6769,6 @@ final class $$AyahsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
-
-  static MultiTypedResultKey<$TafsirEntriesTable, List<TafsirRow>>
-  _tafsirEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.tafsirEntries,
-    aliasName: 'ayahs__id__tafsir_entries__ayah_id',
-  );
-
-  $$TafsirEntriesTableProcessedTableManager get tafsirEntriesRefs {
-    final manager = $$TafsirEntriesTableTableManager(
-      $_db,
-      $_db.tafsirEntries,
-    ).filter((f) => f.ayahId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_tafsirEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
 }
 
 class $$AyahsTableFilterComposer extends Composer<_$AppDatabase, $AyahsTable> {
@@ -6855,31 +6835,6 @@ class $$AyahsTableFilterComposer extends Composer<_$AppDatabase, $AyahsTable> {
           ),
     );
     return composer;
-  }
-
-  Expression<bool> tafsirEntriesRefs(
-    Expression<bool> Function($$TafsirEntriesTableFilterComposer f) f,
-  ) {
-    final $$TafsirEntriesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.tafsirEntries,
-      getReferencedColumn: (t) => t.ayahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TafsirEntriesTableFilterComposer(
-            $db: $db,
-            $table: $db.tafsirEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
   }
 }
 
@@ -7013,31 +6968,6 @@ class $$AyahsTableAnnotationComposer
     );
     return composer;
   }
-
-  Expression<T> tafsirEntriesRefs<T extends Object>(
-    Expression<T> Function($$TafsirEntriesTableAnnotationComposer a) f,
-  ) {
-    final $$TafsirEntriesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.tafsirEntries,
-      getReferencedColumn: (t) => t.ayahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TafsirEntriesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.tafsirEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$AyahsTableTableManager
@@ -7053,7 +6983,7 @@ class $$AyahsTableTableManager
           $$AyahsTableUpdateCompanionBuilder,
           (AyahRow, $$AyahsTableReferences),
           AyahRow,
-          PrefetchHooks Function({bool surahId, bool tafsirEntriesRefs})
+          PrefetchHooks Function({bool surahId})
         > {
   $$AyahsTableTableManager(_$AppDatabase db, $AyahsTable table)
     : super(
@@ -7114,69 +7044,46 @@ class $$AyahsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({surahId = false, tafsirEntriesRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (tafsirEntriesRefs) db.tafsirEntries,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (surahId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.surahId,
-                            referencedTable: $$AyahsTableReferences
-                                ._surahIdTable(db),
-                            referencedColumn: $$AyahsTableReferences
-                                ._surahIdTable(db)
-                                .id,
-                          ) as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (tafsirEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          AyahRow,
-                          $AyahsTable,
-                          TafsirRow,
-                          $TafsirEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$AyahsTableReferences
-                              ._tafsirEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$AyahsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).tafsirEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'ayah_id',
-                          typedResults: items,
+          prefetchHooksCallback: ({surahId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (surahId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.surahId,
+                        referencedTable: $$AyahsTableReferences._surahIdTable(
+                          db,
                         ),
-                    ];
+                        referencedColumn: $$AyahsTableReferences
+                            ._surahIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
                   },
-                );
+              getPrefetchedDataCallback: (items) async {
+                return [];
               },
+            );
+          },
         ),
       );
 }
@@ -7193,7 +7100,7 @@ typedef $$AyahsTableProcessedTableManager =
       $$AyahsTableUpdateCompanionBuilder,
       (AyahRow, $$AyahsTableReferences),
       AyahRow,
-      PrefetchHooks Function({bool surahId, bool tafsirEntriesRefs})
+      PrefetchHooks Function({bool surahId})
     >;
 typedef $$TafsirEntriesTableCreateCompanionBuilder =
     TafsirEntriesCompanion Function({
@@ -7211,32 +7118,6 @@ typedef $$TafsirEntriesTableUpdateCompanionBuilder =
       Value<String> textContent,
       Value<String> textNormalized,
     });
-
-final class $$TafsirEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $TafsirEntriesTable, TafsirRow> {
-  $$TafsirEntriesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $AyahsTable _ayahIdTable(_$AppDatabase db) =>
-      db.ayahs.createAlias('tafsir_entries__ayah_id__ayahs__id');
-
-  $$AyahsTableProcessedTableManager get ayahId {
-    final $_column = $_itemColumn<int>('ayah_id')!;
-
-    final manager = $$AyahsTableTableManager(
-      $_db,
-      $_db.ayahs,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_ayahIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
 
 class $$TafsirEntriesTableFilterComposer
     extends Composer<_$AppDatabase, $TafsirEntriesTable> {
@@ -7257,6 +7138,11 @@ class $$TafsirEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => ColumnFilters(column),
@@ -7266,29 +7152,6 @@ class $$TafsirEntriesTableFilterComposer
     column: $table.textNormalized,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$AyahsTableFilterComposer get ayahId {
-    final $$AyahsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableFilterComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$TafsirEntriesTableOrderingComposer
@@ -7310,6 +7173,11 @@ class $$TafsirEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => ColumnOrderings(column),
@@ -7319,29 +7187,6 @@ class $$TafsirEntriesTableOrderingComposer
     column: $table.textNormalized,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$AyahsTableOrderingComposer get ayahId {
-    final $$AyahsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableOrderingComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$TafsirEntriesTableAnnotationComposer
@@ -7359,6 +7204,9 @@ class $$TafsirEntriesTableAnnotationComposer
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
+  GeneratedColumn<int> get ayahId =>
+      $composableBuilder(column: $table.ayahId, builder: (column) => column);
+
   GeneratedColumn<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => column,
@@ -7368,29 +7216,6 @@ class $$TafsirEntriesTableAnnotationComposer
     column: $table.textNormalized,
     builder: (column) => column,
   );
-
-  $$AyahsTableAnnotationComposer get ayahId {
-    final $$AyahsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$TafsirEntriesTableTableManager
@@ -7404,9 +7229,12 @@ class $$TafsirEntriesTableTableManager
           $$TafsirEntriesTableAnnotationComposer,
           $$TafsirEntriesTableCreateCompanionBuilder,
           $$TafsirEntriesTableUpdateCompanionBuilder,
-          (TafsirRow, $$TafsirEntriesTableReferences),
+          (
+            TafsirRow,
+            BaseReferences<_$AppDatabase, $TafsirEntriesTable, TafsirRow>,
+          ),
           TafsirRow,
-          PrefetchHooks Function({bool ayahId})
+          PrefetchHooks Function()
         > {
   $$TafsirEntriesTableTableManager(_$AppDatabase db, $TafsirEntriesTable table)
     : super(
@@ -7451,49 +7279,15 @@ class $$TafsirEntriesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$TafsirEntriesTable, TafsirRow>(table),
-                  $$TafsirEntriesTableReferences(db, table, e),
+                  BaseReferences<_$AppDatabase, $TafsirEntriesTable, TafsirRow>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({ayahId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (ayahId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.ayahId,
-                        referencedTable: $$TafsirEntriesTableReferences
-                            ._ayahIdTable(db),
-                        referencedColumn: $$TafsirEntriesTableReferences
-                            ._ayahIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -7508,9 +7302,12 @@ typedef $$TafsirEntriesTableProcessedTableManager =
       $$TafsirEntriesTableAnnotationComposer,
       $$TafsirEntriesTableCreateCompanionBuilder,
       $$TafsirEntriesTableUpdateCompanionBuilder,
-      (TafsirRow, $$TafsirEntriesTableReferences),
+      (
+        TafsirRow,
+        BaseReferences<_$AppDatabase, $TafsirEntriesTable, TafsirRow>,
+      ),
       TafsirRow,
-      PrefetchHooks Function({bool ayahId})
+      PrefetchHooks Function()
     >;
 typedef $$AyahBookmarksTableCreateCompanionBuilder =
     AyahBookmarksCompanion Function({

@@ -6,6 +6,7 @@ final class MushafSettings {
   const MushafSettings({
     required this.lastPage,
     required this.readingTheme,
+    required this.readingMode,
     required this.fontSize,
     required this.tafsirFontSize,
     required this.autoScrollSpeedIdx,
@@ -14,6 +15,7 @@ final class MushafSettings {
 
   final int lastPage;
   final MushafReadingTheme readingTheme;
+  final MushafReadingMode readingMode;
   final double fontSize;
   final double tafsirFontSize;
   final int autoScrollSpeedIdx;
@@ -33,6 +35,9 @@ class MushafSettingsController extends Notifier<MushafSettings> {
 
   Future<void> setReadingTheme(MushafReadingTheme theme) =>
       _save((p) => p.setMushafReadingTheme(theme));
+
+  Future<void> setReadingMode(MushafReadingMode mode) =>
+      _save((p) => p.setMushafReadingMode(mode));
 
   Future<void> setFontSize(double size) =>
       _save((p) => p.setMushafFontSize(size));
@@ -55,6 +60,7 @@ class MushafSettingsController extends Notifier<MushafSettings> {
   static MushafSettings _read(PreferencesService p) => MushafSettings(
     lastPage: p.mushafLastPage,
     readingTheme: p.mushafReadingTheme,
+    readingMode: p.mushafReadingMode,
     fontSize: p.mushafFontSize,
     tafsirFontSize: p.tafsirFontSize,
     autoScrollSpeedIdx: p.autoScrollSpeedIdx,

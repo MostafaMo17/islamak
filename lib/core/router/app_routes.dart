@@ -22,4 +22,7 @@ abstract final class AppRoutes {
 
   static String adhkarCategory(String slug) => '$adhkar/$slug';
   static String quranPage(int page) => '$quran?page=$page';
+
+  /// [ayahId] as made by `ayahIdOf`. Opens its page and highlights it.
+  static String quranAyah(int ayahId) => '$quran?ayah=$ayahId';
 }

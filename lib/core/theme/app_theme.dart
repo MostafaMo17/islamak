@@ -152,6 +152,15 @@ abstract final class AppTheme {
         iconTheme: IconThemeData(color: scheme.primary, size: 18),
         padding: const EdgeInsets.all(AppSpacing.sm),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.primary,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: CircleBorder(side: hairline),
+      ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(side: WidgetStatePropertyAll(hairline)),
       ),

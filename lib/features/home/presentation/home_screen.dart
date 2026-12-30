@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
@@ -76,7 +77,7 @@ class _ShortcutChip extends StatelessWidget {
       HomeShortcut.kahfReminder => (
         'تذكير سورة الكهف',
         Icons.auto_stories_outlined,
-        AppRoutes.quran,
+        AppRoutes.quranAyah(ayahIdOf(18, 1)),
       ),
       HomeShortcut.tasbih => (
         'المسبحة',

@@ -5,6 +5,7 @@ import 'package:sakina/core/theme/appearance_controllers.dart';
 import 'package:sakina/features/adhkar/application/duas_providers.dart';
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
 import 'package:sakina/features/quran/quran.dart';
+import 'package:sakina/features/share_card/share_card.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 import 'package:sakina/shared/widgets/copy_text.dart';
@@ -107,6 +108,20 @@ class _DuaCard extends ConsumerWidget {
                 onPressed: text == null
                     ? null
                     : () => copyText(context, ref, text),
+              ),
+              IconButton(
+                tooltip: 'مشاركة كبطاقة صورة',
+                icon: const Icon(Icons.image_outlined, size: 20),
+                onPressed: text == null
+                    ? null
+                    : () => showShareCard(
+                        context,
+                        ShareCardContent(
+                          text: text,
+                          caption: title,
+                          isQuran: quranRef != null,
+                        ),
+                      ),
               ),
               FavoriteButton(
                 isFavorite: dua.isFavorite,

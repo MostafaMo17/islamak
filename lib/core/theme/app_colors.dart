@@ -44,4 +44,10 @@ abstract final class AppColors {
   static const Color mushafSepiaInk = Color(0xFF2B241A);
   static const Color mushafNight = Color(0xFF111518);
   static const Color mushafNightInk = Color(0xFFE6E2D8);
+
+  // Bookmark tags, chosen to stand out on every Mushaf page colour
+  static const Color bookmarkGold = Color(0xFFC4A05A);
+  static const Color bookmarkLapis = Color(0xFF4F86A6);
+  static const Color bookmarkGreen = Color(0xFF5E9A74);
+  static const Color bookmarkRose = Color(0xFFC07A86);
 }

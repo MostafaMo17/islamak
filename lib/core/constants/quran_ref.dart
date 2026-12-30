@@ -21,3 +21,7 @@ final class QuranRef {
   @override
   int get hashCode => Object.hash(surahId, startAyah, endAyah);
 }
+
+/// The id of an ayah everywhere in the app, such as 2255 for ayah 255 of
+/// surah 2.
+int ayahIdOf(int surahId, int ayahNumber) => surahId * 1000 + ayahNumber;

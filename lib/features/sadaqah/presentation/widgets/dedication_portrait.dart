@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
-import 'package:sakina/features/sadaqah/presentation/widgets/subtle_geometric_backdrop.dart';
+import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 enum PortraitFrameShape { arch, circle }
 

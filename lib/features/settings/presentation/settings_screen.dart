@@ -35,7 +35,7 @@ class SettingsScreen extends ConsumerWidget {
           onChanged: ref.read(themeModeControllerProvider.notifier).select,
         ),
         const _FontScaleCard(),
-        const SectionHeader('صفحة المصحف'),
+        const SectionHeader('المصحف'),
         _ChoiceCard<MushafReadingTheme>(
           value: ref.watch(
             mushafSettingsControllerProvider.select((s) => s.readingTheme),
@@ -47,6 +47,7 @@ class SettingsScreen extends ConsumerWidget {
               .read(mushafSettingsControllerProvider.notifier)
               .setReadingTheme,
         ),
+        const QuranContentCard(),
         const SectionHeader('الصلاة والأذان'),
         CalmLinkCard(
           icon: Icons.schedule_outlined,

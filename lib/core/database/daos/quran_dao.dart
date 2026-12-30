@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
@@ -60,34 +62,66 @@ class QuranDao extends DatabaseAccessor<AppDatabase> with _$QuranDaoMixin {
   Future<void> deleteBookmark(String id) =>
       (delete(ayahBookmarks)..where((t) => t.id.equals(id))).go();
 
-  /// The only way Quran text enters the database. Upserts, so bookmarks that
-  /// point at existing ayahs survive a corrected text.
-  Future<void> importQuran(
+  Future<List<AyahRow>> ayahsOfSurah(int surahId) =>
+      (select(ayahs)
+            ..where((t) => t.surahId.equals(surahId))
+            ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+          .get();
+
+  Future<AyahRow?> ayahById(int id) =>
+      (select(ayahs)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<AyahBookmarkRow?> bookmarkOf(int ayahId) => (select(
+    ayahBookmarks,
+  )..where((t) => t.ayahId.equals(ayahId))).getSingleOrNull();
+
+  Future<int> countAyahs() => ayahs.count().getSingle();
+  Future<int> countSurahs() => surahs.count().getSingle();
+
+  /// The only way Quran text enters the database: replaces all of it and refills
+  /// the search index, or changes nothing. Reports progress from 0 to 1.
+  Future<void> replaceQuran(
     List<SurahsCompanion> surahRows,
-    List<AyahsCompanion> ayahRows,
-  ) {
+    List<AyahsCompanion> ayahRows, {
+    void Function(double progress)? onProgress,
+  }) {
     return transaction(() async {
-      await batch((batch) {
-        batch
-          ..insertAllOnConflictUpdate(surahs, surahRows)
-          ..insertAllOnConflictUpdate(ayahs, ayahRows);
-      });
+      await delete(ayahs).go();
+      await delete(surahs).go();
+      await batch((batch) => batch.insertAll(surahs, surahRows));
+      await _insertInChunks(ayahs, ayahRows, (p) => onProgress?.call(p * 0.9));
       await customStatement(
         "INSERT INTO ayahs_fts(ayahs_fts) VALUES ('delete-all')",
       );
       await fillAyahsFts();
+      onProgress?.call(1);
     });
   }
 
   Future<void> replaceTafsir(
     String sourceId,
-    List<TafsirEntriesCompanion> rows,
-  ) {
+    List<TafsirEntriesCompanion> rows, {
+    void Function(double progress)? onProgress,
+  }) {
     return transaction(() async {
       await (delete(
         tafsirEntries,
       )..where((t) => t.sourceId.equals(sourceId))).go();
-      await batch((batch) => batch.insertAll(tafsirEntries, rows));
+      await _insertInChunks(tafsirEntries, rows, onProgress);
     });
+  }
+
+  /// Small batches leave room for other queries and for progress updates.
+  Future<void> _insertInChunks<T extends Table, D>(
+    TableInfo<T, D> table,
+    List<Insertable<D>> rows,
+    void Function(double progress)? onProgress,
+  ) async {
+    const size = 500;
+    for (var start = 0; start < rows.length; start += size) {
+      final end = min(start + size, rows.length);
+      await batch((batch) => batch.insertAll(table, rows.sublist(start, end)));
+      onProgress?.call(end / rows.length);
+    }
   }
 }

@@ -72,7 +72,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.quran,
-                builder: (_, _) => const QuranScreen(),
+                builder: (_, state) => QuranScreen(
+                  target: QuranTarget.fromQuery(state.uri.queryParameters),
+                ),
               ),
             ],
           ),

@@ -7,7 +7,7 @@ final class RecitationState {
 
   final RecitationStatus status;
 
-  /// Global ayah id (1-6236) being recited, for highlighting in the Mushaf.
+  /// The app's ayah id, see `ayahIdOf`, being recited, for highlighting in the Mushaf.
   final int? ayahId;
 }
 

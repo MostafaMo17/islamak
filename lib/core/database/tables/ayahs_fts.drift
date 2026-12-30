@@ -11,7 +11,7 @@ CREATE VIRTUAL TABLE ayahs_fts USING fts5(
 );
 
 -- There are no sync triggers: Quran text only changes through
--- QuranDao.importQuran, which refills the index in the same transaction.
+-- QuranDao.replaceQuran, which refills the index in the same transaction.
 fillAyahsFts:
   INSERT INTO ayahs_fts(rowid, text_normalized, surah_name_normalized)
   SELECT ayahs.id, ayahs.text_normalized, surahs.name_normalized

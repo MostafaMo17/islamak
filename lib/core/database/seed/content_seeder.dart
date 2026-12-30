@@ -28,20 +28,10 @@ class ContentSeeder {
   final AppDatabase _database;
   final AssetBundle _bundle;
 
-  /// Returns the datasets it imported. Files that are not bundled are skipped.
-  Future<List<ContentDataset>> seedPending() async => [
-    for (final dataset in ContentDataset.values)
-      if (await seed(dataset)) dataset,
-  ];
-
   /// Returns whether [dataset] was imported now. Cheap when it is up to date.
   Future<bool> seed(ContentDataset dataset) async {
-    final current = await _database.contentVersion(dataset.name);
-    if (current == dataset.version) return false;
-    final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
-    if (!manifest.listAssets().contains(dataset.assetPath)) return false;
-
-    final source = await _bundle.loadString(dataset.assetPath, cache: false);
+    final source = await readPending(dataset);
+    if (source == null) return false;
     final json = await compute(_decode, source);
     await _database.transaction(() async {
       await _import(dataset, json);
@@ -50,14 +40,20 @@ class ContentSeeder {
     return true;
   }
 
+  /// The file of [dataset], or `null` when it is not bundled or this version has
+  /// already been imported.
+  Future<String?> readPending(ContentDataset dataset) async {
+    final current = await _database.contentVersion(dataset.name);
+    if (current == dataset.version) return null;
+    final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
+    if (!manifest.listAssets().contains(dataset.assetPath)) return null;
+    return _bundle.loadString(dataset.assetPath, cache: false);
+  }
+
   Future<void> _import(ContentDataset dataset, Json json) async {
     switch (dataset) {
-      case ContentDataset.quran:
-        final quran = quranFromJson(json);
-        await _database.quranDao.importQuran(quran.surahs, quran.ayahs);
-      case ContentDataset.tafsirMuyassar:
-        final tafsir = tafsirFromJson(json);
-        await _database.quranDao.replaceTafsir(tafsir.sourceId, tafsir.entries);
+      case ContentDataset.quran || ContentDataset.tafsirMuyassar:
+        throw UnsupportedError('${dataset.name} has its own importer');
       case ContentDataset.adhkar:
         final adhkar = adhkarFromJson(json);
         await _database.adhkarDao.importAdhkar(adhkar.categories, adhkar.items);

@@ -13,6 +13,7 @@ abstract final class PreferenceKeys {
 
   static const String mushafLastPage = 'mushaf.lastPage';
   static const String mushafReadingTheme = 'mushaf.readingTheme';
+  static const String mushafReadingMode = 'mushaf.readingMode';
   static const String mushafFontSize = 'mushaf.fontSize';
   static const String tafsirFontSize = 'mushaf.tafsirFontSize';
   static const String autoScrollSpeedIdx = 'mushaf.autoScrollSpeedIdx';
@@ -48,6 +49,7 @@ abstract final class PreferenceKeys {
     selectedLanguage: PreferenceType.text,
     mushafLastPage: PreferenceType.integer,
     mushafReadingTheme: PreferenceType.text,
+    mushafReadingMode: PreferenceType.text,
     mushafFontSize: PreferenceType.decimal,
     tafsirFontSize: PreferenceType.decimal,
     autoScrollSpeedIdx: PreferenceType.integer,

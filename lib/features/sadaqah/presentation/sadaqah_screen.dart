@@ -5,11 +5,12 @@ import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/sadaqah/data/dedication_duas_data.dart';
 import 'package:sakina/features/sadaqah/domain/dedication_dua.dart';
 import 'package:sakina/features/sadaqah/presentation/widgets/dedication_content.dart';
-import 'package:sakina/features/sadaqah/presentation/widgets/subtle_geometric_backdrop.dart';
+import 'package:sakina/features/share_card/share_card.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 import 'package:sakina/shared/widgets/copy_text.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
+import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 class SadaqahScreen extends StatelessWidget {
   const SadaqahScreen({super.key});
@@ -75,14 +76,23 @@ class _DuaCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(dua.text, style: theme.textTheme.bodyLarge!.copyWith(height: 2)),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IconButton(
-              tooltip: 'نسخ الدعاء',
-              color: theme.colorScheme.tertiary,
-              icon: const Icon(Icons.copy_outlined, size: 20),
-              onPressed: () => copyText(context, ref, dua.text),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              IconButton(
+                tooltip: 'نسخ الدعاء',
+                color: theme.colorScheme.tertiary,
+                icon: const Icon(Icons.copy_outlined, size: 20),
+                onPressed: () => copyText(context, ref, dua.text),
+              ),
+              IconButton(
+                tooltip: 'مشاركة كبطاقة صورة',
+                color: theme.colorScheme.tertiary,
+                icon: const Icon(Icons.image_outlined, size: 20),
+                onPressed: () =>
+                    showShareCard(context, ShareCardContent(text: dua.text)),
+              ),
+            ],
           ),
         ],
       ),

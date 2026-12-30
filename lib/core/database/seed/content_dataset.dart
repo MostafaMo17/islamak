@@ -3,7 +3,7 @@ import 'package:sakina/core/constants/asset_paths.dart';
 /// Bundled content files. Raise [version] whenever a file's content changes,
 /// and the next launch imports it again.
 enum ContentDataset {
-  // Order matters: tafsir rows reference ayahs.
+  /// Large, so the quran feature imports these two with progress.
   quran(AssetPaths.quranJson, version: 1),
   tafsirMuyassar(AssetPaths.tafsirMuyassarJson, version: 1),
   adhkar(AssetPaths.adhkarJson, version: 1),

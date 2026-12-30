@@ -16,14 +16,18 @@ Path eightPointStar(Offset center, double radius) {
 
 /// Barely visible star-and-cross lattice in gold. Fills its parent.
 class SubtleGeometricBackdrop extends StatelessWidget {
-  const SubtleGeometricBackdrop({super.key});
+  const SubtleGeometricBackdrop({this.gold, super.key});
+
+  /// Defaults to the theme's decorative gold.
+  final Color? gold;
 
   static const double opacity = 0.06;
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.secondary
-        .withValues(alpha: opacity);
+    final color = (gold ?? Theme.of(context).colorScheme.secondary).withValues(
+      alpha: opacity,
+    );
     return RepaintBoundary(
       child: CustomPaint(
         // The painter never repaints, so a theme change needs a new one.

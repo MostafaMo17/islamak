@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/app.dart';
 import 'package:sakina/core/database/app_database.dart';
+import 'package:sakina/core/database/seed/content_seeder.dart';
 import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
@@ -48,6 +49,10 @@ Future<PreferencesService> launchApp(
         overrides: [
           loadedPreferencesProvider.overrideWithValue(store),
           appDatabaseProvider.overrideWithValue(database),
+          // Whatever is in assets/data, tests only see what they imported.
+          contentSeederProvider.overrideWithValue(
+            ContentSeeder(database, FakeAssetBundle(const {})),
+          ),
           if (clock != null) clockProvider.overrideWithValue(clock),
           if (haptics != null)
             hapticsServiceProvider.overrideWithValue(haptics),

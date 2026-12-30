@@ -99,3 +99,27 @@ enum RevelationType implements StoredEnum {
   final String key;
   final String labelAr;
 }
+
+enum MushafReadingMode implements StoredEnum {
+  page('page', 'صفحات'),
+  surah('surah', 'سورة');
+
+  const MushafReadingMode(this.key, this.labelAr);
+
+  @override
+  final String key;
+  final String labelAr;
+}
+
+enum BookmarkTag implements StoredEnum {
+  gold('gold', 'ذهبي'),
+  lapis('lapis', 'أزرق'),
+  green('green', 'أخضر'),
+  rose('rose', 'وردي');
+
+  const BookmarkTag(this.key, this.labelAr);
+
+  @override
+  final String key;
+  final String labelAr;
+}

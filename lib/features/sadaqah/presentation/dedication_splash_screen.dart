@@ -7,7 +7,7 @@ import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/sadaqah/presentation/widgets/dedication_content.dart';
-import 'package:sakina/features/sadaqah/presentation/widgets/subtle_geometric_backdrop.dart';
+import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 /// First screen of every launch. Moves on by itself, or at once on a tap.
 class DedicationSplashScreen extends StatefulWidget {

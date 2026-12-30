@@ -3,7 +3,7 @@ import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/utils/arabic_normalizer.dart';
 
-/// JSON to rows, in the formats documented in `assets/ASSETS_README.md`.
+/// JSON to rows, in the formats documented in `assets/DATA_SCHEMA.md`.
 /// Unknown enum keys and missing fields throw, so a bad file is never half read.
 typedef Json = Map<String, Object?>;
 
@@ -15,67 +15,6 @@ T _enumByKey<T extends StoredEnum>(List<T> values, Object? key) =>
       (value) => value.key == key,
       orElse: () => throw FormatException('Unknown $T key: $key'),
     );
-
-({List<SurahsCompanion> surahs, List<AyahsCompanion> ayahs}) quranFromJson(
-  Json json,
-) {
-  final surahs = <SurahsCompanion>[];
-  final ayahs = <AyahsCompanion>[];
-  for (final surah in _list(json, 'surahs')) {
-    final surahId = surah['id']! as int;
-    final nameAr = surah['name_ar']! as String;
-    final surahAyahs = _list(surah, 'ayahs');
-    surahs.add(
-      SurahsCompanion.insert(
-        id: Value(surahId),
-        nameAr: nameAr,
-        nameNormalized: ArabicNormalizer.normalize(nameAr),
-        nameEn: surah['name_en']! as String,
-        revelationType: _enumByKey(
-          RevelationType.values,
-          surah['revelation_type'],
-        ),
-        ayahCount: surahAyahs.length,
-        startPage: surahAyahs.first['page']! as int,
-      ),
-    );
-    for (final ayah in surahAyahs) {
-      ayahs.add(
-        AyahsCompanion.insert(
-          id: Value(ayah['id']! as int),
-          surahId: surahId,
-          ayahNumber: ayah['number']! as int,
-          pageNumber: ayah['page']! as int,
-          juzNumber: ayah['juz']! as int,
-          hizbNumber: ayah['hizb']! as int,
-          textUthmani: ayah['text_uthmani']! as String,
-          textNormalized: ArabicNormalizer.normalize(
-            ayah['text_imlaei']! as String,
-          ),
-        ),
-      );
-    }
-  }
-  return (surahs: surahs, ayahs: ayahs);
-}
-
-({String sourceId, List<TafsirEntriesCompanion> entries}) tafsirFromJson(
-  Json json,
-) {
-  final sourceId = json['source_id']! as String;
-  return (
-    sourceId: sourceId,
-    entries: [
-      for (final entry in _list(json, 'entries'))
-        TafsirEntriesCompanion.insert(
-          sourceId: sourceId,
-          ayahId: entry['ayah_id']! as int,
-          textContent: entry['text']! as String,
-          textNormalized: ArabicNormalizer.normalize(entry['text']! as String),
-        ),
-    ],
-  );
-}
 
 /// `quranRef` or `textAr`, never both and never neither.
 ({Value<String?> text, Value<int?> surah, Value<int?> start, Value<int?> end})

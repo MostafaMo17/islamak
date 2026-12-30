@@ -5,7 +5,7 @@ import 'package:sakina/core/utils/arabic_normalizer.dart';
 void main() {
   group('ArabicNormalizer', () {
     const cases = <String, (String input, String expected)>{
-      'strips harakat': ('الْحَمْدُ لِلَّهِ رَبِّ', 'الحمد لله رب'),
+      'strips harakat': ('السَّلَامُ عَلَيْكُمْ', 'السلام عليكم'),
       'strips tanween': ('كِتَابًا كِتَابٌ كِتَابٍ', 'كتابا كتاب كتاب'),
       'strips tatweel': ('الرحـــمن', 'الرحمن'),
       'strips superscript alef': ('ٱلرَّحْمَـٰنِ', 'الرحمن'),
@@ -17,7 +17,7 @@ void main() {
       'folds alef maksura': ('هدى موسى', 'هدي موسي'),
       'folds hamza carriers': ('مؤمن سئل', 'مومن سيل'),
       'folds Persian yeh and keheh': ('کریم', 'كريم'),
-      'collapses whitespace': ('  قل \n\t هو  ', 'قل هو'),
+      'collapses whitespace': ('  باب \n\t بيت  ', 'باب بيت'),
       'leaves other text alone': ('Surah 2 ٢', 'Surah 2 ٢'),
       'accepts an empty string': ('', ''),
       'reduces diacritics alone to nothing': ('\u064E\u0651', ''),
@@ -43,9 +43,19 @@ void main() {
     });
   });
 
+  test('Uthmani spelling yields the forms people type', () {
+    Set<String> forms(String word) =>
+        ArabicNormalizer.normalizeUthmani(word).split(' ').toSet();
+    expect(forms('ٱلرَّحْمَـٰنِ'), contains('الرحمن'));
+    expect(forms('ٱلْعَـٰلَمِينَ'), contains('العالمين'));
+    expect(forms('ٱلصَّلَوٰةَ'), contains('الصلاه'));
+    expect(forms('ءَامَنُوا۟'), contains('امنوا'));
+    expect(forms('مُوسَىٰ'), {'موسي'});
+  });
+
   group('buildFtsPrefixQuery', () {
     test('quotes and prefixes every normalized word', () {
-      expect(buildFtsPrefixQuery('رَبِّ العَالَ'), '"رب"* "العال"*');
+      expect(buildFtsPrefixQuery('سَلَام عَلَي'), '"سلام"* "علي"*');
     });
 
     test('returns null when nothing is searchable', () {

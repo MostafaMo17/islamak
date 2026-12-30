@@ -1,3 +1,4 @@
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 
 final class Surah {
@@ -23,14 +24,17 @@ final class Ayah {
     required this.number,
     required this.page,
     required this.juz,
+    required this.hizb,
     required this.textUthmani,
   });
 
+  /// See `ayahIdOf`.
   final int id;
   final int surahId;
   final int number;
   final int page;
   final int juz;
+  final int hizb;
   final String textUthmani;
 }
 
@@ -41,6 +45,7 @@ final class AyahSearchHit {
   final String surahNameAr;
 }
 
+/// At most one per ayah.
 final class AyahBookmark {
   const AyahBookmark({
     required this.id,
@@ -48,7 +53,7 @@ final class AyahBookmark {
     required this.surahId,
     required this.page,
     required this.createdAt,
-    this.colorTag,
+    required this.tag,
     this.note,
   });
 
@@ -57,6 +62,31 @@ final class AyahBookmark {
   final int surahId;
   final int page;
   final DateTime createdAt;
-  final String? colorTag;
+  final BookmarkTag tag;
   final String? note;
+}
+
+/// Where to open the reader: a page, an ayah to highlight, or both.
+final class QuranTarget {
+  const QuranTarget({this.page, this.ayahId});
+
+  /// Reads `?page=` and `?ayah=`. `null` when neither is usable.
+  static QuranTarget? fromQuery(Map<String, String> query) {
+    final page = int.tryParse(query['page'] ?? '');
+    final ayahId = int.tryParse(query['ayah'] ?? '');
+    final isPageValid =
+        page != null && page >= 1 && page <= AppConstants.totalMushafPages;
+    if (!isPageValid && ayahId == null) return null;
+    return QuranTarget(page: isPageValid ? page : null, ayahId: ayahId);
+  }
+
+  final int? page;
+  final int? ayahId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuranTarget && other.page == page && other.ayahId == ayahId;
+
+  @override
+  int get hashCode => Object.hash(page, ayahId);
 }

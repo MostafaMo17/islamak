@@ -1,9 +1,12 @@
+import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
 
 abstract interface class QuranRepository {
   Future<List<Surah>> surahs();
   Future<List<Ayah>> ayahsOnPage(int page);
+  Future<List<Ayah>> ayahsOfSurah(int surahId);
+  Future<Ayah?> ayah(int id);
 
   /// Emits again when the Quran data is imported.
   Stream<List<Ayah>> watchPassage(QuranRef passage);
@@ -11,10 +14,16 @@ abstract interface class QuranRepository {
   /// Ignores tashkeel and spelling variants; the last word may be incomplete.
   Future<List<AyahSearchHit>> search(String query);
 
-  /// `null` when that tafsir is not bundled.
+  /// `null` when that tafsir is not available.
   Future<String?> tafsir({required String sourceId, required int ayahId});
 
   Stream<List<AyahBookmark>> watchBookmarks();
-  Future<void> addBookmark(Ayah ayah, {String? colorTag, String? note});
+
+  /// Adds a bookmark, or changes the tag and note of the existing one.
+  Future<void> saveBookmark(
+    Ayah ayah, {
+    required BookmarkTag tag,
+    String? note,
+  });
   Future<void> removeBookmark(String id);
 }

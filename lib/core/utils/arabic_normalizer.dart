@@ -1,9 +1,5 @@
 /// Folds Arabic text to a bare form so that search ignores tashkeel and
 /// spelling variants. Apply it to both the indexed text and the query.
-///
-/// It cannot turn Uthmani spelling into modern spelling (`ٱلْعَـٰلَمِينَ` has no
-/// alef after the ayn, `العالمين` does), so index the imla'i text of an ayah,
-/// not its Uthmani text.
 abstract final class ArabicNormalizer {
   /// Honorifics, harakat, combining hamza/madda, superscript alef, Quranic
   /// annotation signs, tatweel and invisible direction/joiner characters.
@@ -38,5 +34,21 @@ abstract final class ArabicNormalizer {
         .replaceAllMapped(_foldable, (match) => _folded[match[0]]!)
         .replaceAll(_whitespace, ' ')
         .trim();
+  }
+
+  /// Search text for a word in Uthmani spelling, used when a file has no modern
+  /// (imla'i) spelling. Uthmani writes some alefs as a small sign that people
+  /// type as a letter in one word (`العالمين`) and leave out in another
+  /// (`الرحمن`), so this returns both forms. Rarer differences remain, which is
+  /// why the imla'i text gives better results.
+  static String normalizeUthmani(String input) {
+    final plain = normalize(input);
+    final withAlefs = normalize(
+      input
+          .replaceAll('\u0649\u0670', '\u0649')
+          .replaceAll(RegExp('[\u0648\u0640]?\u0670'), '\u0627')
+          .replaceAll(RegExp('\u0621[\u064B-\u0652]*\u0627'), '\u0627'),
+    );
+    return plain == withAlefs ? plain : '$plain $withAlefs';
   }
 }

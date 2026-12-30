@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/daos/quran_dao.dart';
@@ -30,6 +31,17 @@ class DriftQuranRepository implements QuranRepository {
   ];
 
   @override
+  Future<List<Ayah>> ayahsOfSurah(int surahId) async => [
+    for (final row in await _dao.ayahsOfSurah(surahId)) _toAyah(row),
+  ];
+
+  @override
+  Future<Ayah?> ayah(int id) async {
+    final row = await _dao.ayahById(id);
+    return row == null ? null : _toAyah(row);
+  }
+
+  @override
   Stream<List<Ayah>> watchPassage(QuranRef passage) =>
       _dao.watchPassage(passage).map((rows) => rows.map(_toAyah).toList());
 
@@ -56,25 +68,31 @@ class DriftQuranRepository implements QuranRepository {
           surahId: row.surahId,
           page: row.pageNumber,
           createdAt: row.createdAt,
-          colorTag: row.colorTag,
+          tag: enumFromKey(BookmarkTag.values, row.colorTag, BookmarkTag.gold),
           note: row.note,
         ),
     ],
   );
 
   @override
-  Future<void> addBookmark(Ayah ayah, {String? colorTag, String? note}) =>
-      _dao.saveBookmark(
-        AyahBookmarksCompanion.insert(
-          id: const Uuid().v4(),
-          ayahId: ayah.id,
-          surahId: ayah.surahId,
-          pageNumber: ayah.page,
-          colorTag: Value(colorTag),
-          note: Value(note),
-          createdAt: _now(),
-        ),
-      );
+  Future<void> saveBookmark(
+    Ayah ayah, {
+    required BookmarkTag tag,
+    String? note,
+  }) async {
+    final existing = await _dao.bookmarkOf(ayah.id);
+    await _dao.saveBookmark(
+      AyahBookmarksCompanion.insert(
+        id: existing?.id ?? const Uuid().v4(),
+        ayahId: ayah.id,
+        surahId: ayah.surahId,
+        pageNumber: ayah.page,
+        colorTag: Value(tag.key),
+        note: Value(note),
+        createdAt: existing?.createdAt ?? _now(),
+      ),
+    );
+  }
 
   @override
   Future<void> removeBookmark(String id) => _dao.deleteBookmark(id);
@@ -85,6 +103,7 @@ class DriftQuranRepository implements QuranRepository {
     number: row.ayahNumber,
     page: row.pageNumber,
     juz: row.juzNumber,
+    hizb: row.hizbNumber,
     textUthmani: row.textUthmani,
   );
 }

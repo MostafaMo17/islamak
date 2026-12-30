@@ -1,8 +1,8 @@
 # Assets
 
-`pubspec.yaml` declares `assets/images/` and `assets/data/cities.json` so far.
-Declaring a missing file breaks the build, so for fonts and content add the file
-first, then its declaration.
+`pubspec.yaml` declares `assets/images/` and `assets/data/`. Declaring a missing
+file breaks the build, so for fonts and audio add the files first, then their
+declaration.
 
 ## Images: `assets/images/`
 
@@ -53,68 +53,16 @@ flutter:
 
 ## Content: `assets/data/`
 
+The folder is declared as a whole: drop a file in and rebuild. Formats are in
+[DATA_SCHEMA.md](DATA_SCHEMA.md).
+
 | File | Status |
 |---|---|
+| `quran.json` | **Needed**: verified Quran text |
+| `tafsir_muyassar.json` | **Needed**: Tafsir Muyassar |
 | `cities.json` | Included: 78 cities |
-| `quran.json` | Needed for Phase 2B |
-| `tafsir_muyassar.json` | Needed for Phase 2B |
-| `adhkar.json`, `duas.json`, `fiqh.json` | Needed when those screens are built |
-
-Once they are all here, declare the folder in place of the single file:
-
-```yaml
-flutter:
-  assets:
-    - assets/data/
-```
-
-Paths are in `AssetPaths`. After changing a file, raise its version in
-`ContentDataset`, or installed apps keep the old content. Ids must never be
-reused for different content: bookmarks, favourites and progress point at them.
-
-Take the Quran text from the King Fahd Complex (KFGQPC) or Tanzil, check the
-licence, and never edit it by hand.
-
-`quran.json`. `text_imlaei` is the modern spelling and feeds the search index;
-`text_uthmani` is what the reader shows.
-
-```json
-{"surahs": [{"id": 1, "name_ar": "", "name_en": "", "revelation_type": "meccan",
-  "ayahs": [{"id": 1, "number": 1, "page": 1, "juz": 1, "hizb": 1,
-             "text_uthmani": "", "text_imlaei": ""}]}]}
-```
-
-`tafsir_muyassar.json`. `ayah_id` is the global ayah id, 1–6236.
-
-```json
-{"source_id": "muyassar", "entries": [{"ayah_id": 1, "text": ""}]}
-```
-
-`adhkar.json`. Shown in file order. The app relies on the slugs `morning` and
-`evening`.
-
-```json
-{"categories": [{"id": 1, "slug": "morning", "title_ar": "",
-  "items": [{"id": 1, "text_ar": "", "reference": null, "repeat": 3}]}]}
-```
-
-`duas.json`, `fiqh.json`
-
-```json
-{"items": [{"id": 1, "category": "", "text_ar": "", "reference": null}]}
-{"items": [{"id": 1, "category": "", "title": "", "content": ""}]}
-```
-
-`cities.json`. `time_zone` is an IANA name; `calc_method` is a `CalcMethod` key.
-`region_ar` is optional, for a governorate with another name than its city. The
-picker keeps the order of the file.
-
-```json
-{"items": [{"id": 5, "name_ar": "بنها", "region_ar": "القليوبية",
-            "country_code": "EG", "country_name_ar": "مصر",
-            "latitude": 30.4591, "longitude": 31.1786,
-            "time_zone": "Africa/Cairo", "calc_method": "egyptian"}]}
-```
+| `adhkar.json`, `duas.json`, `fiqh.json` | Included starter content, to be reviewed |
+| `extra_adhkar.json`, `extra_duas.json` | Optional additions |
 
 ## Adhan audio: `assets/audio/`
 

@@ -95,7 +95,7 @@ class _Dashboard extends ConsumerWidget {
             ),
           ),
           Text(
-            'اليوم ${progress.dayNumber} من ${_plan.targetDays} · $status'
+            'اليوم ${progress.dayNumber} من ${_plan.targetDays}، $status'
                 .toArabicDigits(),
             style: theme.textTheme.bodySmall,
             textAlign: TextAlign.center,

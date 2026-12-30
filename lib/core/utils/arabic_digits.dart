@@ -1,7 +1,8 @@
 extension ArabicDigits on String {
   static final RegExp _western = RegExp('[0-9]');
 
-  /// Replaces 0-9 with ٠-٩.
+  /// Replaces 0-9 with ٠-٩. Never put a middle dot next to the result: it looks
+  /// like a zero. Use an Arabic comma.
   String toArabicDigits() => replaceAllMapped(
     _western,
     (match) => String.fromCharCode(0x0660 + int.parse(match[0]!)),

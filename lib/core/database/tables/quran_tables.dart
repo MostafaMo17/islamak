@@ -22,7 +22,8 @@ class Surahs extends Table {
 @TableIndex(name: 'ayahs_page', columns: {#pageNumber})
 @TableIndex(name: 'ayahs_juz', columns: {#juzNumber})
 class Ayahs extends Table {
-  /// Position in the whole Quran, 1-6236.
+  /// `surahId * 1000 + ayahNumber`, see `ayahIdOf`. Never changes, whatever file
+  /// the text came from.
   IntColumn get id => integer()();
   IntColumn get surahId => integer().references(Surahs, #id)();
   IntColumn get ayahNumber => integer()();
@@ -31,7 +32,7 @@ class Ayahs extends Table {
   IntColumn get hizbNumber => integer()();
   TextColumn get textUthmani => text()();
 
-  /// Normalized from the imla'i text, not from [textUthmani].
+  /// Search text, see `ArabicNormalizer`.
   TextColumn get textNormalized => text()();
 
   @override
@@ -49,7 +50,7 @@ class TafsirEntries extends Table {
 
   /// `muyassar`, later `saadi`, `ibn_kathir`.
   TextColumn get sourceId => text()();
-  IntColumn get ayahId => integer().references(Ayahs, #id)();
+  IntColumn get ayahId => integer()();
   TextColumn get textContent => text()();
   TextColumn get textNormalized => text()();
 
