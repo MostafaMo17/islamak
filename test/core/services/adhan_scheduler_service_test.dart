@@ -64,6 +64,7 @@ void main() {
     await service.setKeepScreenOn(true),
     await share.sharePng(Uint8List(1), fileName: 'a.png'),
     await share.shareJson('{}', fileName: 'a.json'),
+    await share.shareText('نص'),
   ];
 
   setUp(() {
@@ -102,7 +103,7 @@ void main() {
       return null;
     });
     await callAll();
-    expect({for (final call in calls) call.method}, hasLength(20));
+    expect({for (final call in calls) call.method}, hasLength(21));
 
     const root = 'android/app/src/main/kotlin/com/islamak/app';
     final activity = File('$root/MainActivity.kt').readAsStringSync();

@@ -7,6 +7,7 @@ import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/appearance_controllers.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/features/quran/quran.dart';
+import 'package:sakina/shared/widgets/launch_curtain.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -31,7 +32,9 @@ class App extends ConsumerWidget {
       themeAnimationDuration: AppMotion.standard,
       themeAnimationCurve: AppMotion.curve,
       routerConfig: ref.watch(appRouterProvider),
-      builder: (context, child) => _FontScale(scale: fontScale, child: child!),
+      builder: (context, child) => LaunchCurtain(
+        child: _FontScale(scale: fontScale, child: child!),
+      ),
     );
   }
 }

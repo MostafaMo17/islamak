@@ -6,11 +6,26 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// android/key.properties holds the release key. It is never committed.
-val releaseKey = Properties().apply {
+// The release key comes from android/key.properties or from environment variables,
+// never from the repository. See docs/RELEASE_SIGNING.md.
+val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+
+fun signingValue(property: String, variable: String): String? =
+    (keyProperties.getProperty(property) ?: System.getenv(variable))?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("storeFile", "KEYSTORE_FILE")
+val releaseStorePassword = signingValue("storePassword", "KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "KEY_PASSWORD") ?: releaseStorePassword
+
+// Half a key is a mistake. Falling back to the debug key would hide it, and the
+// APK would not install over the previous one.
+require(
+    releaseStoreFile == null || (releaseStorePassword != null && releaseKeyAlias != null),
+) { "The release keystore needs a password and an alias. See docs/RELEASE_SIGNING.md." }
 
 android {
     namespace = "com.islamak.app"
@@ -38,12 +53,12 @@ android {
     }
 
     signingConfigs {
-        if (releaseKey.isNotEmpty()) {
+        if (releaseStoreFile != null) {
             create("release") {
-                storeFile = file(releaseKey.getProperty("storeFile"))
-                storePassword = releaseKey.getProperty("storePassword")
-                keyAlias = releaseKey.getProperty("keyAlias")
-                keyPassword = releaseKey.getProperty("keyPassword")
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }

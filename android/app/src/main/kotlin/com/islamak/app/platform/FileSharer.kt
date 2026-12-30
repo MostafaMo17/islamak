@@ -6,8 +6,15 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import java.io.File
 
-/** Hands a file to the share sheet through a temporary, read-only link. */
+/** Hands text, or a file through a temporary, read-only link, to the share sheet. */
 class FileSharer(private val activity: Activity) {
+    fun shareText(text: String) {
+        val intent = Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, text)
+        activity.startActivity(Intent.createChooser(intent, null))
+    }
+
     fun share(bytes: ByteArray, fileName: String, mimeType: String, text: String?) {
         val folder = File(activity.cacheDir, "shared")
         folder.mkdirs()

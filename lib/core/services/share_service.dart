@@ -17,6 +17,7 @@ abstract interface class ShareService {
     String? text,
   });
   Future<Result<void>> shareJson(String json, {required String fileName});
+  Future<Result<void>> shareText(String text);
 }
 
 class NativeShareService implements ShareService {
@@ -41,4 +42,8 @@ class NativeShareService implements ShareService {
         'bytes': utf8.encode(json),
         'fileName': fileName,
       });
+
+  @override
+  Future<Result<void>> shareText(String text) =>
+      _native.run('shareText', {'text': text});
 }

@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Signing keys. Whoever has them can publish as this app.
+*.jks
+*.keystore
+*.p12
+/android/key.properties

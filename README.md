@@ -26,9 +26,7 @@ After changing a database table, also run `dart run build_runner build`.
 These APKs are signed with a test key. If a later one does not install over the
 old one, make a backup in the app's settings, uninstall, and install again.
 
-For a permanent key, add these repository secrets: `ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep a
-copy of the keystore somewhere safe: without it, the app can never be updated.
+Before sharing the app, make a permanent key: [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
 
 ## Documentation
 
@@ -38,6 +36,8 @@ copy of the keystore somewhere safe: without it, the app can never be updated.
 - [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md): Quran, tafsir and other content
 - [docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md): the Kotlin
   side with adhan, compass and widget
+- [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md): the permanent signing key
+- [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md): also shown in the app
 
 The Quran text, Tafsir Muyassar and Quran font come from the King Fahd Glorious Quran
 Printing Complex, unchanged. Sources, licences and checks are in the asset guide. The

@@ -92,4 +92,40 @@ void main() {
       expect(hasTag || isFrame, isTrue, reason: sound.path);
     }
   });
+
+  test('the launch is lapis in every mode and version of Android', () {
+    final styles = [
+      for (final file in Directory('$main/res').listSync(recursive: true))
+        if (file is File && file.path.endsWith('styles.xml')) file,
+    ];
+    // One for Android 12 and later, and none for dark mode, which would win.
+    expect(styles, hasLength(2));
+    for (final file in styles) {
+      final xml = file.readAsStringSync();
+      expect(xml, isNot(matches('color/white|colorBackground|Theme.Light')));
+      expect(xml, contains('name="LaunchTheme"'));
+    }
+    final splash = File('$main/res/values-v31/styles.xml').readAsStringSync();
+    expect(splash, contains('windowSplashScreenBackground">@color/lapis<'));
+    expect(
+      File('$main/res/values/colors.xml').readAsStringSync(),
+      contains('name="lapis">#163244<'),
+    );
+  });
+
+  test('no signing key can be committed, and CI knows the secrets', () {
+    final ignored = File('.gitignore').readAsStringSync();
+    for (final pattern in ['*.jks', '*.keystore', '/android/key.properties']) {
+      expect(ignored, contains('\n$pattern\n'));
+    }
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final workflow = File('.github/workflows/build_android_apk.yml')
+        .readAsStringSync();
+    for (final name in ['KEYSTORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']) {
+      expect(gradle, contains('"$name"'));
+      expect(workflow, contains('secrets.$name }}'));
+    }
+    expect(workflow, contains('KEYSTORE_FILE='));
+    expect(gradle, contains('"KEYSTORE_FILE"'));
+  });
 }

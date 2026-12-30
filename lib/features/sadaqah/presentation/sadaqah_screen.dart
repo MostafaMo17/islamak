@@ -10,6 +10,7 @@ import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 import 'package:sakina/shared/widgets/copy_text.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
+import 'package:sakina/shared/widgets/share_app_button.dart';
 import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 class SadaqahScreen extends StatelessWidget {
@@ -21,6 +22,7 @@ class SadaqahScreen extends StatelessWidget {
       title: AppConstants.dedicationLabel,
       children: [
         const _DedicationCard(),
+        const ShareAppButton(),
         const SectionHeader('أدعية للمتوفى'),
         for (final dua in dedicationDuas) _DuaCard(dua),
       ],

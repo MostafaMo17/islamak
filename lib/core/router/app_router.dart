@@ -127,6 +127,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         const BatteryGuideScreen(),
                       ),
                       _child(AppRoutes.backup, const BackupScreen()),
+                      _child(AppRoutes.privacy, const PrivacyScreen()),
                     ],
                   ),
                 ],

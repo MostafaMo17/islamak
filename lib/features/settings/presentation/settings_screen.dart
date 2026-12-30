@@ -16,6 +16,7 @@ import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
 import 'package:sakina/shared/widgets/grouped_card.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
+import 'package:sakina/shared/widgets/share_app_button.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -102,6 +103,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SectionHeader('حول التطبيق'),
         const _AboutCard(),
+        const ShareAppButton(),
       ],
     );
   }
@@ -178,6 +180,12 @@ class _AboutCard extends StatelessWidget {
           title: AppConstants.appName,
           subtitle: AppConstants.dedicationFullLine,
           onTap: () => context.go(AppRoutes.sadaqah),
+        ),
+        GroupedLink(
+          icon: Icons.lock_outline,
+          title: 'الخصوصية',
+          subtitle: 'لا حسابات ولا إعلانات ولا تتبّع',
+          onTap: () => context.go(AppRoutes.privacy),
         ),
         GroupedLink(
           icon: Icons.verified_outlined,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
@@ -15,6 +16,14 @@ import 'package:sakina/features/sadaqah/sadaqah.dart';
 import '../helpers/launch_app.dart';
 
 class _FakeShare implements ShareService {
+  final List<String> texts = [];
+
+  @override
+  Future<Result<void>> shareText(String text) async {
+    texts.add(text);
+    return const Ok(null);
+  }
+
   final List<(String fileName, String content)> shared = [];
 
   @override
@@ -162,6 +171,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DedicationSplashScreen), findsNothing);
       expect(screenTitle('اليوم'), findsOneWidget);
+    });
+
+    testWidgets('the privacy policy opens, and the app can be shared', (
+      tester,
+    ) async {
+      await open(tester, screen: 'الخصوصية');
+      expect(screenTitle('الخصوصية'), findsOneWidget);
+      expect(find.textContaining('لا حسابات، ولا إعلانات'), findsOneWidget);
+      await tester.tap(find.byType(BackButton).hitTestable());
+      await tester.pumpAndSettle();
+
+      await scrollAndTap(tester, find.text('شارك التطبيق كصدقة جارية'));
+      await tester.pumpAndSettle();
+      expect(share.texts.single, contains(AppConstants.dedicationName));
     });
 
     testWidgets('the battery guide explains each phone', (tester) async {

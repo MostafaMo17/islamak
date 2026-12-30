@@ -319,6 +319,7 @@ void main() {
           AppRoutes.fiqh,
           AppRoutes.settings,
           AppRoutes.backup,
+          AppRoutes.privacy,
           AppRoutes.batteryGuide,
         ]) {
           await go(tester, route);
@@ -367,7 +368,7 @@ void main() {
       expect(find.text('tanzil.net'), findsOneWidget);
       await tester.tapAt(const Offset(180, 10));
       await tester.pumpAndSettle();
-      expect(find.text('الإصدار 1.1.0'), findsOneWidget);
+      expect(find.text('الإصدار ${AppConstants.appVersion}'), findsOneWidget);
     });
   });
 }

@@ -20,6 +20,7 @@ abstract final class AppRoutes {
   static const String settings = '$zad/settings';
   static const String batteryGuide = '$settings/battery-guide';
   static const String backup = '$settings/backup';
+  static const String privacy = '$settings/privacy';
 
   static String adhkarCategory(String slug) => '$adhkar/$slug';
   static String quranPage(int page) => '$quran?page=$page';

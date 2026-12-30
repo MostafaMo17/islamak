@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The splash screen that Android 12 and later draws by itself. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lapis</item>
+        <item name="android:windowSplashScreenBackground">@color/lapis</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_emblem</item>
+        <item name="android:statusBarColor">@color/lapis</item>
+        <item name="android:navigationBarColor">@color/lapis</item>
+    </style>
+</resources>

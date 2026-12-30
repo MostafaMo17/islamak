@@ -6,11 +6,15 @@ abstract final class AppConstants {
   static const String appName = 'إسلامك';
 
   /// For file names and other places that need Latin letters.
-  /// As in `pubspec.yaml`, which a test checks.
-  static const String appVersion = '1.1.0';
-  static const int appBuild = 2;
-
   static const String appNameLatin = 'Islamak';
+
+  /// As in `pubspec.yaml`, which a test checks.
+  static const String appVersion = '1.2.0';
+  static const int appBuild = 3;
+
+  /// Where people get the app. Fill it in once it is published: until then the
+  /// shared message has no link.
+  static const String appDownloadUrl = '';
 
   /// Must match `MainActivity.kt`.
   static const String nativeChannel = 'com.islamak/adhan';
@@ -55,4 +59,12 @@ abstract final class AppConstants {
       '$dedicationSubtitle $dedicationName';
   static const String dedicationFullLine =
       '$dedicationLabel $dedicationPersonLine';
+
+  /// What "share the app" sends.
+  static const String appShareMessage =
+      'تطبيق $appName: المصحف كاملًا مع التفسير، والمواقيت والأذان، والقبلة، '
+      'والأذكار. مجاني، بلا إعلانات ولا تتبّع.\n\n'
+      '$dedicationFullLine.\n'
+      'شاركه، ولك أجر كل من ينتفع به إن شاء الله.'
+      '${appDownloadUrl == '' ? '' : '\n\n$appDownloadUrl'}';
 }

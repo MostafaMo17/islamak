@@ -162,6 +162,9 @@ class MainActivity : FlutterActivity() {
             }
             "shareImageBytes" -> share(call, result, "image/png")
             "shareTextFile" -> share(call, result, "application/json")
+            "shareText" -> answer(result) {
+                FileSharer(this).shareText(call.argument<String>("text").orEmpty())
+            }
             else -> result.notImplemented()
         }
     }
