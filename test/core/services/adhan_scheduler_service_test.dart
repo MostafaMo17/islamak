@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,5 +110,29 @@ void main() {
       failureOf(await service.getCurrentLocation()),
       AppFailureKind.invalidData,
     );
+  });
+
+  test('the native blueprint covers every method of the channel', () async {
+    final called = <String>{};
+    answer((call) async {
+      called.add(call.method);
+      return null;
+    });
+    await service.scheduleAlarms(payload);
+    await service.cancelSchedule();
+    await service.scheduleSingleTest();
+    await service.scheduleTestPreAdhanReminder();
+    await service.getCurrentLocation();
+    await service.openLocationSettings();
+    await service.askNotificationAndExactAlarmPermissions();
+    await service.requestBatteryExemption();
+    await service.setKeepScreenOn(true);
+    expect(called, hasLength(9));
+
+    final blueprint = File('docs/ANDROID_NATIVE_SETUP.md').readAsStringSync();
+    expect(blueprint, contains('"${AppConstants.adhanChannel}"'));
+    for (final method in called) {
+      expect(blueprint, contains('"$method" ->'), reason: method);
+    }
   });
 }

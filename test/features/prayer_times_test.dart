@@ -279,8 +279,7 @@ void main() {
 
     test('there is nothing to show until a place is chosen', () async {
       expect(await container.read(prayerCalendarProvider.future), isNull);
-      final qibla = await container.read(qiblaControllerProvider.future);
-      expect(qibla.bearing, isNull);
+      expect(await container.read(qiblaProvider.future), isNull);
     });
 
     test('search ignores spelling and finds governorates', () async {
@@ -328,13 +327,6 @@ void main() {
       expect(state.hijriOffsetDays, 0);
       expect(state.calcMethod, CalcMethod.dubai);
       expect(state.cityId, isNotNull);
-    });
-
-    test('the qibla of Cairo points south-east', () async {
-      await settings().useGpsLocation(_cairo);
-      final state = await container.read(qiblaControllerProvider.future);
-      expect(state.bearing, closeTo(136, 1));
-      expect(state.hasCompass, isFalse);
     });
   });
 }

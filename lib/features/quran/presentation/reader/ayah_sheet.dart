@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/constants/quran_ref.dart';
+import 'package:sakina/core/services/audio_service_contract.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/theme/bookmark_colors.dart';
@@ -38,6 +40,7 @@ class _AyahDetails extends ConsumerWidget {
     final theme = Theme.of(context);
     final settings = ref.watch(mushafSettingsControllerProvider);
     final tafsir = ref.watch(tafsirProvider(ayah.id));
+    final audio = ref.watch(audioServiceProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
@@ -76,11 +79,22 @@ class _AyahDetails extends ConsumerWidget {
                 ),
               ),
             ),
-            // Enabled once an AudioServiceContract implementation exists.
-            const IconButton(
-              tooltip: 'التلاوة (قريبًا)',
-              icon: Icon(Icons.play_arrow_outlined),
-              onPressed: null,
+            IconButton(
+              tooltip: audio == null ? 'التلاوة (قريبًا)' : 'تشغيل التلاوة',
+              icon: const Icon(Icons.play_arrow_outlined),
+              onPressed: audio == null
+                  ? null
+                  : () => audio.player.play(
+                      RecitationRequest(
+                        reciterId: audio.defaultReciterId,
+                        passage: QuranRef(
+                          surahId: ayah.surahId,
+                          startAyah: ayah.number,
+                          endAyah: ayah.number,
+                        ),
+                        title: _source,
+                      ),
+                    ),
             ),
           ],
         ),

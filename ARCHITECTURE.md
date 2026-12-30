@@ -1,7 +1,7 @@
 # Architecture
 
-Offline-first Islamic app for Android. Arabic only, right to left. No servers,
-no Firebase, no HTTP client.
+Offline-first Islamic app for Android. Arabic only, right to left. No servers, no
+Firebase, no HTTP client.
 
 ## Layers
 
@@ -10,17 +10,32 @@ lib/
 ├── main.dart     loads preferences, then runs App
 ├── app.dart      MaterialApp.router: locale, themes, font scale
 ├── core/         infrastructure with no feature knowledge
-│   ├── constants/  app name, channel name, asset paths, shared enums
+│   ├── constants/  app name, dedication, shared enums, QuranRef, juz pages
 │   ├── error/      Result<T>, AppFailure
-│   ├── theme/      colours, typography, motion, Mushaf colours, theme mode
-│   ├── router/     routes, redirects, tab shell
+│   ├── theme/      colours, typography, motion, Mushaf and share card colours
+│   ├── router/     routes, redirects, tab shell, full-screen reading
 │   ├── database/   Drift tables, FTS5 index, DAOs, JSON import (seed/)
-│   ├── storage/    PreferencesService and its keys
-│   ├── services/   platform contracts (adhan, location, haptics, audio, ...)
+│   ├── storage/    PreferencesService, its keys, data revision
+│   ├── services/   adhan channel, backup, sharing, files, haptics, audio contract
 │   └── utils/      Arabic normalizer, Hijri dates, time formatting, clock
 ├── shared/       UI used by several features; no feature knowledge
 └── features/     one folder per vertical slice
 ```
+
+| Feature | Owns |
+|---|---|
+| `onboarding` | City and muadhin on the first launch |
+| `home` | Next prayer, last page, shortcuts for the time of day |
+| `quran` | Import, reader, tafsir, bookmarks, search |
+| `prayer_times` | Calculation, cities, timeline, adhan settings |
+| `qibla` | Bearing and compass dial |
+| `adhkar` | Adhkar, duas and tasbih |
+| `khatmah` | Daily reading plan |
+| `fiqh` | Simplified fiqh entries |
+| `sadaqah` | Dedication screens and duas for the deceased |
+| `share_card` | Text as an image |
+| `settings` | Settings, battery guide, backup |
+| `zad` | Index of the fourth tab |
 
 Inside a feature:
 
@@ -31,9 +46,8 @@ Inside a feature:
 | `application/` | Riverpod providers and controllers | `domain/`, `data/`, `core/`, other features' barrels |
 | `presentation/` | screens and widgets | `application/`, `domain/`, `core/`, `shared/`, other features' barrels |
 
-Leave out folders a feature does not need. `zad` and `settings` only have
-`presentation/`. `sadaqah` has no `application/`: its content is constant,
-so its screens read `data/` directly.
+Leave out folders a feature does not need. `sadaqah` has no `application/`: its
+content is constant, so its screens read `data/` directly.
 
 ## Import rules
 
@@ -43,8 +57,7 @@ so its screens read `data/` directly.
    `features/<name>/<name>.dart`. Export the minimum, with `show`.
 2. `core/` and `shared/` never import a feature. The one exception is
    `core/router/`, which imports barrels.
-3. `domain/` never imports Flutter, Riverpod, Drift, `data/` or
-   `presentation/`.
+3. `domain/` never imports Flutter, Riverpod, Drift, `data/` or `presentation/`.
 4. No networking packages.
 5. Always `package:sakina/...` imports. Import Material from
    `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`:
@@ -58,32 +71,50 @@ Widget ─ref.watch→ provider/controller → repository interface → Drift DA
 Widget ─ref.read(controller.notifier).action()→ write → stream emits → Widget
 ```
 
-- **SQLite** holds content and anything that grows: Quran, tafsir, adhkar
-  progress, tasbih, bookmarks, khatmah. Counters are written on every tap.
-- **PreferencesService** holds small settings. Controllers write, then read the
-  whole settings object back. A new key must be added to `PreferenceKeys.all`,
-  or it cannot be stored.
+- **SQLite** holds content and anything that grows. **PreferencesService** holds
+  small settings; a new key must be added to `PreferenceKeys.types`, or it cannot
+  be stored or backed up.
 - **Enums** are stored by `StoredEnum.key`, never by name or index.
-- Read the time through `clockProvider`. For anything that changes while it is on
-  screen, use `TickingBuilder`: it owns the timer, stops it while hidden or in the
-  background, and is the only place that needs one.
-- The tasbih counts in memory first and writes each tap right after, so the
-  vibration never waits for the disk. `TasbihController` is its only writer.
+- **User data refers to content by id, without foreign keys**, so that a backup can
+  be restored before the content has been imported.
+- **Counters** (tasbih, adhkar) count in memory first and write each tap right
+  after, so the vibration never waits for the disk.
+- **Time:** read it through `clockProvider`. For anything that changes on screen,
+  use `TickingBuilder`: it owns the timer and stops it while hidden or in the
+  background. Use `todayProvider` for data that belongs to a day.
 - Operations that can fail in normal use return `Result<T>`. A missing native
   implementation is `Err(unsupported)`, never an exception.
 
 ## Launch
 
-The router starts at `/dedication` (`AppConstants.showDedicationOnLaunch`), which
-moves on to `/home` by itself or on a tap. The router then redirects first-time
-users from `/home` to `/onboarding`.
+The router starts at `/dedication` unless the user turned it off in settings, and
+moves on to `/home`. It then redirects first-time users to `/onboarding`.
 
 ## Theme
 
-Widgets take colours from `Theme.of(context).colorScheme`, never from
-`AppColors`. Gold has two roles: `secondary` is decorative (rings, hairlines) and
-`tertiary` is for icons and large bold text. On light surfaces neither is dark
-enough for body text. `test/core/theme/app_theme_test.dart` checks the contrast.
+Widgets take colours from `Theme.of(context).colorScheme`, never from `AppColors`.
+Gold has two roles: `secondary` is decorative (rings, hairlines) and `tertiary` is
+for icons and large bold text. On light surfaces neither is dark enough for body
+text. `test/core/theme/app_theme_test.dart` checks the contrast.
+
+Do not put a middle dot next to Arabic digits: it looks like a zero.
+
+## Content
+
+Formats are in [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md). Each bundled file is
+imported when a screen first needs it, once per version (`ContentDataset`), and
+updates rows in place, so favourites survive.
+
+**The project contains no ayahs.** Adhkar and duas point at passages with
+`QuranRef`, and `QuranPassageText` shows the text once verified data has been
+imported. Tests use the synthetic text in `test/fixtures/`.
+
+`QuranContentImporter` is the only way Quran text and tafsir get in. It checks the
+whole file on a background isolate first, then replaces everything in one
+transaction, together with the search index.
+
+An ayah id is `surahId * 1000 + ayahNumber` (`ayahIdOf`) everywhere, whatever file
+the text came from.
 
 ## Search
 
@@ -91,33 +122,9 @@ enough for body text. `test/core/theme/app_theme_test.dart` checks the contrast.
 name. `ArabicNormalizer` is applied to the text and to the query, and
 `buildFtsPrefixQuery` quotes every word, so user input cannot break the query.
 
-The index is built from the **imla'i** text. Uthmani spelling differs from what
-people type (`ٱلْعَـٰلَمِينَ` / `العالمين`), and removing diacritics does not fix that.
-
-`QuranDao.importQuran` is the only writer of Quran text; it refills the index
-in the same transaction.
-
-## Changing the database
-
-1. Edit a file in `core/database/tables/`.
-2. Run `dart run build_runner build`.
-3. After the first release, also raise `schemaVersion` and add an `onUpgrade`
-   step.
-
-SQLite ships with the `sqlite3` package (FTS5 included), which downloads a
-prebuilt library **at build time**. `sqlite3_flutter_libs` is obsolete; do not
-add it.
-
-## Content and assets
-
-File formats and locations are in [assets/ASSETS_README.md](assets/ASSETS_README.md).
-`ContentSeeder.seedPending()` imports each bundled file once per version.
-Imports update rows in place, so bookmarks and favourites survive.
-
-Only `cities.json` is bundled so far. It is imported on its own, with
-`seed(ContentDataset.cities)`, when a prayer screen first needs a city. Phase 2B
-adds the other files, calls `seedPending()` and decides what the first launch
-shows meanwhile.
+People type the modern spelling, which differs from the Uthmani one (`ٱلْعَـٰلَمِينَ` /
+`العالمين`). The index is built from `textImlaei` when the file has it; otherwise
+`normalizeUthmani` derives the common forms.
 
 ## Prayer times
 
@@ -132,34 +139,39 @@ instant. Screens ask it on every tick, so midnight needs no special handling.
   `test/features/prayer_times_test.dart` compares seven cities with an independent
   source, and users can correct any prayer by up to 30 minutes.
 
-## Native Android contract
+## Backup
 
-`AdhanSchedulerService` talks to Kotlin over the `com.sakina/adhan` channel.
-Kotlin has to store the payload itself: after a reboot it re-arms the alarms
-without Flutter.
+`JsonBackupService` exports preferences and user tables as versioned JSON. Restoring
+validates the whole file, replaces the tables in one transaction, then the
+preferences, and bumps `dataRevisionProvider` so that everything held in memory
+reloads. Raise `schemaVersion` when the format changes, and keep reading old
+versions.
 
-| Method | Arguments | Returns |
-|---|---|---|
-| `scheduleAlarms` | `alarms: [{slot, label, timeMillis}]`, `muadhinId`, `preAdhanMinutes?` | – |
-| `cancelSchedule`, `scheduleSingleTest`, `scheduleTestPreAdhanReminder`, `openLocationSettings` | – | – |
-| `getCurrentLocation` | – | `{latitude, longitude, countryCode?, label?}` |
-| `askNotificationAndExactAlarmPermissions` | – | `{notifications, exactAlarms, fullScreenIntent}` |
-| `requestBatteryExemption` | – | `bool` |
-| `setKeepScreenOn` | `enabled` | – |
+## Changing the database
 
-Use the error code `PERMISSION_DENIED` for a refused permission.
+1. Edit a file in `core/database/tables/`.
+2. Run `dart run build_runner build`.
+3. Once an APK is in use, also raise `AppDatabase.schemaVersion` and add an
+   `onUpgrade` step.
+
+SQLite ships with the `sqlite3` package (FTS5 included), which downloads a prebuilt
+library **at build time**. `sqlite3_flutter_libs` is obsolete; do not add it.
+
+## Waiting for Phase 2A
+
+| Contract | Until then |
+|---|---|
+| `AdhanSchedulerService` over `com.sakina/adhan` | Adhan switches are stored, nothing rings |
+| `CompassHeadingService` | The qibla dial is fixed, north up |
+| `AudioServiceContract` | Play buttons are disabled |
+| `HomeWidgetContract` | No home screen widget |
+
+[docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md) is the Kotlin
+blueprint.
 
 ## Known gaps
 
-- **Adhan switches** are stored but nothing rings yet: that needs the native side
-  (Phase 2A).
-- **The Hijri day** changes at midnight, not at sunset.
-- **Hijri dates** follow Umm al-Qura (1400–1500 AH). Countries that sight the
-  moon locally can differ by a day; the user corrects that with the offset
-  setting.
-
-## Contracts waiting for an implementation
-
-`AudioServiceContract`, `BackupServiceContract`, `ShareServiceContract`,
-`HomeWidgetContract` (all in `core/services/`) and `CompassService` (in
-`features/qibla/domain/`).
+- **Hijri dates** follow Umm al-Qura (1400–1500 AH) and change at midnight, not at
+  sunset. Users correct a different local sighting with the offset setting.
+- **Mushaf pages** hold the ayahs of the printed page but flow freely; they do not
+  copy its line breaks.

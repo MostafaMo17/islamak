@@ -1,10 +1,13 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/adhan_scheduler_service.dart';
+import 'package:sakina/core/services/audio_service_contract.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/features/quran/presentation/reader/ayah_paragraph.dart';
@@ -20,6 +23,23 @@ class _FakePlatform extends Fake implements AdhanSchedulerService {
   @override
   Future<Result<void>> setKeepScreenOn(bool enabled) async {
     screenLocks.add(enabled);
+    return const Ok(null);
+  }
+}
+
+class _FakeAudio extends Fake
+    implements AudioServiceContract, RecitationPlayer {
+  final List<RecitationRequest> requests = [];
+
+  @override
+  String get defaultReciterId => 'test';
+
+  @override
+  RecitationPlayer get player => this;
+
+  @override
+  Future<Result<void>> play(RecitationRequest request) async {
+    requests.add(request);
     return const Ok(null);
   }
 }
@@ -40,6 +60,7 @@ void main() {
     int page = 2,
     MushafReadingMode mode = MushafReadingMode.page,
     Size size = const Size(360, 780),
+    List<Override> overrides = const [],
   }) async {
     final preferences = await launchApp(
       tester,
@@ -49,7 +70,10 @@ void main() {
         PreferenceKeys.mushafLastPage: page,
         PreferenceKeys.mushafReadingMode: mode.key,
       },
-      overrides: [adhanSchedulerServiceProvider.overrideWithValue(platform)],
+      overrides: [
+        adhanSchedulerServiceProvider.overrideWithValue(platform),
+        ...overrides,
+      ],
     );
     await skipDedication(tester);
     await tester.tap(tabLabel('المصحف'));
@@ -172,6 +196,23 @@ void main() {
         matching: find.byType(IconButton),
       );
       expect(tester.widget<IconButton>(play.first).onPressed, isNull);
+    });
+
+    testWidgets('the play button works once there is an audio service', (
+      tester,
+    ) async {
+      final audio = _FakeAudio();
+      await open(
+        tester,
+        overrides: [audioServiceProvider.overrideWithValue(audio)],
+      );
+      await selectFirstAyah(tester);
+      await tester.tap(find.byTooltip('تشغيل التلاوة'));
+      await tester.pumpAndSettle();
+      expect(
+        audio.requests.single.passage,
+        const QuranRef(surahId: 2, startAyah: 1, endAyah: 1),
+      );
     });
 
     testWidgets('search jumps to the page and marks the ayah', (tester) async {

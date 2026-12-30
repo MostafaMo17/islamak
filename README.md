@@ -1,13 +1,38 @@
 # سَكينة (Sakina)
 
-Offline-first Islamic app for Android, built with Flutter.
+Offline-first Islamic app for Android, built with Flutter: Mushaf reader with
+search and tafsir, prayer times, qibla, adhkar, tasbih, duas, simplified fiqh and a
+khatmah planner. Arabic only. No accounts, no servers, no tracking.
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): layers, import rules, data flow
-- [assets/ASSETS_README.md](assets/ASSETS_README.md): fonts and content files
+صدقة جارية على روح المرحوم عبدالله محمد عبدالله ابو العجوز غلاب
+
+## Develop
 
 ```powershell
 flutter pub get
-dart run build_runner build
 flutter analyze
 flutter test
 ```
+
+After changing a database table, also run `dart run build_runner build`.
+
+## Get an APK without the Android SDK
+
+1. Push to GitHub.
+2. Open **Actions**, then **Build Android APK**, then **Run workflow**.
+3. When it finishes, download `sakina-arm64-apk` from the run and install the APK
+   inside the zip on the phone. Android asks to allow installs from that source.
+
+These APKs are signed with a test key. If a later one does not install over the
+old one, make a backup in the app's settings, uninstall, and install again.
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): layers, import rules, data flow
+- [assets/ASSETS_README.md](assets/ASSETS_README.md): fonts, images, audio
+- [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md): Quran, tafsir and other content
+- [docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md): adhan alarms in
+  Kotlin
+
+The Quran text is not included. The app never contains ayahs typed by hand; add
+verified files as described in the data schema.

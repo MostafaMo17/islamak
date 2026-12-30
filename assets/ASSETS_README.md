@@ -66,7 +66,7 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 
 ## Adhan audio: `assets/audio/`
 
-One `.mp3` per muadhin, with a lowercase name such as `makkah.mp3`. Declare the
+One `.mp3` per muadhin: `abdelbasset.mp3`, `afasy.mp3`, `nakshabandi.mp3`. Declare the
 folder once it has files:
 
 ```yaml
@@ -75,6 +75,6 @@ flutter:
     - assets/audio/
 ```
 
-The native alarm has to play these while Flutter is not running. Phase 2A decides
-whether it reads them from here or needs copies in
-`android/app/src/main/res/raw/`.
+The native alarm cannot wait for Flutter, so it plays its own copies from
+`android/app/src/main/res/raw/`, named `adhan_abdelbasset.mp3` and so on. See
+[docs/ANDROID_NATIVE_SETUP.md](../docs/ANDROID_NATIVE_SETUP.md).
