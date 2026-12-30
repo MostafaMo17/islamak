@@ -73,3 +73,42 @@ Future<void> importQuranFixture(AppDatabase database) async {
   await importer.importSource(readFixture('sample_quran_fixture.json'));
   await importer.importSource(readFixture('sample_tafsir_fixture.json'));
 }
+
+/// Imports surahs of the given lengths, for example `{112: 4}`, whose ayahs read
+/// `نص تجريبي 112:1`. Also the way to test long surahs without real text.
+Future<void> importSyntheticQuran(
+  AppDatabase database,
+  Map<int, int> ayahCounts,
+) =>
+    QuranContentImporter(
+      database,
+      ContentSeeder(database, FakeAssetBundle(const {})),
+    ).importSource(
+      jsonEncode({
+        'surahs': [
+          for (final MapEntry(key: surahId, value: ayahCount)
+              in ayahCounts.entries)
+            {
+              'id': surahId,
+              'nameAr': 'سورة تجريبية $surahId',
+              'nameEn': 'Sample $surahId',
+              'revelationType': 'meccan',
+              'ayahCount': ayahCount,
+              'startPage': surahId,
+            },
+        ],
+        'ayahs': [
+          for (final MapEntry(key: surahId, value: ayahCount)
+              in ayahCounts.entries)
+            for (var number = 1; number <= ayahCount; number++)
+              {
+                'surahId': surahId,
+                'ayahNumber': number,
+                'pageNumber': surahId,
+                'juzNumber': 1,
+                'hizbNumber': 1,
+                'textUthmani': 'نص تجريبي $surahId:$number',
+              },
+        ],
+      }),
+    );

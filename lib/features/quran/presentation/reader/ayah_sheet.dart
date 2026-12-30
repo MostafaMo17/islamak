@@ -79,23 +79,22 @@ class _AyahDetails extends ConsumerWidget {
                 ),
               ),
             ),
-            IconButton(
-              tooltip: audio == null ? 'التلاوة (قريبًا)' : 'تشغيل التلاوة',
-              icon: const Icon(Icons.play_arrow_outlined),
-              onPressed: audio == null
-                  ? null
-                  : () => audio.player.play(
-                      RecitationRequest(
-                        reciterId: audio.defaultReciterId,
-                        passage: QuranRef(
-                          surahId: ayah.surahId,
-                          startAyah: ayah.number,
-                          endAyah: ayah.number,
-                        ),
-                        title: _source,
-                      ),
+            if (audio != null)
+              IconButton(
+                tooltip: 'تشغيل التلاوة',
+                icon: const Icon(Icons.play_arrow_outlined),
+                onPressed: () => audio.player.play(
+                  RecitationRequest(
+                    reciterId: audio.defaultReciterId,
+                    passage: QuranRef(
+                      surahId: ayah.surahId,
+                      startAyah: ayah.number,
+                      endAyah: ayah.number,
                     ),
-            ),
+                    title: _source,
+                  ),
+                ),
+              ),
           ],
         ),
         _BookmarkEditor(ayah: ayah),

@@ -3,8 +3,8 @@ import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
 
-/// `null` until Phase 2A provides an implementation (planned on `just_audio`
-/// and `audio_service`). Screens disable their play buttons while it is `null`.
+/// `null` until there is an implementation (planned on `just_audio` and
+/// `audio_service`). Screens show no play buttons while it is `null`.
 final audioServiceProvider = Provider<AudioServiceContract?>((ref) => null);
 
 /// Quran recitation. Playback is always from files on the phone; downloads are

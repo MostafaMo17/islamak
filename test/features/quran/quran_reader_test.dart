@@ -179,11 +179,8 @@ void main() {
       final row = (await database.quranDao.bookmarkOf(2001))!;
       expect((row.ayahId, row.colorTag), (2001, 'green'));
 
-      final play = find.ancestor(
-        of: find.byTooltip('التلاوة (قريبًا)'),
-        matching: find.byType(IconButton),
-      );
-      expect(tester.widget<IconButton>(play.first).onPressed, isNull);
+      // No recordings, so no button that does nothing.
+      expect(find.byIcon(Icons.play_arrow_outlined), findsNothing);
     });
 
     testWidgets('the play button works once there is an audio service', (

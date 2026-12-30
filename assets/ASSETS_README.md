@@ -1,8 +1,31 @@
 # Assets
 
-`pubspec.yaml` declares the dedication photo and `assets/data/`. Declaring a
-missing file breaks the build, so for fonts add the files first, then their
-declaration.
+## Still to add
+
+The app runs without these files and says calmly what is missing. Each one is
+optional on its own.
+
+| File | Folder | Where to get it | Until then |
+|---|---|---|---|
+| `quran.json` | `assets/data/` | Text and page data from [Tanzil](https://tanzil.net/download/), or the [King Fahd Complex](https://qurancomplex.gov.sa/) | No Mushaf or Quran search; adhkar show the name of a passage |
+| `tafsir_muyassar.json` | `assets/data/` | King Fahd Complex | No tafsir |
+| `UthmanicHafs.ttf` | `assets/fonts/` | [King Fahd Complex fonts](https://fonts.qurancomplex.gov.sa/), Hafs | The phone's Arabic font |
+| `IBMPlexSansArabic-Regular.ttf`, `-Medium`, `-SemiBold`, `-Bold` | `assets/fonts/` | [Google Fonts](https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic) | The phone's Arabic font |
+| `adhan_abdelbasset.mp3`, `adhan_refaat.mp3`, `adhan_afasy.mp3`, `adhan_makkah.mp3` | `android/app/src/main/res/raw/` | Recordings you may distribute | The phone's alarm sound, or a sound picked on the phone |
+| `pre_adhan_reminder.mp3` | `android/app/src/main/res/raw/` | Any short, gentle sound you may distribute | The phone's notification sound |
+
+After adding files:
+
+1. **Data and sounds:** nothing to declare. The app imports the data by itself on the
+   next start, with a progress bar in the Mushaf.
+2. **Fonts:** add the block below to `pubspec.yaml`, after the files. Declaring a
+   missing file breaks the build.
+3. Push, and run **Build Android APK** on GitHub.
+
+The sources do not offer `quran.json` or `tafsir_muyassar.json` in the format of this
+app: their text has to be converted to [DATA_SCHEMA.md](DATA_SCHEMA.md) by a program,
+never by hand. The import checks every surah and refuses damaged files. Read the
+licence of each source first, because this repository is public.
 
 ## Images: `assets/images/`
 
@@ -38,8 +61,6 @@ all dedication texts are in `AppConstants`.
 | `IBMPlexSansArabic-Regular.ttf` (400), `-Medium` (500), `-SemiBold` (600), `-Bold` (700) | `IBMPlexSansArabic` |
 | `UthmanicHafs.ttf`, from the King Fahd Complex (KFGQPC) | `UthmanicHafs` |
 
-Until then the app uses the phone's own Arabic fonts.
-
 ```yaml
 flutter:
   fonts:
@@ -64,8 +85,7 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 
 | File | Status |
 |---|---|
-| `quran.json` | **Needed**: verified Quran text |
-| `tafsir_muyassar.json` | **Needed**: Tafsir Muyassar |
+| `quran.json`, `tafsir_muyassar.json` | To be added |
 | `cities.json` | Included: 78 cities |
 | `adhkar.json`, `duas.json`, `fiqh.json` | Included starter content, to be reviewed |
 | `extra_adhkar.json`, `extra_duas.json` | Optional additions |

@@ -238,6 +238,35 @@ void main() {
       );
     });
 
+    testWidgets('passages fill in by themselves once the Quran is imported', (
+      tester,
+    ) async {
+      final note = find.text('يظهر النص هنا بعد إضافة المصحف الموثّق.');
+      await openZad(tester, 'الأذكار');
+      await tester.tap(find.text('أذكار الصباح'));
+      await tester.pumpAndSettle();
+      expect(note, findsNWidgets(4));
+
+      // The passages of these adhkar, with synthetic text.
+      await runWhilePumping(
+        tester,
+        () => importSyntheticQuran(database, {2: 286, 112: 4, 113: 5, 114: 6}),
+      );
+      await tester.pumpAndSettle();
+      expect(note, findsNothing);
+      expect(find.text('آية الكرسي (البقرة ٢٥٥)'), findsOneWidget);
+      expect(find.text('نص تجريبي 2:255 ﴿٢٥٥﴾'), findsOneWidget);
+      expect(
+        find.text(
+          [
+            for (final (index, number) in ['١', '٢', '٣', '٤'].indexed)
+              'نص تجريبي 112:${index + 1} ﴿$number﴾',
+          ].join(' '),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('finishing a dhikr scrolls to the next one', (tester) async {
       await openZad(tester, 'الأذكار');
       await tester.tap(find.text('أذكار الصباح'));

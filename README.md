@@ -1,8 +1,8 @@
 # إسلامك (Islamak)
 
-Offline-first Islamic app for Android, built with Flutter: Mushaf reader with
-search and tafsir, prayer times, qibla, adhkar, tasbih, duas, simplified fiqh and a
-khatmah planner. Arabic only. No accounts, no servers, no tracking.
+Offline-first Islamic app for Android, built with Flutter: prayer times with a real
+adhan, live qibla, Mushaf reader with search and tafsir, adhkar, tasbih, duas,
+simplified fiqh, a khatmah planner and a home screen widget. Arabic only. No accounts, no servers, no tracking.
 
 صدقة جارية على روح المرحوم عبدالله محمد عبدالله ابو العجوز غلاب
 
@@ -33,10 +33,11 @@ copy of the keystore somewhere safe: without it, the app can never be updated.
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, import rules, data flow
-- [assets/ASSETS_README.md](assets/ASSETS_README.md): fonts, images, audio
+- [assets/ASSETS_README.md](assets/ASSETS_README.md): what is still to add,
+  fonts, images, sounds
 - [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md): Quran, tafsir and other content
-- [docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md): adhan alarms in
-  Kotlin
+- [docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md): the Kotlin
+  side with adhan, compass and widget
 
 The Quran text is not included. The app never contains ayahs typed by hand; add
 verified files as described in the data schema.

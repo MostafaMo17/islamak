@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -114,4 +116,24 @@ class RecordingHaptics implements HapticsService {
 
   @override
   Future<void> success() async => events.add('success');
+}
+
+/// Does [work] in real time while the app keeps running in test time. Writing to
+/// the database needs this when a screen is watching it, or each waits for the
+/// other forever.
+Future<void> runWhilePumping(
+  WidgetTester tester,
+  Future<void> Function() work,
+) async {
+  var isDone = false;
+  await tester.runAsync(() async {
+    unawaited(work().whenComplete(() => isDone = true));
+  });
+  for (var i = 0; i < 1000 && !isDone; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
+  expect(isDone, isTrue, reason: 'The work did not finish.');
 }

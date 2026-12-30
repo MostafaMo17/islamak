@@ -16,7 +16,7 @@ lib/
 │   ├── router/     routes, redirects, tab shell, full-screen reading
 │   ├── database/   Drift tables, FTS5 index, DAOs, JSON import (seed/)
 │   ├── storage/    PreferencesService, its keys, data revision
-│   ├── services/   adhan channel, backup, sharing, files, haptics, audio contract
+│   ├── services/   native channel, adhan, backup, sharing, files, haptics
 │   └── utils/      Arabic normalizer, Hijri dates, time formatting, clock
 ├── shared/       UI used by several features; no feature knowledge
 └── features/     one folder per vertical slice
@@ -27,8 +27,8 @@ lib/
 | `onboarding` | City and muadhin on the first launch |
 | `home` | Next prayer, last page, shortcuts for the time of day |
 | `quran` | Import, reader, tafsir, bookmarks, search |
-| `prayer_times` | Calculation, cities, timeline, adhan settings |
-| `qibla` | Bearing and compass dial |
+| `prayer_times` | Calculation, cities, GPS, timeline, adhan screen and schedule |
+| `qibla` | Bearing and live compass dial |
 | `adhkar` | Adhkar, duas and tasbih |
 | `khatmah` | Daily reading plan |
 | `fiqh` | Simplified fiqh entries |
@@ -158,17 +158,21 @@ versions.
 SQLite ships with the `sqlite3` package (FTS5 included), which downloads a prebuilt
 library **at build time**. `sqlite3_flutter_libs` is obsolete; do not add it.
 
-## Waiting for Phase 2A
+## Native side
 
-| Contract | Until then |
-|---|---|
-| `AdhanSchedulerService` over `com.islamak/adhan` | Adhan switches are stored, nothing rings |
-| `CompassHeadingService` | The qibla dial is fixed, north up |
-| `AudioServiceContract` | Play buttons are disabled |
-| `HomeWidgetContract` | No home screen widget |
+[docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md) describes the Kotlin.
+On the Dart side:
 
-[docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md) is the Kotlin
-blueprint.
+- All method calls go through `NativeChannel` in `core/services/`.
+- `adhanScheduleSyncProvider`, kept alive by `App`, sends the next 14 days to Android
+  on launch, on return, and half a second after the last change to the location,
+  the calculation or the adhan settings. No screen schedules anything itself.
+- `CompassHeadingService` smooths the heading. The sensors run only while the qibla
+  screen listens.
+- Widget tests replace the whole native side with `FakeAdhanPlatform`.
+
+`AudioServiceContract` (recitation) has no implementation yet, so there are no play
+buttons in the Mushaf.
 
 ## Known gaps
 
