@@ -98,6 +98,9 @@ Gold has two roles: `secondary` is decorative (rings, hairlines) and `tertiary` 
 for icons and large bold text. On light surfaces neither is dark enough for body
 text. `test/core/theme/app_theme_test.dart` checks the contrast.
 
+`LapisCard` is the one strong surface: at most one per screen. It brings the dark theme
+with it, so read colours from a context below it.
+
 Do not put a middle dot next to Arabic digits: it looks like a zero.
 
 ## Content
@@ -106,9 +109,14 @@ Formats are in [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md). Each bundled file
 imported when a screen first needs it, once per version (`ContentDataset`), and
 updates rows in place, so favourites survive.
 
-**The project contains no ayahs.** Adhkar and duas point at passages with
-`QuranRef`, and `QuranPassageText` shows the text once verified data has been
-imported. Tests use the synthetic text in `test/fixtures/`.
+**No ayah is ever typed.** `scripts/build_quran_assets.py` makes `quran.json` and
+`tafsir_muyassar.json` from the official files of the King Fahd Complex. Adhkar and
+duas point at passages with `QuranRef`, and `QuranPassageText` shows the imported text.
+Most tests use the synthetic text in `test/fixtures/`;
+`test/features/quran/bundled_content_test.dart` checks the real files.
+
+`App` starts the import of the Quran at launch, behind the dedication screen. It runs
+once per `ContentDataset` version, and again if ayahs are missing.
 
 `QuranContentImporter` is the only way Quran text and tafsir get in. It checks the
 whole file on a background isolate first, then replaces everything in one
@@ -116,6 +124,17 @@ transaction, together with the search index.
 
 An ayah id is `surahId * 1000 + ayahNumber` (`ayahIdOf`) everywhere, whatever file
 the text came from.
+
+## Mushaf pages
+
+The stored text has a newline before every word that begins a line of the printed
+Madani Mushaf. `Ayah.textUthmani` is the text without them, `Ayah.printedText` with
+them, and `printedLinesOf` turns a page into its 15 lines. `PrintedText` stretches or
+condenses each line to the same width, so a whole page fits the screen. With "أسطر
+المصحف المطبوع" off, or without line data, the page flows in the chosen size instead.
+
+The end of an ayah is `ayahMark` (U+06DD and the number), which only the Quran font
+draws well. `copyText` turns it into `﴿١﴾`.
 
 ## Search
 
@@ -178,5 +197,3 @@ buttons in the Mushaf.
 
 - **Hijri dates** follow Umm al-Qura (1400–1500 AH) and change at midnight, not at
   sunset. Users correct a different local sighting with the offset setting.
-- **Mushaf pages** hold the ayahs of the printed page but flow freely; they do not
-  copy its line breaks.

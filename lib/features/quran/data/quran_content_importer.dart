@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_dataset.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
@@ -22,8 +23,15 @@ class QuranContentImporter {
     void Function(double progress)? onProgress,
   }) async {
     const datasets = [ContentDataset.quran, ContentDataset.tafsirMuyassar];
+    // The stored version says that a file is done. An incomplete Quran, from an
+    // older version of the app or a test file, never counts as done.
+    final isIncomplete =
+        await _database.quranDao.countAyahs() < AppConstants.totalAyahs;
     for (final (index, dataset) in datasets.indexed) {
-      final source = await _seeder.readPending(dataset);
+      final source = await _seeder.readPending(
+        dataset,
+        again: isIncomplete && dataset == ContentDataset.quran,
+      );
       if (source == null) continue;
       await _import(
         source,

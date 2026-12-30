@@ -68,6 +68,9 @@ enum AsrMadhab implements StoredEnum {
 /// The keys are also the names of the sound files, `res/raw/adhan_<key>.mp3`, and
 /// the ids in `AdhanVoices.kt`.
 enum Muadhin implements StoredEnum {
+  /// The recording that ships with the app, and so the default. CC0, see
+  /// `assets/ASSETS_README.md`.
+  aaqib('aaqib', 'القارئ عاقب عزيز', 'تسجيل حر مرفق مع التطبيق'),
   abdelbasset('abdelbasset', 'الشيخ عبد الباسط عبد الصمد', 'تلاوة مصرية خاشعة'),
   refaat('refaat', 'الشيخ محمد رفعت', 'الطابع المصري الكلاسيكي'),
   afasy('afasy', 'الشيخ مشاري راشد العفاسي', 'أذان عذب وحديث'),

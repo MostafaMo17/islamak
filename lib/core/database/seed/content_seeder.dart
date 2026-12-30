@@ -41,10 +41,13 @@ class ContentSeeder {
   }
 
   /// The file of [dataset], or `null` when it is not bundled or this version has
-  /// already been imported.
-  Future<String?> readPending(ContentDataset dataset) async {
+  /// already been imported. [again] reads it regardless of the version.
+  Future<String?> readPending(
+    ContentDataset dataset, {
+    bool again = false,
+  }) async {
     final current = await _database.contentVersion(dataset.name);
-    if (current == dataset.version) return null;
+    if (current == dataset.version && !again) return null;
     final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
     if (!manifest.listAssets().contains(dataset.assetPath)) return null;
     return _bundle.loadString(dataset.assetPath, cache: false);

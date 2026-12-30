@@ -6,6 +6,7 @@ import 'package:sakina/core/theme/app_theme.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/appearance_controllers.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
+import 'package:sakina/features/quran/quran.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -15,6 +16,8 @@ class App extends ConsumerWidget {
     final fontScale = ref.watch(fontScaleControllerProvider);
     // Keeps the Android alarms up to date for as long as the app runs.
     ref.listen(adhanScheduleSyncProvider, (_, _) {});
+    // Prepares the Mushaf during the dedication screen of the first launch.
+    ref.listen(quranLibraryProvider, (_, _) {});
     return MaterialApp.router(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,

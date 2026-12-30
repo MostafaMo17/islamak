@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/quran/application/mushaf_settings_controller.dart';
+import 'package:sakina/features/quran/presentation/reader/reader_toolbar.dart';
 import 'package:sakina/shared/widgets/app_bottom_sheet.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
 
@@ -15,8 +16,6 @@ Future<void> showReaderSettings(BuildContext context) =>
 
 class _ReaderSettings extends ConsumerWidget {
   const _ReaderSettings();
-
-  static const List<String> _speeds = ['بطيء', 'متوسط', 'سريع'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,19 +47,33 @@ class _ReaderSettings extends ConsumerWidget {
           onSelectionChanged: (selection) =>
               controller.setReadingTheme(selection.single),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('أسطر المصحف المطبوع'),
+          subtitle: const Text('صفحة كاملة على الشاشة، كما في مصحف المدينة.'),
+          value: settings.printedPages,
+          onChanged: controller.setPrintedPages,
+        ),
         const SectionHeader('حجم الخط'),
         Slider(
           value: settings.fontSize.clamp(18, 44),
           min: 18,
           max: 44,
           divisions: 13,
-          onChanged: controller.setFontSize,
+          onChanged: (size) {
+            controller.setFontSize(size);
+            // A printed page has one fixed size.
+            if (settings.printedPages &&
+                settings.readingMode == MushafReadingMode.page) {
+              controller.setPrintedPages(false);
+            }
+          },
         ),
         const SectionHeader('سرعة التمرير التلقائي'),
         SegmentedButton<int>(
           showSelectedIcon: false,
           segments: [
-            for (final (index, label) in _speeds.indexed)
+            for (final (index, label) in AutoScrollControls.speedLabels.indexed)
               ButtonSegment(value: index, label: Text(label)),
           ],
           selected: {settings.autoScrollSpeedIdx.clamp(0, 2)},

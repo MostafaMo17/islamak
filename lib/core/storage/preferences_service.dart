@@ -161,6 +161,13 @@ class PreferencesService {
   Future<void> setKeepScreenOn(bool value) =>
       _store.setBool(PreferenceKeys.keepScreenOn, value);
 
+  /// Whole pages with the lines of the printed Mushaf, instead of flowing text.
+  bool get mushafPrintedPages =>
+      _store.getBool(PreferenceKeys.mushafPrintedPages) ?? true;
+
+  Future<void> setMushafPrintedPages(bool value) =>
+      _store.setBool(PreferenceKeys.mushafPrintedPages, value);
+
   // --- Prayer ---
 
   int? get cityId => _store.getInt(PreferenceKeys.cityId);
@@ -234,7 +241,7 @@ class PreferencesService {
   Muadhin get muadhin => enumFromKey(
     Muadhin.values,
     _store.getString(PreferenceKeys.muadhinId),
-    Muadhin.abdelbasset,
+    Muadhin.aaqib,
   );
 
   Future<void> setMuadhin(Muadhin value) =>

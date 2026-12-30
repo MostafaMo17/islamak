@@ -33,11 +33,12 @@ copy of the keystore somewhere safe: without it, the app can never be updated.
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, import rules, data flow
-- [assets/ASSETS_README.md](assets/ASSETS_README.md): what is still to add,
+- [assets/ASSETS_README.md](assets/ASSETS_README.md): sources and licences,
   fonts, images, sounds
 - [assets/DATA_SCHEMA.md](assets/DATA_SCHEMA.md): Quran, tafsir and other content
 - [docs/ANDROID_NATIVE_SETUP.md](docs/ANDROID_NATIVE_SETUP.md): the Kotlin
   side with adhan, compass and widget
 
-The Quran text is not included. The app never contains ayahs typed by hand; add
-verified files as described in the data schema.
+The Quran text, Tafsir Muyassar and Quran font come from the King Fahd Glorious Quran
+Printing Complex, unchanged. Sources, licences and checks are in the asset guide. The
+app never contains ayahs typed by hand.

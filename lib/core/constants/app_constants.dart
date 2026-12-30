@@ -6,6 +6,10 @@ abstract final class AppConstants {
   static const String appName = 'إسلامك';
 
   /// For file names and other places that need Latin letters.
+  /// As in `pubspec.yaml`, which a test checks.
+  static const String appVersion = '1.1.0';
+  static const int appBuild = 2;
+
   static const String appNameLatin = 'Islamak';
 
   /// Must match `MainActivity.kt`.

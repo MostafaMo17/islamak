@@ -24,6 +24,9 @@ final class MushafThemeColors {
   /// Ayah-end markers and page ornaments.
   final Color marker;
 
+  /// Behind the selected ayah.
+  Color get highlight => marker.withValues(alpha: 0.22);
+
   static const MushafThemeColors paper = MushafThemeColors._(
     background: AppColors.mushafPaper,
     ink: AppColors.mushafPaperInk,

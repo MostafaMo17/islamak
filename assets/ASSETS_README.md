@@ -1,31 +1,39 @@
 # Assets
 
+## Sources
+
+`python scripts/build_quran_assets.py` downloads these, checks them and writes the
+files. It stops without writing anything if a single check fails.
+
+| File | Source | Licence |
+|---|---|---|
+| `assets/data/quran.json` | King Fahd Complex, [Hafs 3.0](https://qurancomplex.gov.sa/quran-developer-platform): text, modern spelling, pages and printed lines | Published for developers |
+| (Makki or Madani, juz and hizb in it) | [Tanzil metadata](https://tanzil.net/res/text/metadata/quran-data.xml) | CC BY |
+| `assets/data/tafsir_muyassar.json` | King Fahd Complex, [Tafsir Muyassar 3.0](https://qurancomplex.gov.sa/quran-developer-platform) | Published for developers |
+| `assets/fonts/UthmanicHafs.ttf` | From the same Hafs 3.0 archive | [Free, unmodified](fonts/UthmanicHafs-LICENSE.txt) |
+| `assets/fonts/IBMPlexSansArabic-*.ttf` | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic) | [OFL 1.1](fonts/IBMPlexSansArabic-OFL.txt) |
+| `res/raw/adhan_aaqib.mp3` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) | CC0 |
+
+What the script checks:
+
+- Both archives have the SHA-256 that the King Fahd Complex publishes.
+- 114 surahs, 6,236 ayahs, 604 pages, 30 juz, 60 hizbs, 6,236 tafsir entries.
+- The letters of every ayah equal those of the independent Tanzil text.
+- Every word and every line break of the official Word document agrees with the line
+  numbers of the official database: 15 lines a page, 8 on the first two.
+- Juz and hizb follow the marks printed in the text.
+
+The pages follow the edition the Complex publishes now. About 25 of them begin an
+ayah or a few away from the older edition that Tanzil and many apps use.
+
 ## Still to add
 
-The app runs without these files and says calmly what is missing. Each one is
-optional on its own.
+Optional. See [Adhan sounds](#adhan-sounds-androidappsrcmainresraw).
 
-| File | Folder | Where to get it | Until then |
-|---|---|---|---|
-| `quran.json` | `assets/data/` | Text and page data from [Tanzil](https://tanzil.net/download/), or the [King Fahd Complex](https://qurancomplex.gov.sa/) | No Mushaf or Quran search; adhkar show the name of a passage |
-| `tafsir_muyassar.json` | `assets/data/` | King Fahd Complex | No tafsir |
-| `UthmanicHafs.ttf` | `assets/fonts/` | [King Fahd Complex fonts](https://fonts.qurancomplex.gov.sa/), Hafs | The phone's Arabic font |
-| `IBMPlexSansArabic-Regular.ttf`, `-Medium`, `-SemiBold`, `-Bold` | `assets/fonts/` | [Google Fonts](https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic) | The phone's Arabic font |
-| `adhan_abdelbasset.mp3`, `adhan_refaat.mp3`, `adhan_afasy.mp3`, `adhan_makkah.mp3` | `android/app/src/main/res/raw/` | Recordings you may distribute | The phone's alarm sound, or a sound picked on the phone |
-| `pre_adhan_reminder.mp3` | `android/app/src/main/res/raw/` | Any short, gentle sound you may distribute | The phone's notification sound |
-
-After adding files:
-
-1. **Data and sounds:** nothing to declare. The app imports the data by itself on the
-   next start, with a progress bar in the Mushaf.
-2. **Fonts:** add the block below to `pubspec.yaml`, after the files. Declaring a
-   missing file breaks the build.
-3. Push, and run **Build Android APK** on GitHub.
-
-The sources do not offer `quran.json` or `tafsir_muyassar.json` in the format of this
-app: their text has to be converted to [DATA_SCHEMA.md](DATA_SCHEMA.md) by a program,
-never by hand. The import checks every surah and refuses damaged files. Read the
-licence of each source first, because this repository is public.
+| File | Until then |
+|---|---|
+| `adhan_abdelbasset.mp3`, `adhan_refaat.mp3`, `adhan_afasy.mp3`, `adhan_makkah.mp3` | The bundled adhan, or a sound picked on the phone. No recording of these voices with a clear permission to distribute was found |
+| `pre_adhan_reminder.mp3` | The phone's notification sound |
 
 ## Images: `assets/images/`
 
@@ -56,27 +64,8 @@ all dedication texts are in `AppConstants`.
 
 ## Fonts: `assets/fonts/`
 
-| File | Family (must match `AppTypography`) |
-|---|---|
-| `IBMPlexSansArabic-Regular.ttf` (400), `-Medium` (500), `-SemiBold` (600), `-Bold` (700) | `IBMPlexSansArabic` |
-| `UthmanicHafs.ttf`, from the King Fahd Complex (KFGQPC) | `UthmanicHafs` |
-
-```yaml
-flutter:
-  fonts:
-    - family: IBMPlexSansArabic
-      fonts:
-        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
-        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
-          weight: 700
-    - family: UthmanicHafs
-      fonts:
-        - asset: assets/fonts/UthmanicHafs.ttf
-```
+The families in `pubspec.yaml` must match `AppTypography`. `UthmanicHafs` and the text
+belong together: another Quran font may lack some of its signs.
 
 ## Content: `assets/data/`
 
@@ -85,7 +74,7 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 
 | File | Status |
 |---|---|
-| `quran.json`, `tafsir_muyassar.json` | To be added |
+| `quran.json`, `tafsir_muyassar.json` | Included, made by the script above |
 | `cities.json` | Included: 78 cities |
 | `adhkar.json`, `duas.json`, `fiqh.json` | Included starter content, to be reviewed |
 | `extra_adhkar.json`, `extra_duas.json` | Optional additions |
@@ -97,6 +86,7 @@ and not Flutter assets. Drop a file in and rebuild; nothing has to be declared.
 
 | File | Voice in the app |
 |---|---|
+| `adhan_aaqib.mp3` | القارئ عاقب عزيز. Included, and the default |
 | `adhan_abdelbasset.mp3` | الشيخ عبد الباسط عبد الصمد |
 | `adhan_refaat.mp3` | الشيخ محمد رفعت |
 | `adhan_afasy.mp3` | الشيخ مشاري راشد العفاسي |

@@ -3,7 +3,7 @@ name: sakina
 description: "إسلامك (Islamak): offline-first Islamic companion app."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.7
@@ -37,11 +37,24 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Fonts and content files are not here yet: see assets/ASSETS_README.md
   assets:
     # By name: the icon sources in the same folder do not belong in the APK.
     - assets/images/dedication_photo.jpg
     - assets/data/
+  fonts:
+    # Families as in core/theme/app_typography.dart.
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs.ttf
 
 # Regenerate with: dart run flutter_launcher_icons
 flutter_launcher_icons:

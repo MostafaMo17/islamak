@@ -9,6 +9,9 @@ Never reuse an id for different content: favourites and progress point at it.
 
 ## Rules for Quran text
 
+Both Quran files are made by `scripts/build_quran_assets.py` from the data of the King
+Fahd Complex. Change the script, never the files.
+
 - Take it from a verified source: the King Fahd Complex (KFGQPC) or Tanzil.
   Check the licence before publishing the file.
 - Never type, correct or generate an ayah by hand, in any file.
@@ -36,7 +39,7 @@ Never reuse an id for different content: favourites and progress point at it.
 | `revelationType` | `meccan` or `medinan` |
 | `pageNumber` | Page of the 604-page Madani Mushaf |
 | `hizbNumber` | 1 to 60 (hizb, not quarter) |
-| `textUthmani` | What the reader shows |
+| `textUthmani` | What the reader shows. Optional: a newline before every word that begins a line of the printed page, also before the first word where it does. Without them, pages show flowing text |
 | `textImlaei` | Optional, strongly recommended: modern spelling, used only for search |
 
 Without `textImlaei`, search text is derived from the Uthmani spelling. That finds

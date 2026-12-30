@@ -107,18 +107,20 @@ void main() {
       expect(await search('ختام'), isEmpty);
     });
 
-    test('a bundled file is imported once', () async {
+    test('an incomplete Quran is imported again, the tafsir is not', () async {
       final bundled = importer({
         AssetPaths.quranJson: quran,
         AssetPaths.tafsirMuyassarJson: tafsir,
       });
-      var calls = 0;
-      await bundled.importBundled(onProgress: (_) => calls++);
-      expect(calls, greaterThan(0));
+      final steps = <double>[];
+      await bundled.importBundled(onProgress: steps.add);
+      expect(steps.last, 1);
       expect(await database.quranDao.countAyahs(), 35);
-      calls = 0;
-      await bundled.importBundled(onProgress: (_) => calls++);
-      expect(calls, 0);
+      steps.clear();
+      await bundled.importBundled(onProgress: steps.add);
+      // The Quran is the first half. See bundled_content_test.dart for the real
+      // one, which is never imported twice.
+      expect(steps.last, 0.5);
     });
 
     test('rejects damaged files and keeps what was there', () async {
@@ -249,7 +251,7 @@ void main() {
     expect(await passage(ref), isNull);
     await importer().importSource(quran);
     scope.invalidate(quranPassageProvider);
-    expect(await passage(ref), contains('﴿٢﴾'));
+    expect(await passage(ref), contains('\u06DD٢'));
     expect(
       await passage(const QuranRef(surahId: 114, startAyah: 1, endAyah: 6)),
       isNull,

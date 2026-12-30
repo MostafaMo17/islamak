@@ -104,6 +104,8 @@ class DriftQuranRepository implements QuranRepository {
     page: row.pageNumber,
     juz: row.juzNumber,
     hizb: row.hizbNumber,
-    textUthmani: row.textUthmani,
+    // Printed line breaks are stored as newlines, see DATA_SCHEMA.md.
+    textUthmani: row.textUthmani.replaceAll('\n', ' ').trim(),
+    printedText: row.textUthmani,
   );
 }

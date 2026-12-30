@@ -37,6 +37,10 @@ abstract final class AppColors {
   static const Color darkPrimaryContainer = Color(0xFF1D2F3B);
   static const Color darkError = Color(0xFFE59A94);
 
+  // Lapis hero cards, from light to dark. The middle is [lightPrimary].
+  static const Color heroLapis = Color(0xFF1E4359);
+  static const Color heroMidnight = Color(0xFF102533);
+
   // Mushaf page and ink
   static const Color mushafPaper = Color(0xFFFBF8F1);
   static const Color mushafPaperInk = Color(0xFF1D2328);

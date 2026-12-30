@@ -15,11 +15,11 @@ class QuranContentCard extends ConsumerWidget {
       QuranChecking() => '',
       QuranImporting() => 'جارٍ الاستيراد…',
       QuranMissing() => 'لم يُضف المصحف بعد',
-      QuranReady(isComplete: true) => 'المصحف كامل',
+      QuranReady(isComplete: true) => 'المصحف كامل مع التفسير الميسر',
       QuranReady(:final ayahs) => 'غير مكتمل: $ayahs آية',
     };
     return CalmLinkCard(
-      icon: Icons.library_add_outlined,
+      icon: Icons.menu_book_outlined,
       title: 'محتوى المصحف والتفسير',
       subtitle: status.toArabicDigits(),
       onTap: () => showQuranImport(context),

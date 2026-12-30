@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
-import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/core/utils/arabic_normalizer.dart';
+import 'package:sakina/core/utils/ayah_mark.dart';
 import 'package:sakina/core/utils/clock.dart';
 import 'package:sakina/features/quran/application/quran_library_controller.dart';
 import 'package:sakina/features/quran/data/drift_quran_repository.dart';
@@ -50,6 +51,15 @@ final ayahBookmarksProvider = StreamProvider<List<AyahBookmark>>(
   (ref) => ref.watch(quranRepositoryProvider).watchBookmarks(),
 );
 
+/// The colour tag of every bookmarked ayah, to tint its number in the Mushaf.
+final bookmarkTagsProvider = Provider<Map<int, BookmarkTag>>(
+  (ref) => {
+    for (final bookmark
+        in ref.watch(ayahBookmarksProvider).value ?? const <AyahBookmark>[])
+      bookmark.ayahId: bookmark.tag,
+  },
+);
+
 /// The basmala as the imported data writes it, for the head of a surah. It is
 /// ayah 1 of surah 1, so the app never contains its own copy.
 final basmalaProvider = FutureProvider<String?>(
@@ -66,14 +76,12 @@ bool needsBasmala(Ayah first, String basmala) =>
         .startsWith(ArabicNormalizer.normalize(basmala));
 
 extension AyahFormat on Ayah {
-  /// The number between ornate brackets.
-  String get marker => '\uFD3F${'$number'.toArabicDigits()}\uFD3E';
-
-  String get textWithNumber => '$textUthmani $marker';
+  /// For the Quran font. The number never stands alone on a line.
+  String get textWithNumber => '$textUthmani\u00A0${ayahMark(number)}';
 }
 
-/// Text of a passage with its ayah numbers, or `null` while it is not
-/// completely available.
+/// Text of a passage with its ayah numbers, for the Quran font, or `null` while
+/// it is not completely available.
 final quranPassageProvider = StreamProvider.autoDispose
     .family<String?, QuranRef>((ref, passage) {
       // Starts the import of a bundled file, if there is one.

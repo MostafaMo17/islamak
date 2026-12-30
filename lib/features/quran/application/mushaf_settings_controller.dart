@@ -11,6 +11,7 @@ final class MushafSettings {
     required this.tafsirFontSize,
     required this.autoScrollSpeedIdx,
     required this.keepScreenOn,
+    required this.printedPages,
   });
 
   final int lastPage;
@@ -20,6 +21,10 @@ final class MushafSettings {
   final double tafsirFontSize;
   final int autoScrollSpeedIdx;
   final bool keepScreenOn;
+
+  /// Shows the lines of the printed Mushaf, sized to fit the screen. Otherwise
+  /// the text of a page flows in [fontSize].
+  final bool printedPages;
 }
 
 final mushafSettingsControllerProvider =
@@ -51,6 +56,9 @@ class MushafSettingsController extends Notifier<MushafSettings> {
   Future<void> setKeepScreenOn(bool enabled) =>
       _save((p) => p.setKeepScreenOn(enabled));
 
+  Future<void> setPrintedPages(bool enabled) =>
+      _save((p) => p.setMushafPrintedPages(enabled));
+
   Future<void> _save(Future<void> Function(PreferencesService) write) async {
     final preferences = ref.read(preferencesServiceProvider);
     await write(preferences);
@@ -65,5 +73,6 @@ class MushafSettingsController extends Notifier<MushafSettings> {
     tafsirFontSize: p.tafsirFontSize,
     autoScrollSpeedIdx: p.autoScrollSpeedIdx,
     keepScreenOn: p.keepScreenOn,
+    printedPages: p.mushafPrintedPages,
   );
 }

@@ -45,37 +45,60 @@ class _AyahDetails extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Text(
-          ayah.textWithNumber,
-          style: AppTypography.quran(
-            fontSize: settings.fontSize,
-            color: theme.colorScheme.onSurface,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.secondary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.field),
+            border: Border.all(
+              color: theme.colorScheme.secondary.withValues(alpha: 0.4),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Text(
+              ayah.textWithNumber,
+              style: AppTypography.quran(
+                fontSize: settings.fontSize,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
         Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
-            IconButton(
-              tooltip: 'نسخ الآية والتفسير',
-              icon: const Icon(Icons.copy_outlined),
-              onPressed: () => copyText(
-                context,
-                ref,
-                [
-                  ayah.textWithNumber,
-                  _source,
-                  if (tafsir.value case final text?) 'التفسير الميسر: $text',
-                ].join('\n'),
+            Tooltip(
+              message: 'نسخ الآية والتفسير',
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.copy_outlined, size: 18),
+                label: const Text('نسخ'),
+                onPressed: () => copyText(
+                  context,
+                  ref,
+                  [
+                    ayah.textWithNumber,
+                    _source,
+                    if (tafsir.value case final text?) 'التفسير الميسر: $text',
+                  ].join('\n'),
+                ),
               ),
             ),
-            IconButton(
-              tooltip: 'مشاركة كبطاقة صورة',
-              icon: const Icon(Icons.image_outlined),
-              onPressed: () => showShareCard(
-                context,
-                ShareCardContent(
-                  text: ayah.textWithNumber,
-                  caption: _source,
-                  isQuran: true,
+            Tooltip(
+              message: 'مشاركة كبطاقة صورة',
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.image_outlined, size: 18),
+                label: const Text('بطاقة صورة'),
+                onPressed: () => showShareCard(
+                  context,
+                  ShareCardContent(
+                    text: ayah.textWithNumber,
+                    caption: _source,
+                    isQuran: true,
+                  ),
                 ),
               ),
             ),
@@ -118,6 +141,7 @@ class _AyahDetails extends ConsumerWidget {
               (tafsir.isLoading ? '' : 'لم يُضف التفسير إلى التطبيق بعد.'),
           style: theme.textTheme.bodyLarge!.copyWith(
             fontSize: settings.tafsirFontSize,
+            height: 1.9,
           ),
         ),
       ],

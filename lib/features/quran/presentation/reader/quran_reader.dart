@@ -16,6 +16,7 @@ import 'package:sakina/features/quran/presentation/reader/ayah_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/mushaf_page.dart';
 import 'package:sakina/features/quran/presentation/reader/quran_index_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/reader_settings_sheet.dart';
+import 'package:sakina/features/quran/presentation/reader/reader_toolbar.dart';
 import 'package:sakina/features/quran/presentation/reader/surah_reader.dart';
 
 /// The reader in both modes, with everything around the text: app bar, sheets,
@@ -191,9 +192,24 @@ class _QuranReaderState extends ConsumerState<QuranReader>
     if (target != null && mounted) await _goTo(target);
   }
 
-  void _openAyah(Ayah ayah) {
+  /// The first tap in full screen only brings the controls back.
+  void _onAyahTap(Ayah ayah) {
+    final immersive = ref.read(immersiveReadingProvider.notifier);
+    if (ref.read(immersiveReadingProvider)) {
+      immersive.leave();
+    } else {
+      _openAyah(ayah);
+    }
+  }
+
+  Future<void> _openAyah(Ayah ayah) async {
     final surah = ref.read(surahsProvider).value?[ayah.surahId];
-    showAyahSheet(context, ayah: ayah, surahName: surah?.nameAr ?? '');
+    setState(() {
+      _autoScroller.stop();
+      _highlightedAyahId = ayah.id;
+    });
+    await showAyahSheet(context, ayah: ayah, surahName: surah?.nameAr ?? '');
+    if (mounted) setState(() => _highlightedAyahId = null);
   }
 
   // --- Building ---
@@ -228,13 +244,22 @@ class _QuranReaderState extends ConsumerState<QuranReader>
         appBar: isImmersive
             ? null
             : AppBar(
+                toolbarHeight: 48,
+                backgroundColor: colors.background,
+                foregroundColor: colors.ink,
+                titleTextStyle: Theme.of(context).textTheme.titleMedium!
+                    .copyWith(color: colors.ink),
+                shape: Border(
+                  bottom: BorderSide(
+                    color: colors.marker.withValues(alpha: 0.3),
+                  ),
+                ),
+                systemOverlayStyle:
+                    settings.readingTheme == MushafReadingTheme.night
+                    ? SystemUiOverlayStyle.light
+                    : SystemUiOverlayStyle.dark,
                 title: const Text('المصحف'),
                 actions: [
-                  IconButton(
-                    tooltip: 'الفهرس والبحث',
-                    icon: const Icon(Icons.manage_search_outlined),
-                    onPressed: _openIndex,
-                  ),
                   IconButton(
                     tooltip: 'إعدادات القراءة',
                     icon: const Icon(Icons.tune_outlined),
@@ -242,34 +267,48 @@ class _QuranReaderState extends ConsumerState<QuranReader>
                   ),
                 ],
               ),
-        floatingActionButton: isImmersive && !_autoScroller.isRunning
-            ? null
-            : FloatingActionButton.small(
-                tooltip: _autoScroller.isRunning
-                    ? 'إيقاف التمرير التلقائي'
-                    : 'تمرير تلقائي',
-                onPressed: _toggleAutoScroll,
-                child: Icon(
-                  _autoScroller.isRunning
-                      ? Icons.pause
-                      : Icons.keyboard_double_arrow_down,
-                ),
-              ),
         body: SafeArea(
           child: NotificationListener<UserScrollNotification>(
             onNotification: _onUserScroll,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: ref.read(immersiveReadingProvider.notifier).toggle,
-              child: Column(
+              child: Stack(
+                alignment: Alignment.bottomCenter,
                 children: [
-                  if (!widget.isComplete && !isImmersive)
-                    const _IncompleteNotice(),
-                  Expanded(
-                    child: settings.readingMode == MushafReadingMode.page
-                        ? _buildPages(colors, settings.fontSize)
-                        : _buildSurah(colors, settings.fontSize),
+                  Column(
+                    children: [
+                      if (!widget.isComplete && !isImmersive)
+                        const _IncompleteNotice(),
+                      Expanded(
+                        child: settings.readingMode == MushafReadingMode.page
+                            ? _buildPages(colors, settings)
+                            : _buildSurah(colors, settings.fontSize),
+                      ),
+                      if (!isImmersive)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                          child: _autoScroller.isRunning
+                              ? _autoScrollControls(colors)
+                              : ReaderToolbar(
+                                  colors: colors,
+                                  onOpenIndex: _openIndex,
+                                  onToggleAutoScroll: _toggleAutoScroll,
+                                  onFullScreen: ref
+                                      .read(immersiveReadingProvider.notifier)
+                                      .toggle,
+                                ),
+                        ),
+                    ],
                   ),
+                  if (isImmersive && _autoScroller.isRunning)
+                    Positioned(
+                      bottom: AppSpacing.lg + AppSpacing.md,
+                      child: Opacity(
+                        opacity: 0.9,
+                        child: _autoScrollControls(colors),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -279,18 +318,25 @@ class _QuranReaderState extends ConsumerState<QuranReader>
     );
   }
 
-  Widget _buildPages(MushafThemeColors colors, double fontSize) {
+  Widget _autoScrollControls(MushafThemeColors colors) =>
+      AutoScrollControls(colors: colors, onStop: _toggleAutoScroll);
+
+  Widget _buildPages(MushafThemeColors colors, MushafSettings settings) {
     return PageView.builder(
       controller: _pages,
       itemCount: AppConstants.totalMushafPages,
+      // Lays out the next page before the finger moves.
+      allowImplicitScrolling: true,
       onPageChanged: _onPageChanged,
       itemBuilder: (_, index) => MushafPage(
         page: index + 1,
         controller: _pageScrollers[index + 1] ??= ScrollController(),
         colors: colors,
-        fontSize: fontSize,
+        isPrinted: settings.printedPages,
+        fontSize: settings.fontSize,
         highlightedAyahId: _highlightedAyahId,
-        onAyahSelected: _openAyah,
+        onAyahTap: _onAyahTap,
+        onAyahLongPress: _openAyah,
       ),
     );
   }
@@ -309,7 +355,8 @@ class _QuranReaderState extends ConsumerState<QuranReader>
       colors: colors,
       fontSize: fontSize,
       highlightedAyahId: _highlightedAyahId,
-      onAyahSelected: _openAyah,
+      onAyahTap: _onAyahTap,
+      onAyahLongPress: _openAyah,
       onPageReached: (page) {
         _page = page;
         _settings.setLastPage(page);

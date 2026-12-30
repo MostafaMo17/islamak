@@ -80,11 +80,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('without data it explains which files to add', (tester) async {
+  testWidgets('a build without the Quran says so and can try again', (
+    tester,
+  ) async {
     await open(tester);
-    expect(find.text('المصحف جاهز لإضافة نصه الموثّق'), findsOneWidget);
-    expect(find.text('assets/data/quran.json'), findsOneWidget);
+    expect(find.text('تعذّر تجهيز المصحف'), findsOneWidget);
     expect(find.byType(MushafPage), findsNothing);
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر تجهيز المصحف'), findsOneWidget);
   });
 
   testWidgets('a file can be imported from the clipboard', (tester) async {
@@ -117,7 +121,7 @@ void main() {
       await open(tester);
       expect(pageNumber('٢'), findsOneWidget);
       expect(find.text('الجزء ١، الحزب ١'), findsOneWidget);
-      expect(find.text('مدنية، ٣٠ آية'), findsOneWidget);
+      expect(find.text('آياتها ٣٠'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.byType(MushafPage))),
         TextDirection.rtl,
@@ -134,18 +138,45 @@ void main() {
       expect(preferences.mushafLastPage, 3);
     });
 
-    testWidgets('a tap hides everything around the page, and back returns', (
+    testWidgets('full screen: button or margin in, a tap or back out', (
       tester,
     ) async {
       await open(tester);
+      void expectFullScreen({required bool isOn}) {
+        final matcher = isOn ? findsNothing : findsOneWidget;
+        expect(find.byType(NavigationBar), matcher);
+        expect(find.byTooltip('الفهرس والبحث'), matcher);
+      }
+
+      await tester.tap(find.byTooltip('ملء الشاشة'));
+      await tester.pumpAndSettle();
+      expectFullScreen(isOn: true);
+      // In the middle of the text, which would otherwise open an ayah.
       await tester.tapAt(tester.getCenter(find.byType(MushafPage)));
       await tester.pumpAndSettle();
-      expect(find.byType(AppBar).hitTestable(), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
+      expectFullScreen(isOn: false);
+
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(MushafPage)) + const Offset(6, 200),
+      );
+      await tester.pumpAndSettle();
+      expectFullScreen(isOn: true);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expectFullScreen(isOn: false);
       expect(screenTitle('المصحف'), findsOneWidget);
+    });
+
+    testWidgets('a tap selects the ayah under the finger', (tester) async {
+      await open(tester);
+      final paragraph = find.byType(AyahParagraph).first;
+      await tester.tapAt(tester.getTopRight(paragraph) + const Offset(-20, 24));
+      await tester.pumpAndSettle();
+      expect(find.text('سورة تجربة ثانية، الآية ١'), findsOneWidget);
+      expect(tester.widget<AyahParagraph>(paragraph).highlightedAyahId, 2001);
+      await tester.tapAt(const Offset(180, 10));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AyahParagraph>(paragraph).highlightedAyahId, isNull);
     });
 
     testWidgets('an ayah opens tafsir, bookmark with tag, and copy', (
@@ -230,7 +261,7 @@ void main() {
       }
 
       await openIndex('السور');
-      await tester.tap(find.text('تجربة أخيرة'));
+      await tester.tap(find.text('سورة تجربة أخيرة'));
       await tester.pumpAndSettle();
       expect(preferences.mushafLastPage, 604);
 

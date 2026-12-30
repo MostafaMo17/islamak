@@ -18,6 +18,7 @@ abstract final class PreferenceKeys {
   static const String tafsirFontSize = 'mushaf.tafsirFontSize';
   static const String autoScrollSpeedIdx = 'mushaf.autoScrollSpeedIdx';
   static const String keepScreenOn = 'mushaf.keepScreenOn';
+  static const String mushafPrintedPages = 'mushaf.printedPages';
 
   static const String cityId = 'prayer.cityId';
   static const String gpsLat = 'prayer.gpsLat';
@@ -55,6 +56,7 @@ abstract final class PreferenceKeys {
     tafsirFontSize: PreferenceType.decimal,
     autoScrollSpeedIdx: PreferenceType.integer,
     keepScreenOn: PreferenceType.boolean,
+    mushafPrintedPages: PreferenceType.boolean,
     cityId: PreferenceType.integer,
     gpsLat: PreferenceType.decimal,
     gpsLng: PreferenceType.decimal,

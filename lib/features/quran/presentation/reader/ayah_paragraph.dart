@@ -1,20 +1,22 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
+import 'package:sakina/core/theme/bookmark_colors.dart';
 import 'package:sakina/core/theme/mushaf_theme.dart';
-import 'package:sakina/features/quran/application/quran_providers.dart';
+import 'package:sakina/core/utils/ayah_mark.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
 
-/// Ayahs flowing one after another. Pressing long on an ayah, or tapping its
-/// number, selects it; a plain tap is left to the page around it.
+/// Ayahs flowing one after another, each of which can be tapped.
 class AyahParagraph extends StatefulWidget {
   const AyahParagraph({
     required this.ayahs,
     required this.style,
     required this.colors,
     required this.highlightedAyahId,
-    required this.onAyahSelected,
+    required this.onAyahTap,
+    required this.onAyahLongPress,
+    this.bookmarkTags = const {},
     super.key,
   });
 
@@ -22,7 +24,9 @@ class AyahParagraph extends StatefulWidget {
   final TextStyle style;
   final MushafThemeColors colors;
   final int? highlightedAyahId;
-  final ValueChanged<Ayah> onAyahSelected;
+  final Map<int, BookmarkTag> bookmarkTags;
+  final ValueChanged<Ayah> onAyahTap;
+  final ValueChanged<Ayah> onAyahLongPress;
 
   @override
   State<AyahParagraph> createState() => _AyahParagraphState();
@@ -30,8 +34,9 @@ class AyahParagraph extends StatefulWidget {
 
 class _AyahParagraphState extends State<AyahParagraph> {
   final GlobalKey _textKey = GlobalKey();
-  final Map<int, (LongPressGestureRecognizer, TapGestureRecognizer)>
-  _recognizers = {};
+
+  RenderParagraph? get _paragraph =>
+      _textKey.currentContext?.findRenderObject() as RenderParagraph?;
 
   @override
   void initState() {
@@ -47,25 +52,21 @@ class _AyahParagraphState extends State<AyahParagraph> {
     }
   }
 
-  @override
-  void dispose() {
-    for (final (longPress, tap) in _recognizers.values) {
-      longPress.dispose();
-      tap.dispose();
-    }
-    super.dispose();
-  }
+  static int _length(Ayah ayah) =>
+      ayah.textUthmani.length + ayahMark(ayah.number).length + 2;
 
-  (LongPressGestureRecognizer, TapGestureRecognizer) _recognizersFor(
-    Ayah ayah,
-  ) => _recognizers.putIfAbsent(
-    ayah.id,
-    () => (
-      LongPressGestureRecognizer()
-        ..onLongPress = () => widget.onAyahSelected(ayah),
-      TapGestureRecognizer()..onTap = () => widget.onAyahSelected(ayah),
-    ),
-  );
+  Ayah _ayahAt(Offset globalPosition) {
+    final paragraph = _paragraph!;
+    final offset = paragraph
+        .getPositionForOffset(paragraph.globalToLocal(globalPosition))
+        .offset;
+    var end = 0;
+    for (final ayah in widget.ayahs) {
+      end += _length(ayah);
+      if (offset < end) return ayah;
+    }
+    return widget.ayahs.last;
+  }
 
   /// Scrolls the highlighted ayah into view, if it is in this paragraph.
   void _showHighlight() {
@@ -74,11 +75,11 @@ class _AyahParagraphState extends State<AyahParagraph> {
     );
     if (index < 0) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final paragraph = _textKey.currentContext?.findRenderObject();
-      if (paragraph is! RenderParagraph) return;
+      final paragraph = _paragraph;
+      if (paragraph == null) return;
       final start = widget.ayahs
           .take(index)
-          .fold(0, (length, ayah) => length + _plainText(ayah).length);
+          .fold(0, (length, ayah) => length + _length(ayah));
       final boxes = paragraph.getBoxesForSelection(
         TextSelection(
           baseOffset: start,
@@ -94,39 +95,38 @@ class _AyahParagraphState extends State<AyahParagraph> {
     });
   }
 
-  static String _plainText(Ayah ayah) => '${ayah.textWithNumber} ';
-
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      key: _textKey,
-      textAlign: TextAlign.justify,
-      textScaler: MediaQuery.textScalerOf(context),
-      text: TextSpan(
-        style: widget.style,
-        children: [
-          for (final ayah in widget.ayahs)
-            TextSpan(
-              style: ayah.id == widget.highlightedAyahId
-                  ? TextStyle(
-                      backgroundColor: widget.colors.marker.withValues(
-                        alpha: 0.22,
-                      ),
-                    )
-                  : null,
-              children: [
-                TextSpan(
-                  text: '${ayah.textUthmani} ',
-                  recognizer: _recognizersFor(ayah).$1,
-                ),
-                TextSpan(
-                  text: '${ayah.marker} ',
-                  style: TextStyle(color: widget.colors.marker),
-                  recognizer: _recognizersFor(ayah).$2,
-                ),
-              ],
-            ),
-        ],
+    return GestureDetector(
+      onTapUp: (details) => widget.onAyahTap(_ayahAt(details.globalPosition)),
+      onLongPressStart: (details) =>
+          widget.onAyahLongPress(_ayahAt(details.globalPosition)),
+      child: RichText(
+        key: _textKey,
+        textAlign: TextAlign.justify,
+        textScaler: MediaQuery.textScalerOf(context),
+        text: TextSpan(
+          style: widget.style,
+          children: [
+            for (final ayah in widget.ayahs)
+              TextSpan(
+                style: ayah.id == widget.highlightedAyahId
+                    ? TextStyle(backgroundColor: widget.colors.highlight)
+                    : null,
+                children: [
+                  TextSpan(text: '${ayah.textUthmani}\u00A0'),
+                  TextSpan(
+                    text: '${ayahMark(ayah.number)} ',
+                    style: TextStyle(
+                      color:
+                          widget.bookmarkTags[ayah.id]?.color ??
+                          widget.colors.marker,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

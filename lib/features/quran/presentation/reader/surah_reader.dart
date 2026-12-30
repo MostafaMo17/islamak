@@ -17,7 +17,8 @@ class SurahReader extends ConsumerStatefulWidget {
     required this.colors,
     required this.fontSize,
     required this.highlightedAyahId,
-    required this.onAyahSelected,
+    required this.onAyahTap,
+    required this.onAyahLongPress,
     required this.onPageReached,
     required this.onSurahSelected,
     super.key,
@@ -31,7 +32,8 @@ class SurahReader extends ConsumerStatefulWidget {
   final MushafThemeColors colors;
   final double fontSize;
   final int? highlightedAyahId;
-  final ValueChanged<Ayah> onAyahSelected;
+  final ValueChanged<Ayah> onAyahTap;
+  final ValueChanged<Ayah> onAyahLongPress;
 
   /// The Mushaf page of the ayah now at the top.
   final ValueChanged<int> onPageReached;
@@ -87,7 +89,9 @@ class _SurahReaderState extends ConsumerState<SurahReader> {
         ),
         colors: widget.colors,
         highlightedAyahId: widget.highlightedAyahId,
-        onAyahSelected: widget.onAyahSelected,
+        bookmarkTags: ref.watch(bookmarkTagsProvider),
+        onAyahTap: widget.onAyahTap,
+        onAyahLongPress: widget.onAyahLongPress,
       ),
     );
     final banner = SurahBanner(

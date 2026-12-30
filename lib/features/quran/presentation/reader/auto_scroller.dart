@@ -4,7 +4,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// Moves a scroll view slowly upwards. At the end it waits as long as reading
-/// the last screen takes, then calls [onEnd].
+/// the last screen takes, then calls [onEnd]. A page that fits the screen has
+/// nothing to scroll, so it only waits, as long as reading a whole page takes.
 class AutoScroller {
   AutoScroller({
     required TickerProvider vsync,
@@ -54,7 +55,8 @@ class AutoScroller {
       return;
     }
     _waited += step;
-    if (_waited >= position.viewportDimension * 0.8) {
+    final screens = position.maxScrollExtent > 0 ? 0.8 : 2.5;
+    if (_waited >= position.viewportDimension * screens) {
       _waited = 0;
       onEnd();
     }

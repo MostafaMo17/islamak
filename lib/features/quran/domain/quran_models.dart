@@ -26,7 +26,8 @@ final class Ayah {
     required this.juz,
     required this.hizb,
     required this.textUthmani,
-  });
+    String? printedText,
+  }) : printedText = printedText ?? textUthmani;
 
   /// See `ayahIdOf`.
   final int id;
@@ -36,6 +37,10 @@ final class Ayah {
   final int juz;
   final int hizb;
   final String textUthmani;
+
+  /// The same words, with a newline before each one that begins a line in the
+  /// printed Mushaf.
+  final String printedText;
 }
 
 final class AyahSearchHit {
