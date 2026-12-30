@@ -1,14 +1,17 @@
 import 'dart:ui' show Locale;
 
-/// App-wide constants. Rename the app here (and in
-/// `android/app/src/main/res/values/strings.xml` for the launcher label).
+/// App-wide constants. To rename the app, change the names here and
+/// `android:label` in `AndroidManifest.xml`.
 abstract final class AppConstants {
-  static const String appName = 'سَكينة';
+  static const String appName = 'إسلامك';
+
+  /// For file names and other places that need Latin letters.
+  static const String appNameLatin = 'Islamak';
 
   /// Must match the channel registered by the native Kotlin side.
-  static const String adhanChannel = 'com.sakina/adhan';
+  static const String adhanChannel = 'com.islamak/adhan';
 
-  static const String databaseFileName = 'sakina.sqlite';
+  static const String databaseFileName = 'islamak.sqlite';
 
   static const Locale defaultLocale = Locale('ar', 'EG');
   static const List<Locale> supportedLocales = [

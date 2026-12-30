@@ -1,4 +1,4 @@
-# Architecture
+# Architecture of إسلامك (Islamak)
 
 Offline-first Islamic app for Android. Arabic only, right to left. No servers, no
 Firebase, no HTTP client.
@@ -59,7 +59,8 @@ content is constant, so its screens read `data/` directly.
    `core/router/`, which imports barrels.
 3. `domain/` never imports Flutter, Riverpod, Drift, `data/` or `presentation/`.
 4. No networking packages.
-5. Always `package:sakina/...` imports. Import Material from
+5. Always `package:sakina/...` imports: the internal package name was kept when
+   the app was renamed. Import Material from
    `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`:
    go_router and Riverpod use `material_ui`, and the two `MaterialApp`s are
    different types.
@@ -161,7 +162,7 @@ library **at build time**. `sqlite3_flutter_libs` is obsolete; do not add it.
 
 | Contract | Until then |
 |---|---|
-| `AdhanSchedulerService` over `com.sakina/adhan` | Adhan switches are stored, nothing rings |
+| `AdhanSchedulerService` over `com.islamak/adhan` | Adhan switches are stored, nothing rings |
 | `CompassHeadingService` | The qibla dial is fixed, north up |
 | `AudioServiceContract` | Play buttons are disabled |
 | `HomeWidgetContract` | No home screen widget |

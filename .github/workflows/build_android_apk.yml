@@ -18,6 +18,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Optional repository secrets. With them the APK gets the release key.
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -36,23 +39,47 @@ jobs:
       - run: flutter analyze
       - run: flutter test --timeout 60s
 
-      # Release builds are signed with the debug key for now: fine for testing,
-      # not accepted by Google Play. The key is made by the first build and kept
-      # in the cache, because Android only installs an update that has the same
-      # signature. If the cache expires (after about a week without a build),
-      # uninstall the old app first, and make a backup in its settings before.
+      # Android refuses unsigned APKs, so every build is signed. Without a
+      # release key it gets the debug key: fine for testing, not accepted by
+      # Google Play. That key is made by the first build and kept in the cache,
+      # because an update only installs over an app with the same signature. If
+      # the cache expires (after about a week without a build), make a backup in
+      # the app's settings, uninstall, and install again.
       - name: Keep the same test signing key
+        if: env.KEYSTORE_BASE64 == ''
         uses: actions/cache@v6
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
+      - name: Use the release key
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
       - run: flutter build apk --release --split-per-abi
+
+      - name: Check the signature
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          "$tools/apksigner" verify --print-certs "$apk"
+          mv "$apk" islamak-arm64.apk
 
       # arm64 fits practically every phone sold since 2017.
       - uses: actions/upload-artifact@v7
         with:
-          name: sakina-arm64-apk
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          name: islamak-arm64-apk
+          path: islamak-arm64.apk
           if-no-files-found: error
           retention-days: 30

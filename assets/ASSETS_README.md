@@ -1,17 +1,22 @@
 # Assets
 
-`pubspec.yaml` declares `assets/images/` and `assets/data/`. Declaring a missing
-file breaks the build, so for fonts and audio add the files first, then their
-declaration.
+`pubspec.yaml` declares the dedication photo and `assets/data/`. Declaring a
+missing file breaks the build, so for fonts and audio add the files first, then
+their declaration.
 
 ## Images: `assets/images/`
 
-The folder is declared as a whole: drop a file in and rebuild.
-
 | File | What it is |
 |---|---|
-| `dedication_photo.jpg` | Portrait on the dedication screens |
-| `app_icon.png` | Future launcher icon: 1024x1024, lapis `#163244` and gold `#C4A05A`. Not used yet |
+| `dedication_photo.jpg` | Portrait on the dedication screens. The only image in the APK |
+| `app_icon.png` | Launcher icon, 1024x1024, square and opaque. Android rounds it |
+| `app_icon_foreground.png` | The emblem alone, transparent, for the adaptive icon |
+| `app_icon.svg` | Vector source of the icon |
+
+To change the icon, replace both PNG files and run
+`dart run flutter_launcher_icons`. Launchers crop the foreground to the middle two
+thirds, so keep the emblem inside a centred circle of 620 px. The background colour
+is set in `pubspec.yaml`.
 
 To replace `dedication_photo.jpg`:
 
@@ -22,7 +27,8 @@ To replace `dedication_photo.jpg`:
   and rounds off its upper corners, so leave some space above the head.
 - JPEG, under 300 KB, longest side at most 1000 px.
 
-If the file is missing, the app draws a crescent in its place. The path and
+If the photo cannot be read, the app draws a crescent in its place. To remove the
+photo, also remove its line from `pubspec.yaml`. The path and
 all dedication texts are in `AppConstants`.
 
 ## Fonts: `assets/fonts/`

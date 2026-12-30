@@ -157,7 +157,7 @@ void main() {
       'not JSON': 'نص عادي',
       'cut off': good.substring(0, good.length ~/ 2),
       'a list': '[]',
-      'another app': damaged((j) => j['app'] = 'other'),
+      'another app': damaged((j) => j['format'] = 'other'),
       'a newer version': damaged((j) => j['schemaVersion'] = 2),
       'a missing part': damaged((j) => j.remove('bookmarks')),
       'a missing field': damaged((j) => first(j, 'bookmarks').remove('ayahId')),

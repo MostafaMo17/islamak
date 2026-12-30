@@ -195,7 +195,7 @@ void main() {
       await tester.tap(find.text('مشاركة كملف'));
       await tester.pumpAndSettle();
       final (name, json) = share.shared.single;
-      expect(name, 'sakina-backup-2027-01-02.json');
+      expect(name, 'islamak-backup-2027-01-02.json');
 
       final changed = jsonDecode(json) as Map<String, dynamic>;
       (changed['preferences']

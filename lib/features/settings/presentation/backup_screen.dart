@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/backup_service_contract.dart';
 import 'package:sakina/core/services/json_backup_service.dart';
@@ -85,7 +86,11 @@ class BackupScreen extends ConsumerWidget {
     final date = dateKeyOf(ref.read(clockProvider)());
     final result = await ref
         .read(shareServiceProvider)
-        .shareJson(json, fileName: 'sakina-backup-$date.json');
+        .shareJson(
+          json,
+          fileName:
+              '${AppConstants.appNameLatin.toLowerCase()}-backup-$date.json',
+        );
     if (!result.isOk && context.mounted) {
       _show(context, 'تعذّرت المشاركة. يمكنك نسخ النسخة كنص.');
     }

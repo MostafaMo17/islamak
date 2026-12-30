@@ -1,4 +1,4 @@
-# سَكينة (Sakina)
+# إسلامك (Islamak)
 
 Offline-first Islamic app for Android, built with Flutter: Mushaf reader with
 search and tafsir, prayer times, qibla, adhkar, tasbih, duas, simplified fiqh and a
@@ -20,11 +20,15 @@ After changing a database table, also run `dart run build_runner build`.
 
 1. Push to GitHub.
 2. Open **Actions**, then **Build Android APK**, then **Run workflow**.
-3. When it finishes, download `sakina-arm64-apk` from the run and install the APK
+3. When it finishes, download `islamak-arm64-apk` from the run and install the APK
    inside the zip on the phone. Android asks to allow installs from that source.
 
 These APKs are signed with a test key. If a later one does not install over the
 old one, make a backup in the app's settings, uninstall, and install again.
+
+For a permanent key, add these repository secrets: `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep a
+copy of the keystore somewhere safe: without it, the app can never be updated.
 
 ## Documentation
 

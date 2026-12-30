@@ -1,5 +1,6 @@
+# Internal package name, invisible to users. Kept from before the rename.
 name: sakina
-description: "Offline-first Islamic companion app."
+description: "إسلامك (Islamak): offline-first Islamic companion app."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -33,10 +34,24 @@ dev_dependencies:
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
   shared_preferences_platform_interface: ^2.4.2
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
   # Fonts and content files are not here yet: see assets/ASSETS_README.md
   assets:
-    - assets/images/
+    # By name: the icon sources in the same folder do not belong in the APK.
+    - assets/images/dedication_photo.jpg
     - assets/data/
+
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  # There is no ios/ folder. Set to true, with remove_alpha_ios, if one is added.
+  ios: false
+  image_path: assets/images/app_icon.png
+  min_sdk_android: 24
+  adaptive_icon_background: "#163244"
+  adaptive_icon_foreground: assets/images/app_icon_foreground.png
+  # The foreground file already keeps the emblem inside the safe zone.
+  adaptive_icon_foreground_inset: 0

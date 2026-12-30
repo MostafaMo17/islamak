@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_dataset.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
@@ -30,7 +31,8 @@ class JsonBackupService implements BackupServiceContract {
     required this._onRestored,
   });
 
-  static const String _app = 'sakina';
+  /// Recognises the file. Unlike the app's name, this never changes.
+  static const String _format = 'islamak-backup';
 
   final AppDatabase _database;
   final PreferencesService _preferences;
@@ -45,7 +47,8 @@ class JsonBackupService implements BackupServiceContract {
     final favoriteFiqh = db.select(db.fiqhEntries)..where((t) => t.isFavorite);
     return db.transaction(
       () async => const JsonEncoder.withIndent(' ').convert({
-        'app': _app,
+        'format': _format,
+        'app': AppConstants.appName,
         'schemaVersion': BackupServiceContract.schemaVersion,
         'createdAt': _now().toUtc().toIso8601String(),
         'preferences': _preferences.exportAll(),
@@ -204,7 +207,7 @@ final class _Backup {
   final List<int> favoriteFiqh;
 
   static DateTime _header(Map<String, Object?> json) {
-    _check(json['app'] == JsonBackupService._app, 'app');
+    _check(json['format'] == JsonBackupService._format, 'format');
     _check(
       json['schemaVersion'] == BackupServiceContract.schemaVersion,
       'schemaVersion',

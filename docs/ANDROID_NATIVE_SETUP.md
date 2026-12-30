@@ -1,6 +1,6 @@
 # Android native setup (Phase 2A)
 
-Blueprint for the Kotlin side of the `com.sakina/adhan` channel. The Dart side
+Blueprint for the Kotlin side of the `com.islamak/adhan` channel. The Dart side
 exists in `lib/core/services/adhan_scheduler_service.dart` and already copes with
 the native side being absent.
 
@@ -86,7 +86,7 @@ Flutter is not running after a reboot, so Kotlin keeps its own copy of the
 payload.
 
 ```kotlin
-package com.sakina.adhan
+package com.islamak.app.adhan
 
 data class AdhanAlarm(val slot: String, val label: String, val timeMillis: Long)
 
@@ -227,8 +227,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_ADHAN = "com.sakina.ADHAN"
-        const val ACTION_REMINDER = "com.sakina.REMINDER"
+        const val ACTION_ADHAN = "com.islamak.app.ADHAN"
+        const val ACTION_REMINDER = "com.islamak.app.REMINDER"
     }
 }
 ```
@@ -286,7 +286,7 @@ class AdhanService : Service() {
     }
 
     companion object {
-        const val ACTION_STOP = "com.sakina.STOP"
+        const val ACTION_STOP = "com.islamak.app.STOP"
         const val NOTIFICATION_ID = 1
     }
 }
@@ -360,7 +360,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val scheduler = AdhanScheduler(applicationContext)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.sakina/adhan")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.islamak/adhan")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "scheduleAlarms" -> {

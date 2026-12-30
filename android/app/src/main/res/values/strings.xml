@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Launcher label. Keep in step with AppConstants.appName. -->
-    <string name="app_name">سَكينة</string>
-</resources>

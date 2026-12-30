@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/share_service.dart';
@@ -32,7 +33,7 @@ class PngCardExportService implements CardExportService {
       }
       return await _share.sharePng(
         data.buffer.asUint8List(),
-        fileName: 'sakina-card.png',
+        fileName: '${AppConstants.appNameLatin.toLowerCase()}-card.png',
       );
     } finally {
       image.dispose();

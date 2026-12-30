@@ -13,7 +13,7 @@ void main() {
   late Directory directory;
 
   setUp(() {
-    directory = Directory.systemTemp.createTempSync('sakina_test');
+    directory = Directory.systemTemp.createTempSync('islamak_test');
     messenger.setMockMethodCallHandler(
       pathProvider,
       (_) async => directory.path,
