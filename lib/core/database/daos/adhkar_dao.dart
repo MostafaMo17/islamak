@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:drift/drift.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/tables/adhkar_tables.dart';
@@ -24,52 +22,38 @@ class AdhkarDao extends DatabaseAccessor<AppDatabase> with _$AdhkarDaoMixin {
     adhkarCategories,
   )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
 
-  Future<List<AdhkarItemRow>> itemsOf(int categoryId) =>
-      (select(adhkarItems)
-            ..where((t) => t.categoryId.equals(categoryId))
-            ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
-          .get();
+  Future<List<AdhkarItemRow>> allItems() => (select(
+    adhkarItems,
+  )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
 
-  Stream<List<AdhkarProgressRow>> watchProgress(String dateKey) => (select(
+  Future<List<AdhkarProgressRow>> progressOn(String dateKey) => (select(
     adhkarDailyProgress,
-  )..where((t) => t.dateKey.equals(dateKey))).watch();
+  )..where((t) => t.dateKey.equals(dateKey))).get();
 
-  /// Counts one repetition, stopping at the item's target. Returns the new row.
-  Future<AdhkarProgressRow> countOnce({
-    required String dateKey,
-    required int itemId,
-    required DateTime now,
-  }) {
-    return transaction(() async {
-      final item = await (select(
-        adhkarItems,
-      )..where((t) => t.id.equals(itemId))).getSingle();
-      final previous =
-          await (select(adhkarDailyProgress)..where(
-                (t) => t.dateKey.equals(dateKey) & t.itemId.equals(itemId),
-              ))
-              .getSingleOrNull();
+  Future<void> saveProgress(AdhkarProgressRow row) =>
+      into(adhkarDailyProgress).insertOnConflictUpdate(row);
 
-      final count = min((previous?.currentCount ?? 0) + 1, item.repeatTarget);
-      final row = AdhkarProgressRow(
-        dateKey: dateKey,
-        itemId: itemId,
-        currentCount: count,
-        completed: count >= item.repeatTarget,
-        updatedAt: now,
-      );
-      await into(adhkarDailyProgress).insertOnConflictUpdate(row);
-      return row;
-    });
-  }
+  Future<void> clearProgress(String dateKey, List<int> itemIds) => (delete(
+    adhkarDailyProgress,
+  )..where((t) => t.dateKey.equals(dateKey) & t.itemId.isIn(itemIds))).go();
 
+  /// [keepCategories] leaves categories that already exist as they are, for
+  /// files that add items to the built-in ones.
   Future<void> importAdhkar(
     List<AdhkarCategoriesCompanion> categoryRows,
-    List<AdhkarItemsCompanion> itemRows,
-  ) => batch((batch) {
-    batch
-      ..insertAllOnConflictUpdate(adhkarCategories, categoryRows)
-      ..insertAllOnConflictUpdate(adhkarItems, itemRows);
+    List<AdhkarItemsCompanion> itemRows, {
+    bool keepCategories = false,
+  }) => batch((batch) {
+    if (keepCategories) {
+      batch.insertAll(
+        adhkarCategories,
+        categoryRows,
+        mode: InsertMode.insertOrIgnore,
+      );
+    } else {
+      batch.insertAllOnConflictUpdate(adhkarCategories, categoryRows);
+    }
+    batch.insertAllOnConflictUpdate(adhkarItems, itemRows);
   });
 
   // --- Tasbih ---

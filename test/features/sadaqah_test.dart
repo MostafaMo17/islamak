@@ -14,6 +14,7 @@ import 'package:sakina/shared/widgets/calm_card.dart';
 
 import '../helpers/fake_asset_bundle.dart';
 import '../helpers/launch_app.dart';
+import '../helpers/test_environment.dart';
 
 final Uint8List _onePixelPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9'
@@ -97,9 +98,12 @@ void main() {
     });
 
     testWidgets('shows the photo once it is bundled', (tester) async {
+      final database = createTestDatabase();
+      addTearDown(database.close);
       await tester.runAsync(() async {
         await launchApp(
           tester,
+          database: database,
           assets: {AppConstants.dedicationPhotoAsset: _onePixelPng},
         );
         await Future<void>.delayed(const Duration(milliseconds: 100));

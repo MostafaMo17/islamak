@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
+import 'package:sakina/shared/widgets/progress_ring.dart';
 
 /// The count inside a gold ring that fills once per round.
 class TasbihRing extends StatelessWidget {
@@ -21,18 +20,8 @@ class TasbihRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: session.roundProgress),
-      duration: AppMotion.standard,
-      curve: AppMotion.curve,
-      builder: (context, progress, child) => CustomPaint(
-        painter: _RingPainter(
-          progress: progress,
-          gold: theme.colorScheme.secondary,
-          track: theme.colorScheme.outlineVariant,
-        ),
-        child: child,
-      ),
+    return ProgressRing(
+      progress: session.roundProgress,
       child: AspectRatio(
         aspectRatio: 1,
         child: Padding(
@@ -59,43 +48,4 @@ class TasbihRing extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter({
-    required this.progress,
-    required this.gold,
-    required this.track,
-  });
-
-  static const double _stroke = 6;
-
-  final double progress;
-  final Color gold;
-  final Color track;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ring = (Offset.zero & size).deflate(_stroke / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawOval(ring, paint..color = track);
-    if (progress > 0) {
-      canvas.drawArc(
-        ring,
-        -pi / 2,
-        2 * pi * progress,
-        false,
-        paint..color = gold,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.gold != gold ||
-      oldDelegate.track != track;
 }

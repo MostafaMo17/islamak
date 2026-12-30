@@ -1,14 +1,14 @@
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
 
 abstract interface class AdhkarRepository {
-  Future<List<AdhkarCategory>> categories();
-  Future<List<Dhikr>> itemsOf(int categoryId);
+  /// Every category with its items, in display order.
+  Future<List<AdhkarCategory>> library();
 
-  /// Progress of [day] by dhikr id. A new day starts empty.
-  Stream<Map<int, DhikrProgress>> watchProgress(DateTime day);
+  /// Counts of [day] by dhikr id. A new day starts empty.
+  Future<Map<int, int>> countsOn(DateTime day);
 
-  /// Counts one repetition today, stopping at the target.
-  Future<DhikrProgress> countOnce(int dhikrId);
+  Future<void> saveCount(DateTime day, Dhikr dhikr, int count);
+  Future<void> clearCounts(DateTime day, Iterable<Dhikr> items);
 }
 
 abstract interface class TasbihRepository {

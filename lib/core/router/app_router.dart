@@ -91,7 +91,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.zad,
                 builder: (_, _) => const ZadScreen(),
                 routes: [
-                  _child(AppRoutes.adhkar, const AdhkarScreen()),
+                  GoRoute(
+                    path: 'adhkar',
+                    builder: (_, _) => const AdhkarScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':slug',
+                        builder: (_, state) => AdhkarCategoryScreen(
+                          slug: state.pathParameters['slug']!,
+                        ),
+                      ),
+                    ],
+                  ),
                   // Full screen: covers the bottom navigation bar.
                   _child(
                     AppRoutes.tasbih,

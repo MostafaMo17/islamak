@@ -11,12 +11,17 @@ final contentSeederProvider = Provider<ContentSeeder>(
   (ref) => ContentSeeder(ref.watch(appDatabaseProvider), rootBundle),
 );
 
+/// Completes once [dataset] is in the database, importing it if needed. A file
+/// that is not bundled counts as done.
+final contentReadyProvider = FutureProvider.family<void, ContentDataset>(
+  (ref, dataset) => ref.watch(contentSeederProvider).seed(dataset),
+);
+
 /// Imports bundled JSON into SQLite once per dataset version. The JSON is
 /// released afterwards; the app only ever reads content from the database.
 ///
-/// Cities are imported when a prayer screen first needs them. [seedPending] is
-/// for Phase 2B, which adds the other files and decides what the first launch
-/// shows while they load.
+/// Each file is imported when a screen first needs it, through
+/// [contentReadyProvider].
 class ContentSeeder {
   const ContentSeeder(this._database, this._bundle);
 
@@ -56,7 +61,15 @@ class ContentSeeder {
       case ContentDataset.adhkar:
         final adhkar = adhkarFromJson(json);
         await _database.adhkarDao.importAdhkar(adhkar.categories, adhkar.items);
+      case ContentDataset.extraAdhkar:
+        final extra = adhkarFromJson(json, sortOffset: 1000);
+        await _database.adhkarDao.importAdhkar(
+          extra.categories,
+          extra.items,
+          keepCategories: true,
+        );
       case ContentDataset.duas:
+      case ContentDataset.extraDuas:
         await _database.adhkarDao.importDuas(duasFromJson(json));
       case ContentDataset.fiqh:
         await _database.fiqhDao.importEntries(fiqhFromJson(json));

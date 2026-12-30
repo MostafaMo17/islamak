@@ -18,15 +18,10 @@ final citiesRepositoryProvider = Provider<CitiesRepository>(
   (ref) => DriftCitiesRepository(ref.watch(appDatabaseProvider).citiesDao),
 );
 
-/// Imports the bundled city list the first time a city is needed.
-final _citiesReadyProvider = FutureProvider<void>(
-  (ref) => ref.watch(contentSeederProvider).seed(ContentDataset.cities),
-);
-
 final citySearchProvider = FutureProvider.autoDispose
     .family<List<City>, String>((ref, query) async {
       final repository = ref.watch(citiesRepositoryProvider);
-      await ref.watch(_citiesReadyProvider.future);
+      await ref.watch(contentReadyProvider(ContentDataset.cities).future);
       return repository.search(query);
     });
 
@@ -37,7 +32,7 @@ final prayerLocationProvider = FutureProvider<PrayerLocation?>((ref) async {
   );
   if (cityId == null) return gpsLocation;
   final repository = ref.watch(citiesRepositoryProvider);
-  await ref.watch(_citiesReadyProvider.future);
+  await ref.watch(contentReadyProvider(ContentDataset.cities).future);
   return (await repository.byId(cityId))?.location ?? gpsLocation;
 });
 

@@ -1,36 +1,45 @@
+import 'package:sakina/core/constants/quran_ref.dart';
+
 final class AdhkarCategory {
   const AdhkarCategory({
     required this.id,
     required this.slug,
     required this.titleAr,
+    required this.items,
   });
 
   final int id;
 
-  /// `morning`, `evening`, ...
+  /// `morning`, `evening`, `sleep`, `after_prayer`, `waking`, `general`.
   final String slug;
   final String titleAr;
+  final List<Dhikr> items;
+
+  int completedIn(Map<int, int> counts) =>
+      items.where((dhikr) => dhikr.isCompleteAt(counts[dhikr.id] ?? 0)).length;
 }
 
+/// Has either [textAr] or [quranRef].
 final class Dhikr {
   const Dhikr({
     required this.id,
-    required this.textAr,
     required this.repeatTarget,
+    this.titleAr,
+    this.textAr,
+    this.quranRef,
     this.reference,
   });
 
   final int id;
-  final String textAr;
   final int repeatTarget;
+
+  /// The occasion, or the name of the Quran passage.
+  final String? titleAr;
+  final String? textAr;
+  final QuranRef? quranRef;
   final String? reference;
-}
 
-final class DhikrProgress {
-  const DhikrProgress({required this.count, required this.completed});
-
-  final int count;
-  final bool completed;
+  bool isCompleteAt(int count) => count >= repeatTarget;
 }
 
 /// One phrase with its own count and target.
@@ -89,18 +98,23 @@ final class TasbihState {
   TasbihSession get active => sessions.firstWhere((s) => s.id == activeId);
 }
 
+/// Has either [textAr] or [quranRef].
 final class Dua {
   const Dua({
     required this.id,
     required this.category,
-    required this.textAr,
     required this.isFavorite,
+    this.titleAr,
+    this.textAr,
+    this.quranRef,
     this.reference,
   });
 
   final int id;
   final String category;
-  final String textAr;
   final bool isFavorite;
+  final String? titleAr;
+  final String? textAr;
+  final QuranRef? quranRef;
   final String? reference;
 }

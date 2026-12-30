@@ -29,6 +29,8 @@ abstract final class PreferenceKeys {
   static const String preAdhanMinutes = 'adhan.preAdhanMinutes';
 
   static const String tasbihHaptics = 'tasbih.haptics';
+  static const String adhkarAutoAdvance = 'adhkar.autoAdvance';
+  static const String readingFontSize = 'zad.fontSize';
 
   static String prayerAdjustment(PrayerSlot slot) =>
       'prayer.adjust.${slot.key}';
@@ -57,6 +59,8 @@ abstract final class PreferenceKeys {
     preAdhanEnabled,
     preAdhanMinutes,
     tasbihHaptics,
+    adhkarAutoAdvance,
+    readingFontSize,
     for (final slot in PrayerSlot.values) ...[
       prayerAdjustment(slot),
       adhanEnabled(slot),

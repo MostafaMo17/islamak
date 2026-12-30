@@ -16,7 +16,7 @@ void main() {
 
   setUp(() async {
     database = createTestDatabase();
-    await importBundledCities(database);
+    await seedBundledContent(database);
     // Wednesday 13:00 in Cairo: Dhuhr has started, Asr is at 14:46.
     now = DateTime.utc(2026, 12, 30, 11);
   });

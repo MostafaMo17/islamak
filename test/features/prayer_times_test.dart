@@ -258,7 +258,7 @@ void main() {
 
     setUp(() async {
       database = createTestDatabase();
-      await importBundledCities(database);
+      await seedBundledContent(database);
       container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),

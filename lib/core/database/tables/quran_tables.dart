@@ -63,8 +63,11 @@ class TafsirEntries extends Table {
 class AyahBookmarks extends Table {
   /// UUID, so that backups from two devices can be merged.
   TextColumn get id => text()();
-  IntColumn get ayahId => integer().references(Ayahs, #id)();
-  IntColumn get surahId => integer().references(Surahs, #id)();
+
+  /// Not foreign keys: restoring a backup must work before the Quran text has
+  /// been imported.
+  IntColumn get ayahId => integer()();
+  IntColumn get surahId => integer()();
   IntColumn get pageNumber => integer()();
   TextColumn get colorTag => text().nullable()();
   TextColumn get note => text().nullable()();

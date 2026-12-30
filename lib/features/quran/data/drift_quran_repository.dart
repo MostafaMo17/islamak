@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/daos/quran_dao.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
@@ -27,6 +28,10 @@ class DriftQuranRepository implements QuranRepository {
   Future<List<Ayah>> ayahsOnPage(int page) async => [
     for (final row in await _dao.ayahsByPage(page)) _toAyah(row),
   ];
+
+  @override
+  Stream<List<Ayah>> watchPassage(QuranRef passage) =>
+      _dao.watchPassage(passage).map((rows) => rows.map(_toAyah).toList());
 
   @override
   Future<List<AyahSearchHit>> search(String query) async => [

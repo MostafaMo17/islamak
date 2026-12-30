@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/fts_query.dart';
 import 'package:sakina/core/database/tables/quran_tables.dart';
@@ -29,6 +30,16 @@ class QuranDao extends DatabaseAccessor<AppDatabase> with _$QuranDaoMixin {
     if (query == null) return const [];
     return searchAyahsFts(query, limit).get();
   }
+
+  Stream<List<AyahRow>> watchPassage(QuranRef ref) =>
+      (select(ayahs)
+            ..where(
+              (t) =>
+                  t.surahId.equals(ref.surahId) &
+                  t.ayahNumber.isBetweenValues(ref.startAyah, ref.endAyah),
+            )
+            ..orderBy([(t) => OrderingTerm(expression: t.ayahNumber)]))
+          .watch();
 
   Future<TafsirRow?> tafsir({required String sourceId, required int ayahId}) =>
       (select(tafsirEntries)..where(

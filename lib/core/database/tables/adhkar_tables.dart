@@ -18,7 +18,15 @@ class AdhkarCategories extends Table {
 class AdhkarItems extends Table {
   IntColumn get id => integer()();
   IntColumn get categoryId => integer().references(AdhkarCategories, #id)();
-  TextColumn get textAr => text()();
+
+  /// The occasion, or the name of the Quran passage.
+  TextColumn get titleAr => text().nullable()();
+  TextColumn get textAr => text().nullable()();
+
+  /// A Quran passage instead of [textAr]: never store verse text here.
+  IntColumn get refSurahId => integer().nullable()();
+  IntColumn get refStartAyah => integer().nullable()();
+  IntColumn get refEndAyah => integer().nullable()();
   TextColumn get reference => text().nullable()();
   IntColumn get repeatTarget => integer().withDefault(const Constant(1))();
   IntColumn get sortOrder => integer()();
@@ -31,7 +39,10 @@ class AdhkarItems extends Table {
 class AdhkarDailyProgress extends Table {
   /// Local date as `YYYY-MM-DD`, see `dateKeyOf`.
   TextColumn get dateKey => text().withLength(min: 10, max: 10)();
-  IntColumn get itemId => integer().references(AdhkarItems, #id)();
+
+  /// An `AdhkarItems.id`. Not a foreign key: restoring a backup must work
+  /// before the content has been imported.
+  IntColumn get itemId => integer()();
   IntColumn get currentCount => integer().withDefault(const Constant(0))();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();
@@ -61,7 +72,13 @@ class TasbihSessions extends Table {
 class Duas extends Table {
   IntColumn get id => integer()();
   TextColumn get category => text()();
-  TextColumn get textAr => text()();
+  TextColumn get titleAr => text().nullable()();
+  TextColumn get textAr => text().nullable()();
+
+  /// A Quran passage instead of [textAr]: never store verse text here.
+  IntColumn get refSurahId => integer().nullable()();
+  IntColumn get refStartAyah => integer().nullable()();
+  IntColumn get refEndAyah => integer().nullable()();
   TextColumn get reference => text().nullable()();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
 

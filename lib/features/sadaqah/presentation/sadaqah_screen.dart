@@ -1,10 +1,6 @@
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
-import 'package:sakina/core/services/haptics_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/sadaqah/data/dedication_duas_data.dart';
 import 'package:sakina/features/sadaqah/domain/dedication_dua.dart';
@@ -12,6 +8,7 @@ import 'package:sakina/features/sadaqah/presentation/widgets/dedication_content.
 import 'package:sakina/features/sadaqah/presentation/widgets/subtle_geometric_backdrop.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
+import 'package:sakina/shared/widgets/copy_text.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
 
 class SadaqahScreen extends StatelessWidget {
@@ -51,7 +48,7 @@ class _DedicationCard extends ConsumerWidget {
                   const DedicationContent(portraitWidth: 200),
                   const SizedBox(height: AppSpacing.lg),
                   FilledButton.tonalIcon(
-                    onPressed: () => _copy(context, ref, _copyText),
+                    onPressed: () => copyText(context, ref, _copyText),
                     icon: const Icon(Icons.copy_outlined, size: 18),
                     label: const Text('نسخ نص الإهداء'),
                   ),
@@ -84,20 +81,11 @@ class _DuaCard extends ConsumerWidget {
               tooltip: 'نسخ الدعاء',
               color: theme.colorScheme.tertiary,
               icon: const Icon(Icons.copy_outlined, size: 20),
-              onPressed: () => _copy(context, ref, dua.text),
+              onPressed: () => copyText(context, ref, dua.text),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-Future<void> _copy(BuildContext context, WidgetRef ref, String text) async {
-  unawaited(ref.read(hapticsServiceProvider).light());
-  await Clipboard.setData(ClipboardData(text: text));
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-    ..clearSnackBars()
-    ..showSnackBar(const SnackBar(content: Text('تم النسخ')));
 }

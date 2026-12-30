@@ -60,11 +60,11 @@ const Map<String, Object?> sampleAdhkar = {
     {
       'id': 1,
       'slug': 'morning',
-      'title_ar': 'أذكار الصباح',
+      'titleAr': 'أذكار الصباح',
       'items': [
         {
           'id': 1,
-          'text_ar': 'سبحان الله وبحمده',
+          'textAr': 'سبحان الله وبحمده',
           'reference': null,
           'repeat': 3,
         },
@@ -75,7 +75,7 @@ const Map<String, Object?> sampleAdhkar = {
 
 const Map<String, Object?> sampleDuas = {
   'items': [
-    {'id': 1, 'category': 'عام', 'text_ar': 'نص تجريبي', 'reference': null},
+    {'id': 1, 'category': 'عام', 'textAr': 'نص تجريبي', 'reference': null},
   ],
 };
 
@@ -89,23 +89,23 @@ const Map<String, Object?> sampleCities = {
   'items': [
     {
       'id': 1,
-      'name_ar': 'القاهرة',
-      'country_code': 'EG',
-      'country_name_ar': 'مصر',
+      'nameAr': 'القاهرة',
+      'countryCode': 'EG',
+      'countryNameAr': 'مصر',
       'latitude': 30.0444,
       'longitude': 31.2357,
-      'time_zone': 'Africa/Cairo',
-      'calc_method': 'egyptian',
+      'timeZone': 'Africa/Cairo',
+      'calcMethod': 'egyptian',
     },
     {
       'id': 2,
-      'name_ar': 'مكة المكرمة',
-      'country_code': 'SA',
-      'country_name_ar': 'السعودية',
+      'nameAr': 'مكة المكرمة',
+      'countryCode': 'SA',
+      'countryNameAr': 'السعودية',
       'latitude': 21.4225,
       'longitude': 39.8262,
-      'time_zone': 'Asia/Riyadh',
-      'calc_method': 'umm_al_qura',
+      'timeZone': 'Asia/Riyadh',
+      'calcMethod': 'umm_al_qura',
     },
   ],
 };

@@ -7,7 +7,9 @@ enum ContentDataset {
   quran(AssetPaths.quranJson, version: 1),
   tafsirMuyassar(AssetPaths.tafsirMuyassarJson, version: 1),
   adhkar(AssetPaths.adhkarJson, version: 1),
+  extraAdhkar(AssetPaths.extraAdhkarJson, version: 1),
   duas(AssetPaths.duasJson, version: 1),
+  extraDuas(AssetPaths.extraDuasJson, version: 1),
   fiqh(AssetPaths.fiqhJson, version: 1),
   cities(AssetPaths.citiesJson, version: 1);
 

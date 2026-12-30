@@ -29,3 +29,22 @@ class FontScaleController extends Notifier<double> {
     state = preferences.activeFontScale;
   }
 }
+
+final readingFontSizeControllerProvider =
+    NotifierProvider<ReadingFontSizeController, double>(
+      ReadingFontSizeController.new,
+    );
+
+/// Text size shared by adhkar, duas and fiqh.
+class ReadingFontSizeController extends Notifier<double> {
+  static const double min = 16;
+  static const double max = 34;
+
+  @override
+  double build() => ref.watch(preferencesServiceProvider).readingFontSize;
+
+  Future<void> select(double size) {
+    state = size;
+    return ref.read(preferencesServiceProvider).setReadingFontSize(size);
+  }
+}

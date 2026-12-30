@@ -14,6 +14,18 @@ class KhatmahDao extends DatabaseAccessor<AppDatabase> with _$KhatmahDaoMixin {
             ..limit(1))
           .watchSingleOrNull();
 
+  /// Finished and archived plans, newest first.
+  Stream<List<KhatmahPlanRow>> watchPastPlans() =>
+      (select(khatmahPlans)
+            ..where((t) => t.isActive.equals(false))
+            ..orderBy([
+              (t) => OrderingTerm(
+                expression: t.startDate,
+                mode: OrderingMode.desc,
+              ),
+            ]))
+          .watch();
+
   /// Starts [plan] and retires the previous one: one plan is active at a time.
   Future<void> startPlan(KhatmahPlansCompanion plan) {
     return transaction(() async {
@@ -27,6 +39,11 @@ class KhatmahDao extends DatabaseAccessor<AppDatabase> with _$KhatmahDaoMixin {
   Future<void> setCurrentPage(String id, int page) =>
       (update(khatmahPlans)..where((t) => t.id.equals(id))).write(
         KhatmahPlansCompanion(currentPage: Value(page)),
+      );
+
+  Future<void> archivePlan(String id) =>
+      (update(khatmahPlans)..where((t) => t.id.equals(id))).write(
+        const KhatmahPlansCompanion(isActive: Value(false)),
       );
 
   Future<void> completePlan(String id, DateTime now) =>

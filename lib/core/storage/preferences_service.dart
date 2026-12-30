@@ -194,13 +194,27 @@ class PreferencesService {
   Future<void> setPreAdhanMinutes(int value) =>
       _store.setInt(PreferenceKeys.preAdhanMinutes, value);
 
-  // --- Tasbih ---
+  // --- Zad ---
 
   bool get tasbihHaptics =>
       _store.getBool(PreferenceKeys.tasbihHaptics) ?? true;
 
   Future<void> setTasbihHaptics(bool value) =>
       _store.setBool(PreferenceKeys.tasbihHaptics, value);
+
+  /// Whether finishing one dhikr scrolls to the next.
+  bool get adhkarAutoAdvance =>
+      _store.getBool(PreferenceKeys.adhkarAutoAdvance) ?? true;
+
+  Future<void> setAdhkarAutoAdvance(bool value) =>
+      _store.setBool(PreferenceKeys.adhkarAutoAdvance, value);
+
+  /// Text size of adhkar, duas and fiqh.
+  double get readingFontSize =>
+      _store.getDouble(PreferenceKeys.readingFontSize) ?? 20;
+
+  Future<void> setReadingFontSize(double value) =>
+      _store.setDouble(PreferenceKeys.readingFontSize, value);
 
   Future<void> _setOrRemove<T extends Object>(
     String key,

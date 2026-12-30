@@ -77,8 +77,25 @@ T _enumByKey<T extends StoredEnum>(List<T> values, Object? key) =>
   );
 }
 
+/// `quranRef` or `textAr`, never both and never neither.
+({Value<String?> text, Value<int?> surah, Value<int?> start, Value<int?> end})
+_textOrRef(Json item) {
+  final text = item['textAr'] as String?;
+  final ref = item['quranRef'] as Json?;
+  if ((text == null) == (ref == null)) {
+    throw FormatException('Item ${item['id']} needs textAr or quranRef');
+  }
+  return (
+    text: Value(text),
+    surah: Value(ref?['surahId'] as int?),
+    start: Value(ref?['startAyah'] as int?),
+    end: Value(ref?['endAyah'] as int?),
+  );
+}
+
+/// [sortOffset] places the items of an extra file after the built-in ones.
 ({List<AdhkarCategoriesCompanion> categories, List<AdhkarItemsCompanion> items})
-adhkarFromJson(Json json) {
+adhkarFromJson(Json json, {int sortOffset = 0}) {
   final categories = <AdhkarCategoriesCompanion>[];
   final items = <AdhkarItemsCompanion>[];
   for (final (index, category) in _list(json, 'categories').indexed) {
@@ -87,19 +104,24 @@ adhkarFromJson(Json json) {
       AdhkarCategoriesCompanion.insert(
         id: Value(categoryId),
         slug: category['slug']! as String,
-        titleAr: category['title_ar']! as String,
-        sortOrder: index,
+        titleAr: category['titleAr']! as String,
+        sortOrder: sortOffset + index,
       ),
     );
     for (final (itemIndex, item) in _list(category, 'items').indexed) {
+      final content = _textOrRef(item);
       items.add(
         AdhkarItemsCompanion.insert(
           id: Value(item['id']! as int),
           categoryId: categoryId,
-          textAr: item['text_ar']! as String,
+          titleAr: Value(item['titleAr'] as String?),
+          textAr: content.text,
+          refSurahId: content.surah,
+          refStartAyah: content.start,
+          refEndAyah: content.end,
           reference: Value(item['reference'] as String?),
           repeatTarget: Value(item['repeat']! as int),
-          sortOrder: itemIndex,
+          sortOrder: sortOffset + itemIndex,
         ),
       );
     }
@@ -107,15 +129,21 @@ adhkarFromJson(Json json) {
   return (categories: categories, items: items);
 }
 
-List<DuasCompanion> duasFromJson(Json json) => [
-  for (final item in _list(json, 'items'))
-    DuasCompanion.insert(
+List<DuasCompanion> duasFromJson(Json json) {
+  return _list(json, 'items').map((item) {
+    final content = _textOrRef(item);
+    return DuasCompanion.insert(
       id: Value(item['id']! as int),
       category: item['category']! as String,
-      textAr: item['text_ar']! as String,
+      titleAr: Value(item['titleAr'] as String?),
+      textAr: content.text,
+      refSurahId: content.surah,
+      refStartAyah: content.start,
+      refEndAyah: content.end,
       reference: Value(item['reference'] as String?),
-    ),
-];
+    );
+  }).toList();
+}
 
 List<FiqhEntriesCompanion> fiqhFromJson(Json json) => [
   for (final item in _list(json, 'items'))
@@ -131,16 +159,16 @@ List<CitiesCompanion> citiesFromJson(Json json) => [
   for (final item in _list(json, 'items'))
     CitiesCompanion.insert(
       id: Value(item['id']! as int),
-      nameAr: item['name_ar']! as String,
-      regionAr: Value(item['region_ar'] as String?),
+      nameAr: item['nameAr']! as String,
+      regionAr: Value(item['regionAr'] as String?),
       nameNormalized: ArabicNormalizer.normalize(
-        '${item['name_ar']!} ${item['region_ar'] ?? ''}',
+        '${item['nameAr']!} ${item['regionAr'] ?? ''}',
       ),
-      countryCode: item['country_code']! as String,
-      countryNameAr: item['country_name_ar']! as String,
+      countryCode: item['countryCode']! as String,
+      countryNameAr: item['countryNameAr']! as String,
       latitude: (item['latitude']! as num).toDouble(),
       longitude: (item['longitude']! as num).toDouble(),
-      timeZone: item['time_zone']! as String,
-      defaultCalcMethod: _enumByKey(CalcMethod.values, item['calc_method']),
+      timeZone: item['timeZone']! as String,
+      defaultCalcMethod: _enumByKey(CalcMethod.values, item['calcMethod']),
     ),
 ];

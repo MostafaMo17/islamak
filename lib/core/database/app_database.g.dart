@@ -1617,9 +1617,6 @@ class $AyahBookmarksTable extends AyahBookmarks
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES ayahs (id)',
-    ),
   );
   static const VerificationMeta _surahIdMeta = const VerificationMeta(
     'surahId',
@@ -1631,9 +1628,6 @@ class $AyahBookmarksTable extends AyahBookmarks
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES surahs (id)',
-    ),
   );
   static const VerificationMeta _pageNumberMeta = const VerificationMeta(
     'pageNumber',
@@ -1797,6 +1791,9 @@ class $AyahBookmarksTable extends AyahBookmarks
 class AyahBookmarkRow extends DataClass implements Insertable<AyahBookmarkRow> {
   /// UUID, so that backups from two devices can be merged.
   final String id;
+
+  /// Not foreign keys: restoring a backup must work before the Quran text has
+  /// been imported.
   final int ayahId;
   final int surahId;
   final int pageNumber;
@@ -2383,14 +2380,58 @@ class $AdhkarItemsTable extends AdhkarItems
       'REFERENCES adhkar_categories (id)',
     ),
   );
+  static const VerificationMeta _titleArMeta = const VerificationMeta(
+    'titleAr',
+  );
+  @override
+  late final GeneratedColumn<String> titleAr = GeneratedColumn<String>(
+    'title_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _textArMeta = const VerificationMeta('textAr');
   @override
   late final GeneratedColumn<String> textAr = GeneratedColumn<String>(
     'text_ar',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refSurahIdMeta = const VerificationMeta(
+    'refSurahId',
+  );
+  @override
+  late final GeneratedColumn<int> refSurahId = GeneratedColumn<int>(
+    'ref_surah_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refStartAyahMeta = const VerificationMeta(
+    'refStartAyah',
+  );
+  @override
+  late final GeneratedColumn<int> refStartAyah = GeneratedColumn<int>(
+    'ref_start_ayah',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refEndAyahMeta = const VerificationMeta(
+    'refEndAyah',
+  );
+  @override
+  late final GeneratedColumn<int> refEndAyah = GeneratedColumn<int>(
+    'ref_end_ayah',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _referenceMeta = const VerificationMeta(
     'reference',
@@ -2430,7 +2471,11 @@ class $AdhkarItemsTable extends AdhkarItems
   List<GeneratedColumn> get $columns => [
     id,
     categoryId,
+    titleAr,
     textAr,
+    refSurahId,
+    refStartAyah,
+    refEndAyah,
     reference,
     repeatTarget,
     sortOrder,
@@ -2458,13 +2503,44 @@ class $AdhkarItemsTable extends AdhkarItems
     } else if (isInserting) {
       context.missing(_categoryIdMeta);
     }
+    if (data.containsKey('title_ar')) {
+      context.handle(
+        _titleArMeta,
+        titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta),
+      );
+    }
     if (data.containsKey('text_ar')) {
       context.handle(
         _textArMeta,
         textAr.isAcceptableOrUnknown(data['text_ar']!, _textArMeta),
       );
-    } else if (isInserting) {
-      context.missing(_textArMeta);
+    }
+    if (data.containsKey('ref_surah_id')) {
+      context.handle(
+        _refSurahIdMeta,
+        refSurahId.isAcceptableOrUnknown(
+          data['ref_surah_id']!,
+          _refSurahIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ref_start_ayah')) {
+      context.handle(
+        _refStartAyahMeta,
+        refStartAyah.isAcceptableOrUnknown(
+          data['ref_start_ayah']!,
+          _refStartAyahMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ref_end_ayah')) {
+      context.handle(
+        _refEndAyahMeta,
+        refEndAyah.isAcceptableOrUnknown(
+          data['ref_end_ayah']!,
+          _refEndAyahMeta,
+        ),
+      );
     }
     if (data.containsKey('reference')) {
       context.handle(
@@ -2506,10 +2582,26 @@ class $AdhkarItemsTable extends AdhkarItems
         DriftSqlType.int,
         data['${effectivePrefix}category_id'],
       )!,
+      titleAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_ar'],
+      ),
       textAr: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}text_ar'],
-      )!,
+      ),
+      refSurahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_surah_id'],
+      ),
+      refStartAyah: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_start_ayah'],
+      ),
+      refEndAyah: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_end_ayah'],
+      ),
       reference: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reference'],
@@ -2534,14 +2626,26 @@ class $AdhkarItemsTable extends AdhkarItems
 class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
   final int id;
   final int categoryId;
-  final String textAr;
+
+  /// The occasion, or the name of the Quran passage.
+  final String? titleAr;
+  final String? textAr;
+
+  /// A Quran passage instead of [textAr]: never store verse text here.
+  final int? refSurahId;
+  final int? refStartAyah;
+  final int? refEndAyah;
   final String? reference;
   final int repeatTarget;
   final int sortOrder;
   const AdhkarItemRow({
     required this.id,
     required this.categoryId,
-    required this.textAr,
+    this.titleAr,
+    this.textAr,
+    this.refSurahId,
+    this.refStartAyah,
+    this.refEndAyah,
     this.reference,
     required this.repeatTarget,
     required this.sortOrder,
@@ -2551,7 +2655,21 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['category_id'] = Variable<int>(categoryId);
-    map['text_ar'] = Variable<String>(textAr);
+    if (!nullToAbsent || titleAr != null) {
+      map['title_ar'] = Variable<String>(titleAr);
+    }
+    if (!nullToAbsent || textAr != null) {
+      map['text_ar'] = Variable<String>(textAr);
+    }
+    if (!nullToAbsent || refSurahId != null) {
+      map['ref_surah_id'] = Variable<int>(refSurahId);
+    }
+    if (!nullToAbsent || refStartAyah != null) {
+      map['ref_start_ayah'] = Variable<int>(refStartAyah);
+    }
+    if (!nullToAbsent || refEndAyah != null) {
+      map['ref_end_ayah'] = Variable<int>(refEndAyah);
+    }
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
     }
@@ -2564,7 +2682,21 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
     return AdhkarItemsCompanion(
       id: Value(id),
       categoryId: Value(categoryId),
-      textAr: Value(textAr),
+      titleAr: titleAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titleAr),
+      textAr: textAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textAr),
+      refSurahId: refSurahId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refSurahId),
+      refStartAyah: refStartAyah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refStartAyah),
+      refEndAyah: refEndAyah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refEndAyah),
       reference: reference == null && nullToAbsent
           ? const Value.absent()
           : Value(reference),
@@ -2581,7 +2713,11 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
     return AdhkarItemRow(
       id: serializer.fromJson<int>(json['id']),
       categoryId: serializer.fromJson<int>(json['categoryId']),
-      textAr: serializer.fromJson<String>(json['textAr']),
+      titleAr: serializer.fromJson<String?>(json['titleAr']),
+      textAr: serializer.fromJson<String?>(json['textAr']),
+      refSurahId: serializer.fromJson<int?>(json['refSurahId']),
+      refStartAyah: serializer.fromJson<int?>(json['refStartAyah']),
+      refEndAyah: serializer.fromJson<int?>(json['refEndAyah']),
       reference: serializer.fromJson<String?>(json['reference']),
       repeatTarget: serializer.fromJson<int>(json['repeatTarget']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
@@ -2593,7 +2729,11 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'categoryId': serializer.toJson<int>(categoryId),
-      'textAr': serializer.toJson<String>(textAr),
+      'titleAr': serializer.toJson<String?>(titleAr),
+      'textAr': serializer.toJson<String?>(textAr),
+      'refSurahId': serializer.toJson<int?>(refSurahId),
+      'refStartAyah': serializer.toJson<int?>(refStartAyah),
+      'refEndAyah': serializer.toJson<int?>(refEndAyah),
       'reference': serializer.toJson<String?>(reference),
       'repeatTarget': serializer.toJson<int>(repeatTarget),
       'sortOrder': serializer.toJson<int>(sortOrder),
@@ -2603,14 +2743,22 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
   AdhkarItemRow copyWith({
     int? id,
     int? categoryId,
-    String? textAr,
+    Value<String?> titleAr = const Value.absent(),
+    Value<String?> textAr = const Value.absent(),
+    Value<int?> refSurahId = const Value.absent(),
+    Value<int?> refStartAyah = const Value.absent(),
+    Value<int?> refEndAyah = const Value.absent(),
     Value<String?> reference = const Value.absent(),
     int? repeatTarget,
     int? sortOrder,
   }) => AdhkarItemRow(
     id: id ?? this.id,
     categoryId: categoryId ?? this.categoryId,
-    textAr: textAr ?? this.textAr,
+    titleAr: titleAr.present ? titleAr.value : this.titleAr,
+    textAr: textAr.present ? textAr.value : this.textAr,
+    refSurahId: refSurahId.present ? refSurahId.value : this.refSurahId,
+    refStartAyah: refStartAyah.present ? refStartAyah.value : this.refStartAyah,
+    refEndAyah: refEndAyah.present ? refEndAyah.value : this.refEndAyah,
     reference: reference.present ? reference.value : this.reference,
     repeatTarget: repeatTarget ?? this.repeatTarget,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -2621,7 +2769,17 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
+      titleAr: data.titleAr.present ? data.titleAr.value : this.titleAr,
       textAr: data.textAr.present ? data.textAr.value : this.textAr,
+      refSurahId: data.refSurahId.present
+          ? data.refSurahId.value
+          : this.refSurahId,
+      refStartAyah: data.refStartAyah.present
+          ? data.refStartAyah.value
+          : this.refStartAyah,
+      refEndAyah: data.refEndAyah.present
+          ? data.refEndAyah.value
+          : this.refEndAyah,
       reference: data.reference.present ? data.reference.value : this.reference,
       repeatTarget: data.repeatTarget.present
           ? data.repeatTarget.value
@@ -2635,7 +2793,11 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
     return (StringBuffer('AdhkarItemRow(')
           ..write('id: $id, ')
           ..write('categoryId: $categoryId, ')
+          ..write('titleAr: $titleAr, ')
           ..write('textAr: $textAr, ')
+          ..write('refSurahId: $refSurahId, ')
+          ..write('refStartAyah: $refStartAyah, ')
+          ..write('refEndAyah: $refEndAyah, ')
           ..write('reference: $reference, ')
           ..write('repeatTarget: $repeatTarget, ')
           ..write('sortOrder: $sortOrder')
@@ -2644,15 +2806,29 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, categoryId, textAr, reference, repeatTarget, sortOrder);
+  int get hashCode => Object.hash(
+    id,
+    categoryId,
+    titleAr,
+    textAr,
+    refSurahId,
+    refStartAyah,
+    refEndAyah,
+    reference,
+    repeatTarget,
+    sortOrder,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AdhkarItemRow &&
           other.id == this.id &&
           other.categoryId == this.categoryId &&
+          other.titleAr == this.titleAr &&
           other.textAr == this.textAr &&
+          other.refSurahId == this.refSurahId &&
+          other.refStartAyah == this.refStartAyah &&
+          other.refEndAyah == this.refEndAyah &&
           other.reference == this.reference &&
           other.repeatTarget == this.repeatTarget &&
           other.sortOrder == this.sortOrder);
@@ -2661,14 +2837,22 @@ class AdhkarItemRow extends DataClass implements Insertable<AdhkarItemRow> {
 class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
   final Value<int> id;
   final Value<int> categoryId;
-  final Value<String> textAr;
+  final Value<String?> titleAr;
+  final Value<String?> textAr;
+  final Value<int?> refSurahId;
+  final Value<int?> refStartAyah;
+  final Value<int?> refEndAyah;
   final Value<String?> reference;
   final Value<int> repeatTarget;
   final Value<int> sortOrder;
   const AdhkarItemsCompanion({
     this.id = const Value.absent(),
     this.categoryId = const Value.absent(),
+    this.titleAr = const Value.absent(),
     this.textAr = const Value.absent(),
+    this.refSurahId = const Value.absent(),
+    this.refStartAyah = const Value.absent(),
+    this.refEndAyah = const Value.absent(),
     this.reference = const Value.absent(),
     this.repeatTarget = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -2676,17 +2860,24 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
   AdhkarItemsCompanion.insert({
     this.id = const Value.absent(),
     required int categoryId,
-    required String textAr,
+    this.titleAr = const Value.absent(),
+    this.textAr = const Value.absent(),
+    this.refSurahId = const Value.absent(),
+    this.refStartAyah = const Value.absent(),
+    this.refEndAyah = const Value.absent(),
     this.reference = const Value.absent(),
     this.repeatTarget = const Value.absent(),
     required int sortOrder,
   }) : categoryId = Value(categoryId),
-       textAr = Value(textAr),
        sortOrder = Value(sortOrder);
   static Insertable<AdhkarItemRow> custom({
     Expression<int>? id,
     Expression<int>? categoryId,
+    Expression<String>? titleAr,
     Expression<String>? textAr,
+    Expression<int>? refSurahId,
+    Expression<int>? refStartAyah,
+    Expression<int>? refEndAyah,
     Expression<String>? reference,
     Expression<int>? repeatTarget,
     Expression<int>? sortOrder,
@@ -2694,7 +2885,11 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (categoryId != null) 'category_id': categoryId,
+      if (titleAr != null) 'title_ar': titleAr,
       if (textAr != null) 'text_ar': textAr,
+      if (refSurahId != null) 'ref_surah_id': refSurahId,
+      if (refStartAyah != null) 'ref_start_ayah': refStartAyah,
+      if (refEndAyah != null) 'ref_end_ayah': refEndAyah,
       if (reference != null) 'reference': reference,
       if (repeatTarget != null) 'repeat_target': repeatTarget,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -2704,7 +2899,11 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
   AdhkarItemsCompanion copyWith({
     Value<int>? id,
     Value<int>? categoryId,
-    Value<String>? textAr,
+    Value<String?>? titleAr,
+    Value<String?>? textAr,
+    Value<int?>? refSurahId,
+    Value<int?>? refStartAyah,
+    Value<int?>? refEndAyah,
     Value<String?>? reference,
     Value<int>? repeatTarget,
     Value<int>? sortOrder,
@@ -2712,7 +2911,11 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
     return AdhkarItemsCompanion(
       id: id ?? this.id,
       categoryId: categoryId ?? this.categoryId,
+      titleAr: titleAr ?? this.titleAr,
       textAr: textAr ?? this.textAr,
+      refSurahId: refSurahId ?? this.refSurahId,
+      refStartAyah: refStartAyah ?? this.refStartAyah,
+      refEndAyah: refEndAyah ?? this.refEndAyah,
       reference: reference ?? this.reference,
       repeatTarget: repeatTarget ?? this.repeatTarget,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -2728,8 +2931,20 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
     if (categoryId.present) {
       map['category_id'] = Variable<int>(categoryId.value);
     }
+    if (titleAr.present) {
+      map['title_ar'] = Variable<String>(titleAr.value);
+    }
     if (textAr.present) {
       map['text_ar'] = Variable<String>(textAr.value);
+    }
+    if (refSurahId.present) {
+      map['ref_surah_id'] = Variable<int>(refSurahId.value);
+    }
+    if (refStartAyah.present) {
+      map['ref_start_ayah'] = Variable<int>(refStartAyah.value);
+    }
+    if (refEndAyah.present) {
+      map['ref_end_ayah'] = Variable<int>(refEndAyah.value);
     }
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
@@ -2748,7 +2963,11 @@ class AdhkarItemsCompanion extends UpdateCompanion<AdhkarItemRow> {
     return (StringBuffer('AdhkarItemsCompanion(')
           ..write('id: $id, ')
           ..write('categoryId: $categoryId, ')
+          ..write('titleAr: $titleAr, ')
           ..write('textAr: $textAr, ')
+          ..write('refSurahId: $refSurahId, ')
+          ..write('refStartAyah: $refStartAyah, ')
+          ..write('refEndAyah: $refEndAyah, ')
           ..write('reference: $reference, ')
           ..write('repeatTarget: $repeatTarget, ')
           ..write('sortOrder: $sortOrder')
@@ -2786,9 +3005,6 @@ class $AdhkarDailyProgressTable extends AdhkarDailyProgress
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES adhkar_items (id)',
-    ),
   );
   static const VerificationMeta _currentCountMeta = const VerificationMeta(
     'currentCount',
@@ -2929,6 +3145,9 @@ class AdhkarProgressRow extends DataClass
     implements Insertable<AdhkarProgressRow> {
   /// Local date as `YYYY-MM-DD`, see `dateKeyOf`.
   final String dateKey;
+
+  /// An `AdhkarItems.id`. Not a foreign key: restoring a backup must work
+  /// before the content has been imported.
   final int itemId;
   final int currentCount;
   final bool completed;
@@ -3621,14 +3840,58 @@ class $DuasTable extends Duas with TableInfo<$DuasTable, DuaRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleArMeta = const VerificationMeta(
+    'titleAr',
+  );
+  @override
+  late final GeneratedColumn<String> titleAr = GeneratedColumn<String>(
+    'title_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _textArMeta = const VerificationMeta('textAr');
   @override
   late final GeneratedColumn<String> textAr = GeneratedColumn<String>(
     'text_ar',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refSurahIdMeta = const VerificationMeta(
+    'refSurahId',
+  );
+  @override
+  late final GeneratedColumn<int> refSurahId = GeneratedColumn<int>(
+    'ref_surah_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refStartAyahMeta = const VerificationMeta(
+    'refStartAyah',
+  );
+  @override
+  late final GeneratedColumn<int> refStartAyah = GeneratedColumn<int>(
+    'ref_start_ayah',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refEndAyahMeta = const VerificationMeta(
+    'refEndAyah',
+  );
+  @override
+  late final GeneratedColumn<int> refEndAyah = GeneratedColumn<int>(
+    'ref_end_ayah',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _referenceMeta = const VerificationMeta(
     'reference',
@@ -3660,7 +3923,11 @@ class $DuasTable extends Duas with TableInfo<$DuasTable, DuaRow> {
   List<GeneratedColumn> get $columns => [
     id,
     category,
+    titleAr,
     textAr,
+    refSurahId,
+    refStartAyah,
+    refEndAyah,
     reference,
     isFavorite,
   ];
@@ -3687,13 +3954,44 @@ class $DuasTable extends Duas with TableInfo<$DuasTable, DuaRow> {
     } else if (isInserting) {
       context.missing(_categoryMeta);
     }
+    if (data.containsKey('title_ar')) {
+      context.handle(
+        _titleArMeta,
+        titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta),
+      );
+    }
     if (data.containsKey('text_ar')) {
       context.handle(
         _textArMeta,
         textAr.isAcceptableOrUnknown(data['text_ar']!, _textArMeta),
       );
-    } else if (isInserting) {
-      context.missing(_textArMeta);
+    }
+    if (data.containsKey('ref_surah_id')) {
+      context.handle(
+        _refSurahIdMeta,
+        refSurahId.isAcceptableOrUnknown(
+          data['ref_surah_id']!,
+          _refSurahIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ref_start_ayah')) {
+      context.handle(
+        _refStartAyahMeta,
+        refStartAyah.isAcceptableOrUnknown(
+          data['ref_start_ayah']!,
+          _refStartAyahMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ref_end_ayah')) {
+      context.handle(
+        _refEndAyahMeta,
+        refEndAyah.isAcceptableOrUnknown(
+          data['ref_end_ayah']!,
+          _refEndAyahMeta,
+        ),
+      );
     }
     if (data.containsKey('reference')) {
       context.handle(
@@ -3724,10 +4022,26 @@ class $DuasTable extends Duas with TableInfo<$DuasTable, DuaRow> {
         DriftSqlType.string,
         data['${effectivePrefix}category'],
       )!,
+      titleAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_ar'],
+      ),
       textAr: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}text_ar'],
-      )!,
+      ),
+      refSurahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_surah_id'],
+      ),
+      refStartAyah: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_start_ayah'],
+      ),
+      refEndAyah: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_end_ayah'],
+      ),
       reference: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reference'],
@@ -3748,13 +4062,23 @@ class $DuasTable extends Duas with TableInfo<$DuasTable, DuaRow> {
 class DuaRow extends DataClass implements Insertable<DuaRow> {
   final int id;
   final String category;
-  final String textAr;
+  final String? titleAr;
+  final String? textAr;
+
+  /// A Quran passage instead of [textAr]: never store verse text here.
+  final int? refSurahId;
+  final int? refStartAyah;
+  final int? refEndAyah;
   final String? reference;
   final bool isFavorite;
   const DuaRow({
     required this.id,
     required this.category,
-    required this.textAr,
+    this.titleAr,
+    this.textAr,
+    this.refSurahId,
+    this.refStartAyah,
+    this.refEndAyah,
     this.reference,
     required this.isFavorite,
   });
@@ -3763,7 +4087,21 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['category'] = Variable<String>(category);
-    map['text_ar'] = Variable<String>(textAr);
+    if (!nullToAbsent || titleAr != null) {
+      map['title_ar'] = Variable<String>(titleAr);
+    }
+    if (!nullToAbsent || textAr != null) {
+      map['text_ar'] = Variable<String>(textAr);
+    }
+    if (!nullToAbsent || refSurahId != null) {
+      map['ref_surah_id'] = Variable<int>(refSurahId);
+    }
+    if (!nullToAbsent || refStartAyah != null) {
+      map['ref_start_ayah'] = Variable<int>(refStartAyah);
+    }
+    if (!nullToAbsent || refEndAyah != null) {
+      map['ref_end_ayah'] = Variable<int>(refEndAyah);
+    }
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
     }
@@ -3775,7 +4113,21 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     return DuasCompanion(
       id: Value(id),
       category: Value(category),
-      textAr: Value(textAr),
+      titleAr: titleAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titleAr),
+      textAr: textAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textAr),
+      refSurahId: refSurahId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refSurahId),
+      refStartAyah: refStartAyah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refStartAyah),
+      refEndAyah: refEndAyah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refEndAyah),
       reference: reference == null && nullToAbsent
           ? const Value.absent()
           : Value(reference),
@@ -3791,7 +4143,11 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     return DuaRow(
       id: serializer.fromJson<int>(json['id']),
       category: serializer.fromJson<String>(json['category']),
-      textAr: serializer.fromJson<String>(json['textAr']),
+      titleAr: serializer.fromJson<String?>(json['titleAr']),
+      textAr: serializer.fromJson<String?>(json['textAr']),
+      refSurahId: serializer.fromJson<int?>(json['refSurahId']),
+      refStartAyah: serializer.fromJson<int?>(json['refStartAyah']),
+      refEndAyah: serializer.fromJson<int?>(json['refEndAyah']),
       reference: serializer.fromJson<String?>(json['reference']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
     );
@@ -3802,7 +4158,11 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'category': serializer.toJson<String>(category),
-      'textAr': serializer.toJson<String>(textAr),
+      'titleAr': serializer.toJson<String?>(titleAr),
+      'textAr': serializer.toJson<String?>(textAr),
+      'refSurahId': serializer.toJson<int?>(refSurahId),
+      'refStartAyah': serializer.toJson<int?>(refStartAyah),
+      'refEndAyah': serializer.toJson<int?>(refEndAyah),
       'reference': serializer.toJson<String?>(reference),
       'isFavorite': serializer.toJson<bool>(isFavorite),
     };
@@ -3811,13 +4171,21 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
   DuaRow copyWith({
     int? id,
     String? category,
-    String? textAr,
+    Value<String?> titleAr = const Value.absent(),
+    Value<String?> textAr = const Value.absent(),
+    Value<int?> refSurahId = const Value.absent(),
+    Value<int?> refStartAyah = const Value.absent(),
+    Value<int?> refEndAyah = const Value.absent(),
     Value<String?> reference = const Value.absent(),
     bool? isFavorite,
   }) => DuaRow(
     id: id ?? this.id,
     category: category ?? this.category,
-    textAr: textAr ?? this.textAr,
+    titleAr: titleAr.present ? titleAr.value : this.titleAr,
+    textAr: textAr.present ? textAr.value : this.textAr,
+    refSurahId: refSurahId.present ? refSurahId.value : this.refSurahId,
+    refStartAyah: refStartAyah.present ? refStartAyah.value : this.refStartAyah,
+    refEndAyah: refEndAyah.present ? refEndAyah.value : this.refEndAyah,
     reference: reference.present ? reference.value : this.reference,
     isFavorite: isFavorite ?? this.isFavorite,
   );
@@ -3825,7 +4193,17 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     return DuaRow(
       id: data.id.present ? data.id.value : this.id,
       category: data.category.present ? data.category.value : this.category,
+      titleAr: data.titleAr.present ? data.titleAr.value : this.titleAr,
       textAr: data.textAr.present ? data.textAr.value : this.textAr,
+      refSurahId: data.refSurahId.present
+          ? data.refSurahId.value
+          : this.refSurahId,
+      refStartAyah: data.refStartAyah.present
+          ? data.refStartAyah.value
+          : this.refStartAyah,
+      refEndAyah: data.refEndAyah.present
+          ? data.refEndAyah.value
+          : this.refEndAyah,
       reference: data.reference.present ? data.reference.value : this.reference,
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
@@ -3838,7 +4216,11 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
     return (StringBuffer('DuaRow(')
           ..write('id: $id, ')
           ..write('category: $category, ')
+          ..write('titleAr: $titleAr, ')
           ..write('textAr: $textAr, ')
+          ..write('refSurahId: $refSurahId, ')
+          ..write('refStartAyah: $refStartAyah, ')
+          ..write('refEndAyah: $refEndAyah, ')
           ..write('reference: $reference, ')
           ..write('isFavorite: $isFavorite')
           ..write(')'))
@@ -3846,14 +4228,28 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, category, textAr, reference, isFavorite);
+  int get hashCode => Object.hash(
+    id,
+    category,
+    titleAr,
+    textAr,
+    refSurahId,
+    refStartAyah,
+    refEndAyah,
+    reference,
+    isFavorite,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DuaRow &&
           other.id == this.id &&
           other.category == this.category &&
+          other.titleAr == this.titleAr &&
           other.textAr == this.textAr &&
+          other.refSurahId == this.refSurahId &&
+          other.refStartAyah == this.refStartAyah &&
+          other.refEndAyah == this.refEndAyah &&
           other.reference == this.reference &&
           other.isFavorite == this.isFavorite);
 }
@@ -3861,35 +4257,54 @@ class DuaRow extends DataClass implements Insertable<DuaRow> {
 class DuasCompanion extends UpdateCompanion<DuaRow> {
   final Value<int> id;
   final Value<String> category;
-  final Value<String> textAr;
+  final Value<String?> titleAr;
+  final Value<String?> textAr;
+  final Value<int?> refSurahId;
+  final Value<int?> refStartAyah;
+  final Value<int?> refEndAyah;
   final Value<String?> reference;
   final Value<bool> isFavorite;
   const DuasCompanion({
     this.id = const Value.absent(),
     this.category = const Value.absent(),
+    this.titleAr = const Value.absent(),
     this.textAr = const Value.absent(),
+    this.refSurahId = const Value.absent(),
+    this.refStartAyah = const Value.absent(),
+    this.refEndAyah = const Value.absent(),
     this.reference = const Value.absent(),
     this.isFavorite = const Value.absent(),
   });
   DuasCompanion.insert({
     this.id = const Value.absent(),
     required String category,
-    required String textAr,
+    this.titleAr = const Value.absent(),
+    this.textAr = const Value.absent(),
+    this.refSurahId = const Value.absent(),
+    this.refStartAyah = const Value.absent(),
+    this.refEndAyah = const Value.absent(),
     this.reference = const Value.absent(),
     this.isFavorite = const Value.absent(),
-  }) : category = Value(category),
-       textAr = Value(textAr);
+  }) : category = Value(category);
   static Insertable<DuaRow> custom({
     Expression<int>? id,
     Expression<String>? category,
+    Expression<String>? titleAr,
     Expression<String>? textAr,
+    Expression<int>? refSurahId,
+    Expression<int>? refStartAyah,
+    Expression<int>? refEndAyah,
     Expression<String>? reference,
     Expression<bool>? isFavorite,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (category != null) 'category': category,
+      if (titleAr != null) 'title_ar': titleAr,
       if (textAr != null) 'text_ar': textAr,
+      if (refSurahId != null) 'ref_surah_id': refSurahId,
+      if (refStartAyah != null) 'ref_start_ayah': refStartAyah,
+      if (refEndAyah != null) 'ref_end_ayah': refEndAyah,
       if (reference != null) 'reference': reference,
       if (isFavorite != null) 'is_favorite': isFavorite,
     });
@@ -3898,14 +4313,22 @@ class DuasCompanion extends UpdateCompanion<DuaRow> {
   DuasCompanion copyWith({
     Value<int>? id,
     Value<String>? category,
-    Value<String>? textAr,
+    Value<String?>? titleAr,
+    Value<String?>? textAr,
+    Value<int?>? refSurahId,
+    Value<int?>? refStartAyah,
+    Value<int?>? refEndAyah,
     Value<String?>? reference,
     Value<bool>? isFavorite,
   }) {
     return DuasCompanion(
       id: id ?? this.id,
       category: category ?? this.category,
+      titleAr: titleAr ?? this.titleAr,
       textAr: textAr ?? this.textAr,
+      refSurahId: refSurahId ?? this.refSurahId,
+      refStartAyah: refStartAyah ?? this.refStartAyah,
+      refEndAyah: refEndAyah ?? this.refEndAyah,
       reference: reference ?? this.reference,
       isFavorite: isFavorite ?? this.isFavorite,
     );
@@ -3920,8 +4343,20 @@ class DuasCompanion extends UpdateCompanion<DuaRow> {
     if (category.present) {
       map['category'] = Variable<String>(category.value);
     }
+    if (titleAr.present) {
+      map['title_ar'] = Variable<String>(titleAr.value);
+    }
     if (textAr.present) {
       map['text_ar'] = Variable<String>(textAr.value);
+    }
+    if (refSurahId.present) {
+      map['ref_surah_id'] = Variable<int>(refSurahId.value);
+    }
+    if (refStartAyah.present) {
+      map['ref_start_ayah'] = Variable<int>(refStartAyah.value);
+    }
+    if (refEndAyah.present) {
+      map['ref_end_ayah'] = Variable<int>(refEndAyah.value);
     }
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
@@ -3937,7 +4372,11 @@ class DuasCompanion extends UpdateCompanion<DuaRow> {
     return (StringBuffer('DuasCompanion(')
           ..write('id: $id, ')
           ..write('category: $category, ')
+          ..write('titleAr: $titleAr, ')
           ..write('textAr: $textAr, ')
+          ..write('refSurahId: $refSurahId, ')
+          ..write('refStartAyah: $refStartAyah, ')
+          ..write('refEndAyah: $refEndAyah, ')
           ..write('reference: $reference, ')
           ..write('isFavorite: $isFavorite')
           ..write(')'))
@@ -5996,24 +6435,6 @@ final class $$SurahsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
-
-  static MultiTypedResultKey<$AyahBookmarksTable, List<AyahBookmarkRow>>
-  _ayahBookmarksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.ayahBookmarks,
-    aliasName: 'surahs__id__ayah_bookmarks__surah_id',
-  );
-
-  $$AyahBookmarksTableProcessedTableManager get ayahBookmarksRefs {
-    final manager = $$AyahBookmarksTableTableManager(
-      $_db,
-      $_db.ayahBookmarks,
-    ).filter((f) => f.surahId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_ayahBookmarksRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
 }
 
 class $$SurahsTableFilterComposer
@@ -6077,31 +6498,6 @@ class $$SurahsTableFilterComposer
           }) => $$AyahsTableFilterComposer(
             $db: $db,
             $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> ayahBookmarksRefs(
-    Expression<bool> Function($$AyahBookmarksTableFilterComposer f) f,
-  ) {
-    final $$AyahBookmarksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.ayahBookmarks,
-      getReferencedColumn: (t) => t.surahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahBookmarksTableFilterComposer(
-            $db: $db,
-            $table: $db.ayahBookmarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6216,31 +6612,6 @@ class $$SurahsTableAnnotationComposer
     );
     return f(composer);
   }
-
-  Expression<T> ayahBookmarksRefs<T extends Object>(
-    Expression<T> Function($$AyahBookmarksTableAnnotationComposer a) f,
-  ) {
-    final $$AyahBookmarksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.ayahBookmarks,
-      getReferencedColumn: (t) => t.surahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahBookmarksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.ayahBookmarks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$SurahsTableTableManager
@@ -6256,7 +6627,7 @@ class $$SurahsTableTableManager
           $$SurahsTableUpdateCompanionBuilder,
           (SurahRow, $$SurahsTableReferences),
           SurahRow,
-          PrefetchHooks Function({bool ayahsRefs, bool ayahBookmarksRefs})
+          PrefetchHooks Function({bool ayahsRefs})
         > {
   $$SurahsTableTableManager(_$AppDatabase db, $SurahsTable table)
     : super(
@@ -6313,57 +6684,34 @@ class $$SurahsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({ayahsRefs = false, ayahBookmarksRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (ayahsRefs) db.ayahs,
-                    if (ayahBookmarksRefs) db.ayahBookmarks,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (ayahsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          SurahRow,
-                          $SurahsTable,
-                          AyahRow,
-                          $AyahsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$SurahsTableReferences
-                              ._ayahsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$SurahsTableReferences(db, table, p0).ayahsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'surah_id',
-                          typedResults: items,
-                        ),
-                      if (ayahBookmarksRefs)
-                        await $_getPrefetchedDataByColumns<
-                          SurahRow,
-                          $SurahsTable,
-                          AyahBookmarkRow,
-                          $AyahBookmarksTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$SurahsTableReferences
-                              ._ayahBookmarksRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$SurahsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).ayahBookmarksRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'surah_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
+          prefetchHooksCallback: ({ayahsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (ayahsRefs) db.ayahs],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (ayahsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SurahRow,
+                      $SurahsTable,
+                      AyahRow,
+                      $AyahsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SurahsTableReferences._ayahsRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$SurahsTableReferences(db, table, p0).ayahsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'surah_id',
+                      typedResults: items,
+                    ),
+                ];
               },
+            );
+          },
         ),
       );
 }
@@ -6380,7 +6728,7 @@ typedef $$SurahsTableProcessedTableManager =
       $$SurahsTableUpdateCompanionBuilder,
       (SurahRow, $$SurahsTableReferences),
       SurahRow,
-      PrefetchHooks Function({bool ayahsRefs, bool ayahBookmarksRefs})
+      PrefetchHooks Function({bool ayahsRefs})
     >;
 typedef $$AyahsTableCreateCompanionBuilder = AyahsCompanion Function({
   Value<int> id,
@@ -6437,24 +6785,6 @@ final class $$AyahsTableReferences
     ).filter((f) => f.ayahId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tafsirEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$AyahBookmarksTable, List<AyahBookmarkRow>>
-  _ayahBookmarksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.ayahBookmarks,
-    aliasName: 'ayahs__id__ayah_bookmarks__ayah_id',
-  );
-
-  $$AyahBookmarksTableProcessedTableManager get ayahBookmarksRefs {
-    final manager = $$AyahBookmarksTableTableManager(
-      $_db,
-      $_db.ayahBookmarks,
-    ).filter((f) => f.ayahId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_ayahBookmarksRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6543,31 +6873,6 @@ class $$AyahsTableFilterComposer extends Composer<_$AppDatabase, $AyahsTable> {
           }) => $$TafsirEntriesTableFilterComposer(
             $db: $db,
             $table: $db.tafsirEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> ayahBookmarksRefs(
-    Expression<bool> Function($$AyahBookmarksTableFilterComposer f) f,
-  ) {
-    final $$AyahBookmarksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.ayahBookmarks,
-      getReferencedColumn: (t) => t.ayahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahBookmarksTableFilterComposer(
-            $db: $db,
-            $table: $db.ayahBookmarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6733,31 +7038,6 @@ class $$AyahsTableAnnotationComposer
     );
     return f(composer);
   }
-
-  Expression<T> ayahBookmarksRefs<T extends Object>(
-    Expression<T> Function($$AyahBookmarksTableAnnotationComposer a) f,
-  ) {
-    final $$AyahBookmarksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.ayahBookmarks,
-      getReferencedColumn: (t) => t.ayahId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahBookmarksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.ayahBookmarks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$AyahsTableTableManager
@@ -6773,11 +7053,7 @@ class $$AyahsTableTableManager
           $$AyahsTableUpdateCompanionBuilder,
           (AyahRow, $$AyahsTableReferences),
           AyahRow,
-          PrefetchHooks Function({
-            bool surahId,
-            bool tafsirEntriesRefs,
-            bool ayahBookmarksRefs,
-          })
+          PrefetchHooks Function({bool surahId, bool tafsirEntriesRefs})
         > {
   $$AyahsTableTableManager(_$AppDatabase db, $AyahsTable table)
     : super(
@@ -6839,16 +7115,11 @@ class $$AyahsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({
-                surahId = false,
-                tafsirEntriesRefs = false,
-                ayahBookmarksRefs = false,
-              }) {
+              ({surahId = false, tafsirEntriesRefs = false}) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (tafsirEntriesRefs) db.tafsirEntries,
-                    if (ayahBookmarksRefs) db.ayahBookmarks,
                   ],
                   addJoins:
                       <
@@ -6902,26 +7173,6 @@ class $$AyahsTableTableManager
                           referencedColumn: 'ayah_id',
                           typedResults: items,
                         ),
-                      if (ayahBookmarksRefs)
-                        await $_getPrefetchedDataByColumns<
-                          AyahRow,
-                          $AyahsTable,
-                          AyahBookmarkRow,
-                          $AyahBookmarksTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$AyahsTableReferences
-                              ._ayahBookmarksRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$AyahsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).ayahBookmarksRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'ayah_id',
-                          typedResults: items,
-                        ),
                     ];
                   },
                 );
@@ -6942,11 +7193,7 @@ typedef $$AyahsTableProcessedTableManager =
       $$AyahsTableUpdateCompanionBuilder,
       (AyahRow, $$AyahsTableReferences),
       AyahRow,
-      PrefetchHooks Function({
-        bool surahId,
-        bool tafsirEntriesRefs,
-        bool ayahBookmarksRefs,
-      })
+      PrefetchHooks Function({bool surahId, bool tafsirEntriesRefs})
     >;
 typedef $$TafsirEntriesTableCreateCompanionBuilder =
     TafsirEntriesCompanion Function({
@@ -7288,50 +7535,6 @@ typedef $$AyahBookmarksTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$AyahBookmarksTableReferences
-    extends
-        BaseReferences<_$AppDatabase, $AyahBookmarksTable, AyahBookmarkRow> {
-  $$AyahBookmarksTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $AyahsTable _ayahIdTable(_$AppDatabase db) =>
-      db.ayahs.createAlias('ayah_bookmarks__ayah_id__ayahs__id');
-
-  $$AyahsTableProcessedTableManager get ayahId {
-    final $_column = $_itemColumn<int>('ayah_id')!;
-
-    final manager = $$AyahsTableTableManager(
-      $_db,
-      $_db.ayahs,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_ayahIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $SurahsTable _surahIdTable(_$AppDatabase db) =>
-      db.surahs.createAlias('ayah_bookmarks__surah_id__surahs__id');
-
-  $$SurahsTableProcessedTableManager get surahId {
-    final $_column = $_itemColumn<int>('surah_id')!;
-
-    final manager = $$SurahsTableTableManager(
-      $_db,
-      $_db.surahs,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_surahIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
 class $$AyahBookmarksTableFilterComposer
     extends Composer<_$AppDatabase, $AyahBookmarksTable> {
   $$AyahBookmarksTableFilterComposer({
@@ -7343,6 +7546,16 @@ class $$AyahBookmarksTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get surahId => $composableBuilder(
+    column: $table.surahId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7365,52 +7578,6 @@ class $$AyahBookmarksTableFilterComposer
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$AyahsTableFilterComposer get ayahId {
-    final $$AyahsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableFilterComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$SurahsTableFilterComposer get surahId {
-    final $$SurahsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.surahId,
-      referencedTable: $db.surahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SurahsTableFilterComposer(
-            $db: $db,
-            $table: $db.surahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AyahBookmarksTableOrderingComposer
@@ -7424,6 +7591,16 @@ class $$AyahBookmarksTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get surahId => $composableBuilder(
+    column: $table.surahId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7446,52 +7623,6 @@ class $$AyahBookmarksTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$AyahsTableOrderingComposer get ayahId {
-    final $$AyahsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableOrderingComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$SurahsTableOrderingComposer get surahId {
-    final $$SurahsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.surahId,
-      referencedTable: $db.surahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SurahsTableOrderingComposer(
-            $db: $db,
-            $table: $db.surahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AyahBookmarksTableAnnotationComposer
@@ -7506,6 +7637,12 @@ class $$AyahBookmarksTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get ayahId =>
+      $composableBuilder(column: $table.ayahId, builder: (column) => column);
+
+  GeneratedColumn<int> get surahId =>
+      $composableBuilder(column: $table.surahId, builder: (column) => column);
+
   GeneratedColumn<int> get pageNumber => $composableBuilder(
     column: $table.pageNumber,
     builder: (column) => column,
@@ -7519,52 +7656,6 @@ class $$AyahBookmarksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  $$AyahsTableAnnotationComposer get ayahId {
-    final $$AyahsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ayahId,
-      referencedTable: $db.ayahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AyahsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.ayahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$SurahsTableAnnotationComposer get surahId {
-    final $$SurahsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.surahId,
-      referencedTable: $db.surahs,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SurahsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.surahs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AyahBookmarksTableTableManager
@@ -7578,9 +7669,12 @@ class $$AyahBookmarksTableTableManager
           $$AyahBookmarksTableAnnotationComposer,
           $$AyahBookmarksTableCreateCompanionBuilder,
           $$AyahBookmarksTableUpdateCompanionBuilder,
-          (AyahBookmarkRow, $$AyahBookmarksTableReferences),
+          (
+            AyahBookmarkRow,
+            BaseReferences<_$AppDatabase, $AyahBookmarksTable, AyahBookmarkRow>,
+          ),
           AyahBookmarkRow,
-          PrefetchHooks Function({bool ayahId, bool surahId})
+          PrefetchHooks Function()
         > {
   $$AyahBookmarksTableTableManager(_$AppDatabase db, $AyahBookmarksTable table)
     : super(
@@ -7637,60 +7731,15 @@ class $$AyahBookmarksTableTableManager
               .map(
                 (e) => (
                   e.readTable<$AyahBookmarksTable, AyahBookmarkRow>(table),
-                  $$AyahBookmarksTableReferences(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AyahBookmarksTable,
+                    AyahBookmarkRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({ayahId = false, surahId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (ayahId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.ayahId,
-                        referencedTable: $$AyahBookmarksTableReferences
-                            ._ayahIdTable(db),
-                        referencedColumn: $$AyahBookmarksTableReferences
-                            ._ayahIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (surahId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.surahId,
-                        referencedTable: $$AyahBookmarksTableReferences
-                            ._surahIdTable(db),
-                        referencedColumn: $$AyahBookmarksTableReferences
-                            ._surahIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -7705,9 +7754,12 @@ typedef $$AyahBookmarksTableProcessedTableManager =
       $$AyahBookmarksTableAnnotationComposer,
       $$AyahBookmarksTableCreateCompanionBuilder,
       $$AyahBookmarksTableUpdateCompanionBuilder,
-      (AyahBookmarkRow, $$AyahBookmarksTableReferences),
+      (
+        AyahBookmarkRow,
+        BaseReferences<_$AppDatabase, $AyahBookmarksTable, AyahBookmarkRow>,
+      ),
       AyahBookmarkRow,
-      PrefetchHooks Function({bool ayahId, bool surahId})
+      PrefetchHooks Function()
     >;
 typedef $$AdhkarCategoriesTableCreateCompanionBuilder =
     AdhkarCategoriesCompanion Function({
@@ -8001,7 +8053,11 @@ typedef $$AdhkarItemsTableCreateCompanionBuilder =
     AdhkarItemsCompanion Function({
       Value<int> id,
       required int categoryId,
-      required String textAr,
+      Value<String?> titleAr,
+      Value<String?> textAr,
+      Value<int?> refSurahId,
+      Value<int?> refStartAyah,
+      Value<int?> refEndAyah,
       Value<String?> reference,
       Value<int> repeatTarget,
       required int sortOrder,
@@ -8010,7 +8066,11 @@ typedef $$AdhkarItemsTableUpdateCompanionBuilder =
     AdhkarItemsCompanion Function({
       Value<int> id,
       Value<int> categoryId,
-      Value<String> textAr,
+      Value<String?> titleAr,
+      Value<String?> textAr,
+      Value<int?> refSurahId,
+      Value<int?> refStartAyah,
+      Value<int?> refEndAyah,
       Value<String?> reference,
       Value<int> repeatTarget,
       Value<int> sortOrder,
@@ -8037,27 +8097,6 @@ final class $$AdhkarItemsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
-
-  static MultiTypedResultKey<$AdhkarDailyProgressTable, List<AdhkarProgressRow>>
-  _adhkarDailyProgressRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.adhkarDailyProgress,
-        aliasName: 'adhkar_items__id__adhkar_daily_progress__item_id',
-      );
-
-  $$AdhkarDailyProgressTableProcessedTableManager get adhkarDailyProgressRefs {
-    final manager = $$AdhkarDailyProgressTableTableManager(
-      $_db,
-      $_db.adhkarDailyProgress,
-    ).filter((f) => f.itemId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _adhkarDailyProgressRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
 }
 
 class $$AdhkarItemsTableFilterComposer
@@ -8074,8 +8113,28 @@ class $$AdhkarItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get titleAr => $composableBuilder(
+    column: $table.titleAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get textAr => $composableBuilder(
     column: $table.textAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8116,31 +8175,6 @@ class $$AdhkarItemsTableFilterComposer
     );
     return composer;
   }
-
-  Expression<bool> adhkarDailyProgressRefs(
-    Expression<bool> Function($$AdhkarDailyProgressTableFilterComposer f) f,
-  ) {
-    final $$AdhkarDailyProgressTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.adhkarDailyProgress,
-      getReferencedColumn: (t) => t.itemId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AdhkarDailyProgressTableFilterComposer(
-            $db: $db,
-            $table: $db.adhkarDailyProgress,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$AdhkarItemsTableOrderingComposer
@@ -8157,8 +8191,28 @@ class $$AdhkarItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titleAr => $composableBuilder(
+    column: $table.titleAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get textAr => $composableBuilder(
     column: $table.textAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8213,8 +8267,26 @@ class $$AdhkarItemsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get titleAr =>
+      $composableBuilder(column: $table.titleAr, builder: (column) => column);
+
   GeneratedColumn<String> get textAr =>
       $composableBuilder(column: $table.textAr, builder: (column) => column);
+
+  GeneratedColumn<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => column);
@@ -8249,32 +8321,6 @@ class $$AdhkarItemsTableAnnotationComposer
     );
     return composer;
   }
-
-  Expression<T> adhkarDailyProgressRefs<T extends Object>(
-    Expression<T> Function($$AdhkarDailyProgressTableAnnotationComposer a) f,
-  ) {
-    final $$AdhkarDailyProgressTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.adhkarDailyProgress,
-          getReferencedColumn: (t) => t.itemId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$AdhkarDailyProgressTableAnnotationComposer(
-                $db: $db,
-                $table: $db.adhkarDailyProgress,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
 }
 
 class $$AdhkarItemsTableTableManager
@@ -8290,10 +8336,7 @@ class $$AdhkarItemsTableTableManager
           $$AdhkarItemsTableUpdateCompanionBuilder,
           (AdhkarItemRow, $$AdhkarItemsTableReferences),
           AdhkarItemRow,
-          PrefetchHooks Function({
-            bool categoryId,
-            bool adhkarDailyProgressRefs,
-          })
+          PrefetchHooks Function({bool categoryId})
         > {
   $$AdhkarItemsTableTableManager(_$AppDatabase db, $AdhkarItemsTable table)
     : super(
@@ -8310,14 +8353,22 @@ class $$AdhkarItemsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> categoryId = const Value.absent(),
-                Value<String> textAr = const Value.absent(),
+                Value<String?> titleAr = const Value.absent(),
+                Value<String?> textAr = const Value.absent(),
+                Value<int?> refSurahId = const Value.absent(),
+                Value<int?> refStartAyah = const Value.absent(),
+                Value<int?> refEndAyah = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<int> repeatTarget = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
               }) => AdhkarItemsCompanion(
                 id: id,
                 categoryId: categoryId,
+                titleAr: titleAr,
                 textAr: textAr,
+                refSurahId: refSurahId,
+                refStartAyah: refStartAyah,
+                refEndAyah: refEndAyah,
                 reference: reference,
                 repeatTarget: repeatTarget,
                 sortOrder: sortOrder,
@@ -8326,14 +8377,22 @@ class $$AdhkarItemsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int categoryId,
-                required String textAr,
+                Value<String?> titleAr = const Value.absent(),
+                Value<String?> textAr = const Value.absent(),
+                Value<int?> refSurahId = const Value.absent(),
+                Value<int?> refStartAyah = const Value.absent(),
+                Value<int?> refEndAyah = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<int> repeatTarget = const Value.absent(),
                 required int sortOrder,
               }) => AdhkarItemsCompanion.insert(
                 id: id,
                 categoryId: categoryId,
+                titleAr: titleAr,
                 textAr: textAr,
+                refSurahId: refSurahId,
+                refStartAyah: refStartAyah,
+                refEndAyah: refEndAyah,
                 reference: reference,
                 repeatTarget: repeatTarget,
                 sortOrder: sortOrder,
@@ -8346,69 +8405,45 @@ class $$AdhkarItemsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({categoryId = false, adhkarDailyProgressRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (adhkarDailyProgressRefs) db.adhkarDailyProgress,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (categoryId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.categoryId,
-                            referencedTable: $$AdhkarItemsTableReferences
-                                ._categoryIdTable(db),
-                            referencedColumn: $$AdhkarItemsTableReferences
-                                ._categoryIdTable(db)
-                                .id,
-                          ) as T;
-                        }
+          prefetchHooksCallback: ({categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$AdhkarItemsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$AdhkarItemsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (adhkarDailyProgressRefs)
-                        await $_getPrefetchedDataByColumns<
-                          AdhkarItemRow,
-                          $AdhkarItemsTable,
-                          AdhkarProgressRow,
-                          $AdhkarDailyProgressTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$AdhkarItemsTableReferences
-                              ._adhkarDailyProgressRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$AdhkarItemsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).adhkarDailyProgressRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'item_id',
-                          typedResults: items,
-                        ),
-                    ];
+                    return state;
                   },
-                );
+              getPrefetchedDataCallback: (items) async {
+                return [];
               },
+            );
+          },
         ),
       );
 }
@@ -8425,7 +8460,7 @@ typedef $$AdhkarItemsTableProcessedTableManager =
       $$AdhkarItemsTableUpdateCompanionBuilder,
       (AdhkarItemRow, $$AdhkarItemsTableReferences),
       AdhkarItemRow,
-      PrefetchHooks Function({bool categoryId, bool adhkarDailyProgressRefs})
+      PrefetchHooks Function({bool categoryId})
     >;
 typedef $$AdhkarDailyProgressTableCreateCompanionBuilder =
     AdhkarDailyProgressCompanion Function({
@@ -8446,37 +8481,6 @@ typedef $$AdhkarDailyProgressTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$AdhkarDailyProgressTableReferences
-    extends
-        BaseReferences<
-          _$AppDatabase,
-          $AdhkarDailyProgressTable,
-          AdhkarProgressRow
-        > {
-  $$AdhkarDailyProgressTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $AdhkarItemsTable _itemIdTable(_$AppDatabase db) => db.adhkarItems
-      .createAlias('adhkar_daily_progress__item_id__adhkar_items__id');
-
-  $$AdhkarItemsTableProcessedTableManager get itemId {
-    final $_column = $_itemColumn<int>('item_id')!;
-
-    final manager = $$AdhkarItemsTableTableManager(
-      $_db,
-      $_db.adhkarItems,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_itemIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
 class $$AdhkarDailyProgressTableFilterComposer
     extends Composer<_$AppDatabase, $AdhkarDailyProgressTable> {
   $$AdhkarDailyProgressTableFilterComposer({
@@ -8488,6 +8492,11 @@ class $$AdhkarDailyProgressTableFilterComposer
   });
   ColumnFilters<String> get dateKey => $composableBuilder(
     column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8505,29 +8514,6 @@ class $$AdhkarDailyProgressTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$AdhkarItemsTableFilterComposer get itemId {
-    final $$AdhkarItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.itemId,
-      referencedTable: $db.adhkarItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AdhkarItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.adhkarItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AdhkarDailyProgressTableOrderingComposer
@@ -8541,6 +8527,11 @@ class $$AdhkarDailyProgressTableOrderingComposer
   });
   ColumnOrderings<String> get dateKey => $composableBuilder(
     column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8558,29 +8549,6 @@ class $$AdhkarDailyProgressTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$AdhkarItemsTableOrderingComposer get itemId {
-    final $$AdhkarItemsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.itemId,
-      referencedTable: $db.adhkarItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AdhkarItemsTableOrderingComposer(
-            $db: $db,
-            $table: $db.adhkarItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AdhkarDailyProgressTableAnnotationComposer
@@ -8595,6 +8563,9 @@ class $$AdhkarDailyProgressTableAnnotationComposer
   GeneratedColumn<String> get dateKey =>
       $composableBuilder(column: $table.dateKey, builder: (column) => column);
 
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
   GeneratedColumn<int> get currentCount => $composableBuilder(
     column: $table.currentCount,
     builder: (column) => column,
@@ -8605,29 +8576,6 @@ class $$AdhkarDailyProgressTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  $$AdhkarItemsTableAnnotationComposer get itemId {
-    final $$AdhkarItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.itemId,
-      referencedTable: $db.adhkarItems,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AdhkarItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.adhkarItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$AdhkarDailyProgressTableTableManager
@@ -8641,9 +8589,16 @@ class $$AdhkarDailyProgressTableTableManager
           $$AdhkarDailyProgressTableAnnotationComposer,
           $$AdhkarDailyProgressTableCreateCompanionBuilder,
           $$AdhkarDailyProgressTableUpdateCompanionBuilder,
-          (AdhkarProgressRow, $$AdhkarDailyProgressTableReferences),
+          (
+            AdhkarProgressRow,
+            BaseReferences<
+              _$AppDatabase,
+              $AdhkarDailyProgressTable,
+              AdhkarProgressRow
+            >,
+          ),
           AdhkarProgressRow,
-          PrefetchHooks Function({bool itemId})
+          PrefetchHooks Function()
         > {
   $$AdhkarDailyProgressTableTableManager(
     _$AppDatabase db,
@@ -8702,49 +8657,15 @@ class $$AdhkarDailyProgressTableTableManager
                   e.readTable<$AdhkarDailyProgressTable, AdhkarProgressRow>(
                     table,
                   ),
-                  $$AdhkarDailyProgressTableReferences(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AdhkarDailyProgressTable,
+                    AdhkarProgressRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({itemId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (itemId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.itemId,
-                        referencedTable: $$AdhkarDailyProgressTableReferences
-                            ._itemIdTable(db),
-                        referencedColumn: $$AdhkarDailyProgressTableReferences
-                            ._itemIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -8759,9 +8680,16 @@ typedef $$AdhkarDailyProgressTableProcessedTableManager =
       $$AdhkarDailyProgressTableAnnotationComposer,
       $$AdhkarDailyProgressTableCreateCompanionBuilder,
       $$AdhkarDailyProgressTableUpdateCompanionBuilder,
-      (AdhkarProgressRow, $$AdhkarDailyProgressTableReferences),
+      (
+        AdhkarProgressRow,
+        BaseReferences<
+          _$AppDatabase,
+          $AdhkarDailyProgressTable,
+          AdhkarProgressRow
+        >,
+      ),
       AdhkarProgressRow,
-      PrefetchHooks Function({bool itemId})
+      PrefetchHooks Function()
     >;
 typedef $$TasbihSessionsTableCreateCompanionBuilder =
     TasbihSessionsCompanion Function({
@@ -9017,14 +8945,22 @@ typedef $$TasbihSessionsTableProcessedTableManager =
 typedef $$DuasTableCreateCompanionBuilder = DuasCompanion Function({
   Value<int> id,
   required String category,
-  required String textAr,
+  Value<String?> titleAr,
+  Value<String?> textAr,
+  Value<int?> refSurahId,
+  Value<int?> refStartAyah,
+  Value<int?> refEndAyah,
   Value<String?> reference,
   Value<bool> isFavorite,
 });
 typedef $$DuasTableUpdateCompanionBuilder = DuasCompanion Function({
   Value<int> id,
   Value<String> category,
-  Value<String> textAr,
+  Value<String?> titleAr,
+  Value<String?> textAr,
+  Value<int?> refSurahId,
+  Value<int?> refStartAyah,
+  Value<int?> refEndAyah,
   Value<String?> reference,
   Value<bool> isFavorite,
 });
@@ -9047,8 +8983,28 @@ class $$DuasTableFilterComposer extends Composer<_$AppDatabase, $DuasTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get titleAr => $composableBuilder(
+    column: $table.titleAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get textAr => $composableBuilder(
     column: $table.textAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9081,8 +9037,28 @@ class $$DuasTableOrderingComposer extends Composer<_$AppDatabase, $DuasTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titleAr => $composableBuilder(
+    column: $table.titleAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get textAr => $composableBuilder(
     column: $table.textAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9112,8 +9088,26 @@ class $$DuasTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
+  GeneratedColumn<String> get titleAr =>
+      $composableBuilder(column: $table.titleAr, builder: (column) => column);
+
   GeneratedColumn<String> get textAr =>
       $composableBuilder(column: $table.textAr, builder: (column) => column);
+
+  GeneratedColumn<int> get refSurahId => $composableBuilder(
+    column: $table.refSurahId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refStartAyah => $composableBuilder(
+    column: $table.refStartAyah,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refEndAyah => $composableBuilder(
+    column: $table.refEndAyah,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => column);
@@ -9154,13 +9148,21 @@ class $$DuasTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> category = const Value.absent(),
-                Value<String> textAr = const Value.absent(),
+                Value<String?> titleAr = const Value.absent(),
+                Value<String?> textAr = const Value.absent(),
+                Value<int?> refSurahId = const Value.absent(),
+                Value<int?> refStartAyah = const Value.absent(),
+                Value<int?> refEndAyah = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
               }) => DuasCompanion(
                 id: id,
                 category: category,
+                titleAr: titleAr,
                 textAr: textAr,
+                refSurahId: refSurahId,
+                refStartAyah: refStartAyah,
+                refEndAyah: refEndAyah,
                 reference: reference,
                 isFavorite: isFavorite,
               ),
@@ -9168,13 +9170,21 @@ class $$DuasTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String category,
-                required String textAr,
+                Value<String?> titleAr = const Value.absent(),
+                Value<String?> textAr = const Value.absent(),
+                Value<int?> refSurahId = const Value.absent(),
+                Value<int?> refStartAyah = const Value.absent(),
+                Value<int?> refEndAyah = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
               }) => DuasCompanion.insert(
                 id: id,
                 category: category,
+                titleAr: titleAr,
                 textAr: textAr,
+                refSurahId: refSurahId,
+                refStartAyah: refStartAyah,
+                refEndAyah: refEndAyah,
                 reference: reference,
                 isFavorite: isFavorite,
               ),

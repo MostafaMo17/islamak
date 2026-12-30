@@ -1,3 +1,4 @@
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/daos/adhkar_dao.dart';
 import 'package:sakina/core/utils/date_key.dart';
@@ -11,46 +12,61 @@ class DriftAdhkarRepository implements AdhkarRepository {
   final DateTime Function() _now;
 
   @override
-  Future<List<AdhkarCategory>> categories() async => [
-    for (final row in await _dao.categories())
-      AdhkarCategory(id: row.id, slug: row.slug, titleAr: row.titleAr),
-  ];
+  Future<List<AdhkarCategory>> library() async {
+    final items = await _dao.allItems();
+    return [
+      for (final category in await _dao.categories())
+        AdhkarCategory(
+          id: category.id,
+          slug: category.slug,
+          titleAr: category.titleAr,
+          items: [
+            for (final row in items)
+              if (row.categoryId == category.id)
+                Dhikr(
+                  id: row.id,
+                  repeatTarget: row.repeatTarget,
+                  titleAr: row.titleAr,
+                  textAr: row.textAr,
+                  quranRef: _refOf(
+                    row.refSurahId,
+                    row.refStartAyah,
+                    row.refEndAyah,
+                  ),
+                  reference: row.reference,
+                ),
+          ],
+        ),
+    ];
+  }
 
   @override
-  Future<List<Dhikr>> itemsOf(int categoryId) async => [
-    for (final row in await _dao.itemsOf(categoryId))
-      Dhikr(
-        id: row.id,
-        textAr: row.textAr,
-        repeatTarget: row.repeatTarget,
-        reference: row.reference,
-      ),
-  ];
+  Future<Map<int, int>> countsOn(DateTime day) async => {
+    for (final row in await _dao.progressOn(dateKeyOf(day)))
+      row.itemId: row.currentCount,
+  };
 
   @override
-  Stream<Map<int, DhikrProgress>> watchProgress(DateTime day) => _dao
-      .watchProgress(dateKeyOf(day))
-      .map(
-        (rows) => {
-          for (final row in rows)
-            row.itemId: DhikrProgress(
-              count: row.currentCount,
-              completed: row.completed,
-            ),
-        },
+  Future<void> saveCount(DateTime day, Dhikr dhikr, int count) =>
+      _dao.saveProgress(
+        AdhkarProgressRow(
+          dateKey: dateKeyOf(day),
+          itemId: dhikr.id,
+          currentCount: count,
+          completed: dhikr.isCompleteAt(count),
+          updatedAt: _now(),
+        ),
       );
 
   @override
-  Future<DhikrProgress> countOnce(int dhikrId) async {
-    final now = _now();
-    final row = await _dao.countOnce(
-      dateKey: dateKeyOf(now),
-      itemId: dhikrId,
-      now: now,
-    );
-    return DhikrProgress(count: row.currentCount, completed: row.completed);
-  }
+  Future<void> clearCounts(DateTime day, Iterable<Dhikr> items) =>
+      _dao.clearProgress(dateKeyOf(day), [for (final item in items) item.id]);
 }
+
+QuranRef? _refOf(int? surahId, int? startAyah, int? endAyah) =>
+    surahId == null || startAyah == null || endAyah == null
+    ? null
+    : QuranRef(surahId: surahId, startAyah: startAyah, endAyah: endAyah);
 
 class DriftTasbihRepository implements TasbihRepository {
   const DriftTasbihRepository(this._dao, this._now);
@@ -145,7 +161,9 @@ class DriftDuasRepository implements DuasRepository {
         Dua(
           id: row.id,
           category: row.category,
+          titleAr: row.titleAr,
           textAr: row.textAr,
+          quranRef: _refOf(row.refSurahId, row.refStartAyah, row.refEndAyah),
           isFavorite: row.isFavorite,
           reference: row.reference,
         ),

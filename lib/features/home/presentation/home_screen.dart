@@ -61,12 +61,12 @@ class _ShortcutChip extends StatelessWidget {
       HomeShortcut.morningAdhkar => (
         'أذكار الصباح',
         Icons.wb_sunny_outlined,
-        AppRoutes.adhkar,
+        AppRoutes.adhkarCategory('morning'),
       ),
       HomeShortcut.eveningAdhkar => (
         'أذكار المساء',
         Icons.nights_stay_outlined,
-        AppRoutes.adhkar,
+        AppRoutes.adhkarCategory('evening'),
       ),
       HomeShortcut.adhkar => (
         'الأذكار',

@@ -96,15 +96,16 @@ void main() {
     expect(bookmarks.single.ayahId, 2);
   });
 
-  test('foreign keys are enforced', () async {
-    final orphan = AyahBookmarksCompanion.insert(
-      id: 'b1',
-      ayahId: 999,
-      surahId: 1,
-      pageNumber: 1,
-      createdAt: DateTime(2027),
+  test('foreign keys are enforced between content tables', () async {
+    final orphan = AdhkarItemsCompanion.insert(
+      categoryId: 999,
+      textAr: const Value('نص تجريبي'),
+      sortOrder: 0,
     );
-    await expectLater(database.quranDao.saveBookmark(orphan), throwsException);
+    await expectLater(
+      database.adhkarDao.importAdhkar(const [], [orphan]),
+      throwsException,
+    );
   });
 
   group('ContentSeeder', () {
@@ -126,7 +127,11 @@ void main() {
 
     test('imports every dataset once', () async {
       final seeder = ContentSeeder(database, _jsonBundle(allFiles));
-      expect(await seeder.seedPending(), ContentDataset.values);
+      // The optional extra files are not part of this bundle.
+      expect(
+        await seeder.seedPending(),
+        ContentDataset.values.where((d) => !d.name.startsWith('extra')),
+      );
       expect(await seeder.seedPending(), isEmpty);
 
       final surahs = await database.quranDao.allSurahs();
@@ -168,7 +173,7 @@ void main() {
         _jsonBundle({
           AssetPaths.citiesJson: {
             'items': [
-              {'id': 1, 'name_ar': 'مدينة', 'calc_method': 'unknown'},
+              {'id': 1, 'nameAr': 'مدينة', 'calcMethod': 'unknown'},
             ],
           },
         }),

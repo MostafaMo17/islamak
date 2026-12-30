@@ -29,8 +29,9 @@ Future<PreferencesService> launchApp(
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   if (database == null) {
-    database = createTestDatabase();
-    addTearDown(database.close);
+    final seeded = database = createTestDatabase();
+    addTearDown(seeded.close);
+    await tester.runAsync(() => seedBundledContent(seeded));
   }
 
   final store = await createTestPreferences({
@@ -74,10 +75,13 @@ Future<void> scrollAndTap(WidgetTester tester, Finder target) async {
   await tester.scrollUntilVisible(
     target,
     100,
-    scrollable: find.descendant(
-      of: find.byType(ListView).hitTestable(),
-      matching: find.byType(Scrollable),
-    ),
+    // The list itself comes first; search fields and chip rows scroll too.
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView).hitTestable(),
+          matching: find.byType(Scrollable),
+        )
+        .first,
   );
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();

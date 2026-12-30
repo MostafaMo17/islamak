@@ -39,15 +39,21 @@ class ZadScreen extends StatelessWidget {
     ),
     (
       icon: Icons.event_note_outlined,
-      title: 'الختمة',
+      title: 'خطة الختمة',
       subtitle: 'وِرد يومي حتى تختم',
       route: AppRoutes.khatmah,
     ),
     (
       icon: Icons.school_outlined,
-      title: 'الفقه الميسّر',
+      title: 'الفقه المبسط',
       subtitle: 'أحكام العبادات بعبارة سهلة',
       route: AppRoutes.fiqh,
+    ),
+    (
+      icon: Icons.explore_outlined,
+      title: 'القبلة',
+      subtitle: 'اتجاهها من مدينتك',
+      route: AppRoutes.qibla,
     ),
     (
       icon: Icons.settings_outlined,
