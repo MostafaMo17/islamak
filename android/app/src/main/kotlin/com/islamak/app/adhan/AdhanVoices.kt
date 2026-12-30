@@ -39,7 +39,8 @@ sealed class AdhanSource {
 object AdhanVoices {
     const val CUSTOM = "custom"
 
-    private val bundledIds = listOf("abdelbasset", "refaat", "afasy", "makkah")
+    /** In the order in which they stand in for a missing one. */
+    private val bundledIds = listOf("aaqib", "abdelbasset", "refaat", "afasy", "makkah")
 
     val allIds: List<String> = bundledIds + CUSTOM
 

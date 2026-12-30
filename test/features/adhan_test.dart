@@ -127,7 +127,7 @@ void main() {
     Future<void> openAdhan(WidgetTester tester) async {
       await tester.tap(tabLabel('المواقيت'));
       await tester.pumpAndSettle();
-      await scrollAndTap(tester, find.text('الأذان'));
+      await scrollAndTap(tester, find.text('إعدادات الأذان والأصوات'));
       await tester.pumpAndSettle();
     }
 
@@ -246,7 +246,7 @@ void main() {
       final preferences = await launch(tester);
       await openAdhan(tester);
       expect(find.text('جاهز'), findsNWidgets(2));
-      expect(find.text('أضف الملف أو اختر من جهازك'), findsNWidgets(2));
+      expect(find.text('أضف الملف أو اختر من جهازك'), findsNWidgets(3));
 
       final play = find.byTooltip('استمع: أذان الحرم المكي');
       final stop = find.byTooltip('إيقاف التجربة');
@@ -264,7 +264,7 @@ void main() {
       await tester.tap(find.byType(BackButton).hitTestable());
       await tester.pumpAndSettle();
       expect(platform.calls, contains('stopPreview'));
-      expect(preferences.muadhin, Muadhin.abdelbasset);
+      expect(preferences.muadhin, Muadhin.aaqib);
     });
 
     testWidgets('a sound from the phone is selected, and can go again', (
@@ -279,7 +279,7 @@ void main() {
       await scrollAndTap(tester, pick);
       await tester.pumpAndSettle();
       expect(find.textContaining('لا يمكن تشغيل هذا الملف'), findsOneWidget);
-      expect(preferences.muadhin, Muadhin.abdelbasset);
+      expect(preferences.muadhin, Muadhin.aaqib);
 
       platform.nextPick = const Ok('أذان جدي');
       await tester.pump(const Duration(seconds: 5));
@@ -294,7 +294,7 @@ void main() {
       await scrollAndTap(tester, find.byTooltip('حذف الصوت'));
       await tester.pumpAndSettle();
       expect(find.text('أذان جدي'), findsNothing);
-      expect(preferences.muadhin, Muadhin.abdelbasset);
+      expect(preferences.muadhin, Muadhin.aaqib);
     });
 
     testWidgets('reminder, silent mode and tests reach the native side', (

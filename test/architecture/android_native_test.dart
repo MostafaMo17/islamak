@@ -76,4 +76,20 @@ void main() {
       contains('tools:keep="@raw/adhan_*,@raw/pre_adhan_reminder"'),
     );
   });
+
+  test('every bundled sound is a real, small MP3 with an allowed name', () {
+    final sounds = [
+      for (final file in Directory('$main/res/raw').listSync())
+        if (file is File && !file.path.endsWith('keep.xml')) file,
+    ];
+    expect(sounds, isNotEmpty);
+    for (final sound in sounds) {
+      expect(sound.uri.pathSegments.last, matches(r'^[a-z][a-z0-9_]*\.mp3$'));
+      final bytes = sound.readAsBytesSync();
+      expect(bytes.length, inInclusiveRange(5000, 1500 * 1024));
+      final hasTag = String.fromCharCodes(bytes.take(3)) == 'ID3';
+      final isFrame = bytes[0] == 0xFF && bytes[1] & 0xE0 == 0xE0;
+      expect(hasTag || isFrame, isTrue, reason: sound.path);
+    }
+  });
 }
