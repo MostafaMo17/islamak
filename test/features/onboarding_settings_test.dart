@@ -150,10 +150,7 @@ void main() {
       tester,
     ) async {
       final preferences = await open(tester);
-      await scrollAndTap(
-        tester,
-        find.text('إظهار شاشة الصدقة الجارية عند الفتح'),
-      );
+      await scrollAndTap(tester, find.text('شاشة الصدقة الجارية عند الفتح'));
       await tester.pumpAndSettle();
       expect(preferences.showDedication, isFalse);
 

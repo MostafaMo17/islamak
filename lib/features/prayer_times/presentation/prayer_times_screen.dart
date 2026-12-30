@@ -10,6 +10,7 @@ import 'package:sakina/features/prayer_times/presentation/widgets/prayer_setting
 import 'package:sakina/features/prayer_times/presentation/widgets/prayer_timeline.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
+import 'package:sakina/shared/widgets/tile_grid.dart';
 
 class PrayerTimesScreen extends ConsumerWidget {
   const PrayerTimesScreen({super.key});
@@ -29,26 +30,28 @@ class PrayerTimesScreen extends ConsumerWidget {
       children: [
         const NextPrayerHero(),
         if (AdhanPermissionNotice.isNeeded(ref)) const AdhanPermissionNotice(),
-        if (calendar != null) ...[
-          PrayerTimeline(calendar: calendar),
-          CalmLinkCard(
-            icon: Icons.location_city_outlined,
-            title: 'تغيير المدينة',
-            subtitle: calendar.location.label,
-            onTap: () => showCityPicker(context),
-          ),
-        ],
+        if (calendar != null) PrayerTimeline(calendar: calendar),
         CalmLinkCard(
           icon: Icons.notifications_active_outlined,
-          title: 'الأذان',
-          subtitle: 'صوت المؤذن والتنبيه والصلاحيات',
+          title: 'إعدادات الأذان والأصوات',
+          subtitle: 'صوت المؤذن والتنبيه قبل الأذان والصلاحيات',
           onTap: () => context.go(AppRoutes.adhan),
         ),
-        CalmLinkCard(
-          icon: Icons.explore_outlined,
-          title: 'القبلة',
-          subtitle: 'اتجاه القبلة من موقعك',
-          onTap: () => context.go(AppRoutes.qibla),
+        TileGrid(
+          children: [
+            FeatureTile(
+              icon: Icons.location_city_outlined,
+              title: 'تغيير المدينة',
+              subtitle: calendar?.location.label ?? 'أو موقعك الحالي',
+              onTap: () => showCityPicker(context),
+            ),
+            FeatureTile(
+              icon: Icons.explore_outlined,
+              title: 'القبلة',
+              subtitle: 'اتجاهها من موقعك',
+              onTap: () => context.go(AppRoutes.qibla),
+            ),
+          ],
         ),
       ],
     );

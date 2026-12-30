@@ -11,9 +11,10 @@ import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/onboarding/onboarding.dart';
 import 'package:sakina/features/quran/quran.dart';
 import 'package:sakina/features/settings/application/dedication_setting_controller.dart';
+import 'package:sakina/features/settings/presentation/widgets/sources_sheet.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
-import 'package:sakina/shared/widgets/calm_link_card.dart';
+import 'package:sakina/shared/widgets/grouped_card.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -49,53 +50,58 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const QuranContentCard(),
         const SectionHeader('الصلاة والأذان'),
-        CalmLinkCard(
-          icon: Icons.schedule_outlined,
-          title: 'المواقيت',
-          subtitle: 'طريقة الحساب وتعديل الدقائق والتاريخ الهجري',
-          onTap: () => context.go(AppRoutes.prayerTimes),
-        ),
-        CalmLinkCard(
-          icon: Icons.notifications_active_outlined,
-          title: 'الأذان',
-          subtitle: 'صوت المؤذن والتنبيه والصلاحيات',
-          onTap: () => context.go(AppRoutes.adhan),
-        ),
-        CalmLinkCard(
-          icon: Icons.battery_saver_outlined,
-          title: 'إرشادات البطارية',
-          subtitle: 'إن تأخر الأذان على هاتفك',
-          onTap: () => context.go(AppRoutes.batteryGuide),
-        ),
-        const SectionHeader('بياناتك'),
-        CalmLinkCard(
-          icon: Icons.save_outlined,
-          title: 'النسخ الاحتياطي والاستعادة',
-          subtitle: 'تبقى بياناتك على جهازك',
-          onTap: () => context.go(AppRoutes.backup),
+        GroupedCard(
+          children: [
+            GroupedLink(
+              icon: Icons.schedule_outlined,
+              title: 'المواقيت',
+              subtitle: 'طريقة الحساب وتعديل الدقائق والتاريخ الهجري',
+              onTap: () => context.go(AppRoutes.prayerTimes),
+            ),
+            GroupedLink(
+              icon: Icons.notifications_active_outlined,
+              title: 'الأذان والأصوات',
+              subtitle: 'صوت المؤذن والتنبيه والصلاحيات',
+              onTap: () => context.go(AppRoutes.adhan),
+            ),
+            GroupedLink(
+              icon: Icons.battery_saver_outlined,
+              title: 'إرشادات البطارية',
+              subtitle: 'إن تأخر الأذان على هاتفك',
+              onTap: () => context.go(AppRoutes.batteryGuide),
+            ),
+          ],
         ),
         const SectionHeader('عام'),
-        CalmCard(
-          padding: EdgeInsets.zero,
-          child: SwitchListTile(
-            title: const Text('إظهار شاشة الصدقة الجارية عند الفتح'),
-            value: ref.watch(dedicationSettingProvider),
-            onChanged: ref.read(dedicationSettingProvider.notifier).set,
-          ),
-        ),
-        CalmLinkCard(
-          icon: Icons.replay_outlined,
-          title: 'إعادة عرض شاشة البداية',
-          onTap: () =>
-              ref.read(onboardingControllerProvider.notifier).restart(),
+        GroupedCard(
+          children: [
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+              ),
+              title: Text(
+                'شاشة الصدقة الجارية عند الفتح',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              value: ref.watch(dedicationSettingProvider),
+              onChanged: ref.read(dedicationSettingProvider.notifier).set,
+            ),
+            GroupedLink(
+              icon: Icons.save_outlined,
+              title: 'النسخ الاحتياطي والاستعادة',
+              subtitle: 'تبقى بياناتك على جهازك',
+              onTap: () => context.go(AppRoutes.backup),
+            ),
+            GroupedLink(
+              icon: Icons.replay_outlined,
+              title: 'إعادة عرض شاشة البداية',
+              onTap: () =>
+                  ref.read(onboardingControllerProvider.notifier).restart(),
+            ),
+          ],
         ),
         const SectionHeader('حول التطبيق'),
-        CalmLinkCard(
-          icon: Icons.nightlight_outlined,
-          title: AppConstants.appName,
-          subtitle: AppConstants.dedicationFullLine,
-          onTap: () => context.go(AppRoutes.sadaqah),
-        ),
+        const _AboutCard(),
       ],
     );
   }
@@ -154,6 +160,50 @@ class _FontScaleCard extends ConsumerWidget {
             divisions: 8,
             onChanged: ref.read(fontScaleControllerProvider.notifier).select,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutCard extends StatelessWidget {
+  const _AboutCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return GroupedCard(
+      children: [
+        GroupedLink(
+          icon: Icons.nightlight_outlined,
+          title: AppConstants.appName,
+          subtitle: AppConstants.dedicationFullLine,
+          onTap: () => context.go(AppRoutes.sadaqah),
+        ),
+        GroupedLink(
+          icon: Icons.verified_outlined,
+          title: 'المصادر والتراخيص',
+          subtitle: 'من أين جاء نص المصحف والتفسير والخطوط',
+          onTap: () => showSources(context),
+        ),
+        const _VersionRow(),
+      ],
+    );
+  }
+}
+
+class _VersionRow extends StatelessWidget {
+  const _VersionRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('الإصدار ${AppConstants.appVersion}', style: text.bodyMedium),
+          Text('بناء ${AppConstants.appBuild}', style: text.bodySmall),
         ],
       ),
     );

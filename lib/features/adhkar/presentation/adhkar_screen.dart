@@ -21,6 +21,17 @@ class AdhkarScreen extends ConsumerWidget {
     'waking': Icons.alarm_outlined,
   };
 
+  /// Without the zero, which looks like a dot in Arabic digits.
+  static String _status(int done, int total) =>
+      (done == 0
+              ? total > 10
+                    ? '$total ذكرًا'
+                    : '$total أذكار'
+              : done == total
+              ? 'اكتملت اليوم'
+              : 'أتممت $done من $total')
+          .toArabicDigits();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(adhkarLibraryProvider);
@@ -39,9 +50,13 @@ class AdhkarScreen extends ConsumerWidget {
           CalmLinkCard(
             icon: _icons[category.slug] ?? Icons.auto_awesome_outlined,
             title: category.titleAr,
-            subtitle:
-                'أتممت ${category.completedIn(counts)} من ${category.items.length}'
-                    .toArabicDigits(),
+            subtitle: _status(
+              category.completedIn(counts),
+              category.items.length,
+            ),
+            progress: category.completedIn(counts) == 0
+                ? null
+                : category.completedIn(counts) / category.items.length,
             onTap: () => context.go(AppRoutes.adhkarCategory(category.slug)),
           ),
       ],

@@ -7,6 +7,7 @@ import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/adhkar/domain/adhkar_models.dart';
 import 'package:sakina/features/quran/quran.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
+import 'package:sakina/shared/widgets/thin_progress_bar.dart';
 
 /// One dhikr. The whole card is the counter.
 class DhikrCard extends ConsumerWidget {
@@ -54,22 +55,7 @@ class DhikrCard extends ConsumerWidget {
             ),
           Row(
             children: [
-              Expanded(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(end: count / dhikr.repeatTarget),
-                  duration: AppMotion.standard,
-                  curve: AppMotion.curve,
-                  builder: (_, value, _) => LinearProgressIndicator(
-                    value: value,
-                    minHeight: 4,
-                    color: scheme.secondary,
-                    backgroundColor: scheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
-                    stopIndicatorRadius: 0,
-                    trackGap: 0,
-                  ),
-                ),
-              ),
+              Expanded(child: ThinProgressBar(count / dhikr.repeatTarget)),
               const SizedBox(width: AppSpacing.md),
               SizedBox(
                 height: 28,

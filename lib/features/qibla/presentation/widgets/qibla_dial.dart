@@ -7,12 +7,20 @@ import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 /// Compass card with a gold needle towards the qibla. North is up until a
 /// [heading] turns the whole card.
 class QiblaDial extends StatefulWidget {
-  const QiblaDial({required this.bearing, required this.heading, super.key});
+  const QiblaDial({
+    required this.bearing,
+    required this.heading,
+    this.isFacing = false,
+    super.key,
+  });
 
   final double bearing;
 
   /// Where the top of the phone points, or `null` without a compass.
   final double? heading;
+
+  /// Lights the ring up.
+  final bool isFacing;
 
   @override
   State<QiblaDial> createState() => _QiblaDialState();
@@ -41,10 +49,12 @@ class _QiblaDialState extends State<QiblaDial> {
         child: CustomPaint(
           painter: _DialPainter(
             bearing: widget.bearing,
-            face: theme.colorScheme.surface,
+            isFacing: widget.isFacing,
+            face: theme.colorScheme.surface.withValues(alpha: 0.6),
             line: theme.colorScheme.outlineVariant,
             ink: theme.colorScheme.onSurfaceVariant,
             lapis: theme.colorScheme.primary,
+            kaaba: theme.colorScheme.onPrimary,
             gold: theme.colorScheme.secondary,
             labelStyle: theme.textTheme.titleSmall!,
           ),
@@ -57,10 +67,12 @@ class _QiblaDialState extends State<QiblaDial> {
 class _DialPainter extends CustomPainter {
   const _DialPainter({
     required this.bearing,
+    required this.isFacing,
     required this.face,
     required this.line,
     required this.ink,
     required this.lapis,
+    required this.kaaba,
     required this.gold,
     required this.labelStyle,
   });
@@ -69,10 +81,12 @@ class _DialPainter extends CustomPainter {
   static const List<String> _directions = ['شمال', 'شرق', 'جنوب', 'غرب'];
 
   final double bearing;
+  final bool isFacing;
   final Color face;
   final Color line;
   final Color ink;
   final Color lapis;
+  final Color kaaba;
   final Color gold;
   final TextStyle labelStyle;
 
@@ -91,7 +105,7 @@ class _DialPainter extends CustomPainter {
         radius,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
+          ..strokeWidth = isFacing ? 4 : 1.5
           ..color = gold,
       )
       ..drawCircle(
@@ -170,7 +184,13 @@ class _DialPainter extends CustomPainter {
     canvas
       ..drawRRect(
         RRect.fromRectAndRadius(cube, const Radius.circular(3)),
-        Paint()..color = lapis,
+        Paint()..color = kaaba,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(cube, const Radius.circular(3)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = gold,
       )
       ..drawRect(
         Rect.fromLTWH(cube.left, cube.top + 5, cube.width, 3),
@@ -182,6 +202,7 @@ class _DialPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DialPainter oldDelegate) =>
       oldDelegate.bearing != bearing ||
+      oldDelegate.isFacing != isFacing ||
       oldDelegate.face != face ||
       oldDelegate.lapis != lapis;
 }

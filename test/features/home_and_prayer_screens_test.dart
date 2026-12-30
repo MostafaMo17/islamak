@@ -4,6 +4,7 @@ import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
+import 'package:sakina/features/adhkar/presentation/widgets/dua_card.dart';
 import 'package:sakina/features/home/domain/home_shortcut.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/prayer_timeline.dart';
 
@@ -114,6 +115,24 @@ void main() {
       expect(screenTitle('المصحف'), findsOneWidget);
     });
 
+    testWidgets('has a dua for the day, and Surah al-Kahf on Fridays', (
+      tester,
+    ) async {
+      await launch(tester);
+      expect(find.text('سورة الكهف'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('دعاء اليوم'),
+        200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      expect(find.byType(DuaCard), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      now = DateTime.utc(2027, 1, 1, 11);
+      await launch(tester);
+      expect(find.text('سورة الكهف'), findsOneWidget);
+    });
+
     testWidgets('without a city it offers to choose one', (tester) async {
       final preferences = await launch(tester, cityId: null);
       await tester.tap(find.text('اختيار المدينة'));
@@ -138,22 +157,16 @@ void main() {
     });
   });
 
-  test('shortcuts follow the time of day and Friday', () {
-    // 30 December 2026 is a Wednesday, 1 January 2027 a Friday.
-    List<HomeShortcut> at(int hour, {int day = 30}) =>
-        homeShortcutsAt(DateTime(2026, 12, day, hour));
-    const tasbih = HomeShortcut.tasbih;
-    expect(at(3), [HomeShortcut.adhkar, tasbih]);
-    expect(at(4), [HomeShortcut.morningAdhkar, tasbih]);
-    expect(at(11), [HomeShortcut.morningAdhkar, tasbih]);
-    expect(at(12), [HomeShortcut.adhkar, tasbih]);
-    expect(at(15), [HomeShortcut.eveningAdhkar, tasbih]);
-    expect(at(23), [HomeShortcut.eveningAdhkar, tasbih]);
-    expect(at(8, day: 32), [
-      HomeShortcut.kahfReminder,
-      HomeShortcut.morningAdhkar,
-      tasbih,
-    ]);
+  test('the first shortcut follows the time of day', () {
+    HomeShortcut at(int hour) =>
+        homeShortcutsAt(DateTime(2026, 12, 30, hour)).first;
+    expect(at(3), HomeShortcut.adhkar);
+    expect(at(4), HomeShortcut.morningAdhkar);
+    expect(at(11), HomeShortcut.morningAdhkar);
+    expect(at(12), HomeShortcut.adhkar);
+    expect(at(15), HomeShortcut.eveningAdhkar);
+    expect(at(23), HomeShortcut.eveningAdhkar);
+    expect(homeShortcutsAt(DateTime(2026, 12, 30)), hasLength(4));
   });
 
   group('prayer times screen', () {

@@ -11,6 +11,7 @@ import 'package:sakina/features/qibla/presentation/widgets/qibla_dial.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
+import 'package:sakina/shared/widgets/lapis_card.dart';
 
 class QiblaScreen extends ConsumerWidget {
   const QiblaScreen({super.key});
@@ -48,7 +49,6 @@ class _QiblaCompass extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final reading = state.hasCompass
         ? ref.watch(compassReadingProvider).value
         : null;
@@ -64,33 +64,50 @@ class _QiblaCompass extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        CalmCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            spacing: AppSpacing.md,
-            children: [
-              if (placeName != null)
-                Text('القبلة من $placeName', style: text.titleMedium),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 300),
-                child: Semantics(
-                  image: true,
-                  label: 'سهم القبلة عند $degrees من الشمال',
-                  child: QiblaDial(
-                    bearing: state.bearing,
-                    heading: reading?.heading,
+        LapisCard(
+          // Its own theme applies below it.
+          child: Builder(
+            builder: (context) {
+              final lapis = Theme.of(context);
+              return Column(
+                spacing: AppSpacing.md,
+                children: [
+                  if (placeName != null)
+                    Text(
+                      'القبلة من $placeName',
+                      style: lapis.textTheme.titleMedium,
+                    ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: Semantics(
+                      image: true,
+                      label: 'سهم القبلة عند $degrees من الشمال',
+                      child: QiblaDial(
+                        bearing: state.bearing,
+                        heading: reading?.heading,
+                        isFacing: isFacing,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Text(degrees, style: AppTypography.countdown(context)),
-              Text(
-                isFacing
-                    ? 'أنت الآن باتجاه القبلة'
-                    : 'من الشمال باتجاه عقارب الساعة',
-                style: text.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
+                  Text(
+                    degrees,
+                    style: AppTypography.countdown(context)
+                        .copyWith(color: lapis.colorScheme.secondary),
+                  ),
+                  Text(
+                    isFacing
+                        ? 'أنت الآن باتجاه القبلة'
+                        : 'من الشمال باتجاه عقارب الساعة',
+                    style: isFacing
+                        ? lapis.textTheme.titleSmall!.copyWith(
+                            color: lapis.colorScheme.secondary,
+                          )
+                        : lapis.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              );
+            },
           ),
         ),
         if (!state.hasCompass)

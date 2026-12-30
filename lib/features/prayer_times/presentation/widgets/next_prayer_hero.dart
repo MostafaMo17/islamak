@@ -9,11 +9,11 @@ import 'package:sakina/features/prayer_times/application/prayer_times_providers.
 import 'package:sakina/features/prayer_times/domain/prayer_calendar.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/city_picker_sheet.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
-import 'package:sakina/shared/widgets/calm_card.dart';
+import 'package:sakina/shared/widgets/lapis_card.dart';
 import 'package:sakina/shared/widgets/ticking_builder.dart';
 
-/// Hijri date, city, next prayer and a live countdown to it. Asks for a city
-/// while none is chosen.
+/// Hijri date, city, next prayer and a live countdown to it, on the lapis card.
+/// Asks for a city while none is chosen.
 class NextPrayerHero extends ConsumerWidget {
   const NextPrayerHero({this.onTap, super.key});
 
@@ -24,7 +24,7 @@ class NextPrayerHero extends ConsumerWidget {
     final async = ref.watch(prayerCalendarProvider);
     final calendar = async.value;
     if (calendar == null && async.hasError) {
-      return CalmCard(
+      return LapisCard(
         child: Center(
           child: AppStateView(
             icon: Icons.error_outline,
@@ -35,19 +35,27 @@ class NextPrayerHero extends ConsumerWidget {
         ),
       );
     }
-    return CalmCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return LapisCard(
       onTap: calendar == null ? null : onTap,
       child: TickingBuilder(
         every: const Duration(seconds: 1),
         builder: (context, now) {
           final moment = calendar?.momentAt(now);
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _HijriDate(moment?.localNow ?? now),
-              const SizedBox(height: AppSpacing.sm),
+              // Next to each other, or below each other with large text.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.md,
+                children: [
+                  _HijriDate(moment?.localNow ?? now),
+                  if (calendar?.location.label case final city?) _City(city),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
               if (moment != null)
-                _Countdown(moment: moment, city: calendar!.location.label)
+                _Countdown(moment)
               // Say nothing while loading: a city may well be chosen.
               else if (async.hasValue)
                 const _ChooseCity(),
@@ -72,28 +80,48 @@ class _HijriDate extends ConsumerWidget {
     return Text(
       HijriFormatter.format(date, offsetDays: offset),
       style: Theme.of(context).textTheme.bodySmall,
-      textAlign: TextAlign.center,
+    );
+  }
+}
+
+class _City extends StatelessWidget {
+  const _City(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.location_on_outlined,
+          size: 15,
+          color: theme.colorScheme.secondary,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(child: Text(name, style: theme.textTheme.bodySmall)),
+      ],
     );
   }
 }
 
 class _Countdown extends StatelessWidget {
-  const _Countdown({required this.moment, required this.city});
+  const _Countdown(this.moment);
 
   final PrayerMoment moment;
-  final String? city;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final city = this.city;
+    final scheme = theme.colorScheme;
     final time = TimeFormatter.time12h(moment.nextTime);
     return Column(
       children: [
         Text(
           'صلاة ${moment.next.labelAr}',
-          style: theme.textTheme.headlineMedium,
+          style: theme.textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
         FittedBox(
@@ -101,25 +129,15 @@ class _Countdown extends StatelessWidget {
           child: Text(
             TimeFormatter.countdown(moment.remaining),
             style: AppTypography.countdown(context)
-                .copyWith(color: theme.colorScheme.primary),
+                .copyWith(fontSize: 44, color: scheme.secondary),
           ),
         ),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           moment.isNextToday ? time : 'غدًا $time',
-          style: AppTypography.tabular(theme.textTheme.bodyMedium!),
+          style: AppTypography.tabular(theme.textTheme.titleMedium!),
           textAlign: TextAlign.center,
         ),
-        if (city != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.location_on_outlined, size: 16, color: muted),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(child: Text(city, style: theme.textTheme.bodySmall)),
-            ],
-          ),
-        ],
       ],
     );
   }

@@ -169,7 +169,7 @@ void main() {
     List<Dua> find(LibraryFilter filter) => filterDuas(all, filter);
     expect(find(const LibraryFilter(query: 'سَفَرِنا')), hasLength(1));
     expect(
-      find(const LibraryFilter(query: 'الانبياء')).single.quranRef,
+      find(const LibraryFilter(query: 'يونس عليه')).single.quranRef,
       isNotNull,
     );
     expect(
@@ -206,7 +206,7 @@ void main() {
       tester,
     ) async {
       await openZad(tester, 'الأذكار');
-      expect(find.text('أتممت ٠ من ٣'), findsOneWidget);
+      expect(find.text('٣ أذكار'), findsOneWidget);
       await scrollAndTap(tester, find.text('أذكار الاستيقاظ'));
       await tester.pumpAndSettle();
       expect(find.text('٠ / ٣'), findsOneWidget);
@@ -255,12 +255,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(note, findsNothing);
       expect(find.text('آية الكرسي (البقرة ٢٥٥)'), findsOneWidget);
-      expect(find.text('نص تجريبي 2:255 ﴿٢٥٥﴾'), findsOneWidget);
+      expect(find.text('نص تجريبي 2:255\u00A0\u06DD٢٥٥'), findsOneWidget);
       expect(
         find.text(
           [
             for (final (index, number) in ['١', '٢', '٣', '٤'].indexed)
-              'نص تجريبي 112:${index + 1} ﴿$number﴾',
+              'نص تجريبي 112:${index + 1}\u00A0\u06DD$number',
           ].join(' '),
         ),
         findsOneWidget,

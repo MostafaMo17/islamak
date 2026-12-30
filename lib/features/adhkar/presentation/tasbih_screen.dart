@@ -8,6 +8,7 @@ import 'package:sakina/features/adhkar/presentation/widgets/tasbih_phrases_sheet
 import 'package:sakina/features/adhkar/presentation/widgets/tasbih_ring.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
 import 'package:sakina/shared/widgets/confirm_dialog.dart';
+import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 /// Full-screen counter. The whole middle of the screen is the button.
 class TasbihScreen extends ConsumerWidget {
@@ -109,14 +110,31 @@ class _Counter extends ConsumerWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: controller.increment,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: TasbihRing(session: session),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const SubtleGeometricBackdrop(),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: TasbihRing(session: session),
+                      ),
+                    ),
                   ),
-                ),
+                  if (session.count == 0)
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Text(
+                          'اضغط في أي مكان للعدّ',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

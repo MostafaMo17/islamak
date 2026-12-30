@@ -6,13 +6,15 @@ import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
+import 'package:sakina/features/adhkar/adhkar.dart';
 import 'package:sakina/features/home/domain/home_shortcut.dart';
+import 'package:sakina/features/khatmah/khatmah.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/features/quran/quran.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
-import 'package:sakina/shared/widgets/section_header.dart';
 import 'package:sakina/shared/widgets/ticking_builder.dart';
+import 'package:sakina/shared/widgets/tile_grid.dart';
 
 /// The "اليوم" tab: what matters right now.
 class HomeScreen extends ConsumerWidget {
@@ -20,77 +22,113 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lastPage = ref.watch(
-      mushafSettingsControllerProvider.select((s) => s.lastPage),
-    );
     return AppPage(
       title: 'اليوم',
       children: [
         NextPrayerHero(onTap: () => context.go(AppRoutes.prayerTimes)),
         if (AdhanPermissionNotice.isNeeded(ref))
           const AdhanPermissionNotice.compact(),
-        CalmLinkCard(
-          icon: Icons.menu_book_outlined,
-          title: 'أكمل وردك',
-          subtitle: 'صفحة $lastPage'.toArabicDigits(),
-          onTap: () => context.go(AppRoutes.quran),
-        ),
-        const SectionHeader('وصول سريع'),
+        const _ContinueReading(),
         TickingBuilder(
           every: const Duration(minutes: 1),
-          builder: (context, now) => Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          builder: (context, now) => Column(
+            spacing: AppSpacing.md,
             children: [
-              for (final shortcut in homeShortcutsAt(now))
-                _ShortcutChip(shortcut),
+              if (now.weekday == DateTime.friday)
+                CalmLinkCard(
+                  icon: Icons.auto_stories_outlined,
+                  title: 'سورة الكهف',
+                  subtitle: 'اقرأها اليوم، يوم الجمعة',
+                  onTap: () => context.go(AppRoutes.quranAyah(ayahIdOf(18, 1))),
+                ),
+              TileGrid(
+                children: [
+                  for (final shortcut in homeShortcutsAt(now))
+                    _ShortcutTile(shortcut),
+                ],
+              ),
             ],
           ),
         ),
+        const DailyDua(),
         const _DedicationFooter(),
       ],
     );
   }
 }
 
-class _ShortcutChip extends StatelessWidget {
-  const _ShortcutChip(this.shortcut);
+class _ContinueReading extends ConsumerWidget {
+  const _ContinueReading();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(
+      mushafSettingsControllerProvider.select((s) => s.lastPage),
+    );
+    final surahName = ref.watch(lastReadProvider).value?.surahName;
+    return CalmLinkCard(
+      icon: Icons.menu_book_outlined,
+      title: 'أكمل وردك',
+      subtitle:
+          '${surahName == null ? '' : 'سورة $surahName، '}'
+                  'صفحة $page'
+              .toArabicDigits(),
+      progress: page / AppConstants.totalMushafPages,
+      onTap: () => context.go(AppRoutes.quranPage(page)),
+    );
+  }
+}
+
+class _ShortcutTile extends ConsumerWidget {
+  const _ShortcutTile(this.shortcut);
 
   final HomeShortcut shortcut;
 
   @override
-  Widget build(BuildContext context) {
-    final (label, icon, route) = switch (shortcut) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (title, subtitle, icon, route) = switch (shortcut) {
       HomeShortcut.morningAdhkar => (
         'أذكار الصباح',
+        'حصّن يومك',
         Icons.wb_sunny_outlined,
         AppRoutes.adhkarCategory('morning'),
       ),
       HomeShortcut.eveningAdhkar => (
         'أذكار المساء',
+        'اختم يومك بالذكر',
         Icons.nights_stay_outlined,
         AppRoutes.adhkarCategory('evening'),
       ),
       HomeShortcut.adhkar => (
         'الأذكار',
+        'الصباح والمساء والنوم',
         Icons.wb_twilight_outlined,
         AppRoutes.adhkar,
       ),
-      HomeShortcut.kahfReminder => (
-        'تذكير سورة الكهف',
-        Icons.auto_stories_outlined,
-        AppRoutes.quranAyah(ayahIdOf(18, 1)),
-      ),
       HomeShortcut.tasbih => (
         'المسبحة',
+        'سبّح في أي وقت',
         Icons.touch_app_outlined,
         AppRoutes.tasbih,
       ),
+      HomeShortcut.qibla => (
+        'القبلة',
+        'اتجاهها من موقعك',
+        Icons.explore_outlined,
+        AppRoutes.qibla,
+      ),
+      HomeShortcut.khatmah => (
+        'خطة الختمة',
+        khatmahLabel(ref.watch(khatmahSummaryProvider)),
+        Icons.event_note_outlined,
+        AppRoutes.khatmah,
+      ),
     };
-    return ActionChip(
-      avatar: Icon(icon),
-      label: Text(label),
-      onPressed: () => context.go(route),
+    return FeatureTile(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: () => context.go(route),
     );
   }
 }
