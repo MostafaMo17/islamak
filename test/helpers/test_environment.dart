@@ -8,6 +8,7 @@ import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/seed/content_dataset.dart';
 import 'package:sakina/core/database/seed/content_seeder.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
+import 'package:sakina/features/audio/domain/reciter.dart';
 import 'package:sakina/features/quran/data/quran_content_importer.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -90,7 +91,7 @@ Future<void> importSyntheticQuran(
               in ayahCounts.entries)
             {
               'id': surahId,
-              'nameAr': 'سورة تجريبية $surahId',
+              'nameAr': 'تجربة $surahId',
               'nameEn': 'Sample $surahId',
               'revelationType': 'meccan',
               'ayahCount': ayahCount,
@@ -112,3 +113,12 @@ Future<void> importSyntheticQuran(
         ],
       }),
     );
+
+/// The real catalog.
+List<Reciter> readBundledReciters() => [
+  for (final item
+      in (jsonDecode(File(AssetPaths.recitersJson).readAsStringSync())
+              as Map<String, Object?>)['items']!
+          as List<Object?>)
+    Reciter.fromJson(item! as Map<String, Object?>),
+];

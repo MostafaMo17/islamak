@@ -13,6 +13,7 @@ abstract final class AppRoutes {
 
   static const String adhkar = '$zad/adhkar';
   static const String tasbih = '$zad/tasbih';
+  static const String recitation = '$zad/recitation';
   static const String duas = '$zad/duas';
   static const String khatmah = '$zad/khatmah';
   static const String fiqh = '$zad/fiqh';

@@ -11,6 +11,7 @@ There are no third-party libraries, only `androidx.core`.
 | `platform/` | Permissions, location, picking a sound, sharing |
 | `compass/` | Sensor stream for the qibla |
 | `widget/` | Next prayer on the home screen |
+| `recitation/` | Player with lock screen controls |
 
 ## Method channel `com.islamak/adhan`
 
@@ -36,6 +37,7 @@ answers every method and knows every argument.
 | `hasCompass` | – | `Boolean` |
 | `setKeepScreenOn` | `enabled` | – |
 | `shareImageBytes`, `shareTextFile` | `bytes`, `fileName`, `text?` | – |
+| `shareText` | `text` | – |
 
 - Each of the `prayers` has `slot`, `label`, `timeMillis`, `timeLabel`, `dateLabel` and
   `adhanEnabled`. The texts arrive ready to show, so Kotlin formats nothing.
@@ -44,6 +46,11 @@ answers every method and knows every argument.
 
 Event channel `com.islamak/compass`: listen with `latitude` and `longitude`, get
 `heading` (degrees from true north) and `accuracy` (0 to 3).
+
+Method channel `com.islamak/recitation`: `load` (`source`, `title`, `subtitle`, `start`),
+`play`, `pause`, `seek`, `setMarker` (`position`, `target` or -1), `setSubtitle`, `stop`.
+The service answers with `onEvent`. It uses Android's own `MediaSession`: `audio_service`
+would need another activity and bring its own HTTP client and cache.
 
 ## How an adhan rings
 
@@ -64,7 +71,8 @@ AdhanAlarmReceiver → AdhanPlaybackService → notification with a full-screen 
   appears instead.
 - **An adhan that is more than 15 minutes late is skipped.** Moving the clock forward
   would otherwise release several at once.
-- **The voice** is the chosen one, else any other with a file, else the alarm sound of
+- **The voice** is the chosen one (the user's file, a download, or a bundled file), else
+  any other with a file, else the alarm sound of
   the phone. The notification channel is silent, because Android fixes the sound of a
   channel for good.
 - **`respectSilentMode`** vibrates instead of playing while the phone is not in normal
@@ -100,6 +108,8 @@ and the media playback service. Each needs a declaration in the Play Console.
 - [ ] It rings before the first unlock after a restart.
 - [ ] A muted prayer stays silent. The reminder comes first.
 - [ ] A sound from the phone still plays after its original was deleted.
+- [ ] A recitation goes on with the screen off, and pauses for a call and for the adhan.
+- [ ] The lock screen shows the surah, and its buttons change the ayah.
 - [ ] The qibla turns with the phone and agrees with another compass.
 - [ ] The widget changes after each prayer.
 - [ ] A shared card arrives as an image in WhatsApp.

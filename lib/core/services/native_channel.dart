@@ -55,10 +55,11 @@ class NativeChannel {
   }
 
   /// Receives calls from Kotlin. Only one listener at a time.
-  void listen(Future<void> Function(String method)? handler) =>
-      _channel.setMethodCallHandler(
-        handler == null ? null : (call) => handler(call.method),
-      );
+  void listen(
+    Future<void> Function(String method, Object? arguments)? handler,
+  ) => _channel.setMethodCallHandler(
+    handler == null ? null : (call) => handler(call.method, call.arguments),
+  );
 
   /// The reply as a map with string keys.
   static Map<String, Object?> asMap(Object? reply) =>

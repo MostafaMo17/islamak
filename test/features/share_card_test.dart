@@ -47,7 +47,7 @@ void main() {
     await skipDedication(tester);
     await tester.tap(tabLabel('الزاد'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('الأدعية'));
+    await scrollAndTap(tester, find.text('الأدعية'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('مشاركة كبطاقة صورة').first);
     await tester.pumpAndSettle();

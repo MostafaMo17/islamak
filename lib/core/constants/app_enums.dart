@@ -4,6 +4,8 @@
 /// value is renamed or reordered.
 library;
 
+export 'package:sakina/core/constants/adhan_voices.dart' show Muadhin;
+
 abstract interface class StoredEnum {
   String get key;
 }
@@ -63,28 +65,6 @@ enum AsrMadhab implements StoredEnum {
   @override
   final String key;
   final String labelAr;
-}
-
-/// The keys are also the names of the sound files, `res/raw/adhan_<key>.mp3`, and
-/// the ids in `AdhanVoices.kt`.
-enum Muadhin implements StoredEnum {
-  /// The recording that ships with the app, and so the default. CC0, see
-  /// `assets/ASSETS_README.md`.
-  aaqib('aaqib', 'القارئ عاقب عزيز', 'تسجيل حر مرفق مع التطبيق'),
-  abdelbasset('abdelbasset', 'الشيخ عبد الباسط عبد الصمد', 'تلاوة مصرية خاشعة'),
-  refaat('refaat', 'الشيخ محمد رفعت', 'الطابع المصري الكلاسيكي'),
-  afasy('afasy', 'الشيخ مشاري راشد العفاسي', 'أذان عذب وحديث'),
-  makkah('makkah', 'أذان الحرم المكي', 'روحانية الحرم'),
-
-  /// A file the user picked from the phone.
-  custom('custom', 'صوت من جهازك', 'أي ملف صوتي تختاره');
-
-  const Muadhin(this.key, this.labelAr, this.descriptionAr);
-
-  @override
-  final String key;
-  final String labelAr;
-  final String descriptionAr;
 }
 
 enum MushafReadingTheme implements StoredEnum {

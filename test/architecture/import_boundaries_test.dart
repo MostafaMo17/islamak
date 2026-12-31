@@ -30,7 +30,7 @@ List<String> findViolations(String path, String source) {
 
     if (uri.startsWith('../')) report('use a package import');
     if (_networking.any((name) => uri.startsWith('package:$name/'))) {
-      report('the app is offline');
+      report('use DownloadService');
     }
     if (uri == 'package:flutter/material.dart' ||
         uri == 'package:flutter/cupertino.dart') {
@@ -86,6 +86,17 @@ void main() {
         ),
     ];
     expect(violations, isEmpty, reason: violations.join('\n'));
+  });
+
+  test('only the download service opens connections', () {
+    final users = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            RegExp(r'\bHttpClient\b').hasMatch(file.readAsStringSync()))
+          file.uri.pathSegments.last,
+    ];
+    expect(users, ['download_service.dart']);
   });
 
   test('every feature has a barrel', () {

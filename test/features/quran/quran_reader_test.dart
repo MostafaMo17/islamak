@@ -1,38 +1,21 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
-import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
-import 'package:sakina/core/error/result.dart';
-import 'package:sakina/core/services/audio_service_contract.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
+import 'package:sakina/features/audio/audio.dart';
+import 'package:sakina/features/audio/domain/recitation_backend.dart';
 import 'package:sakina/features/quran/presentation/reader/ayah_paragraph.dart';
 import 'package:sakina/features/quran/presentation/reader/mushaf_page.dart';
 import 'package:sakina/features/quran/presentation/reader/surah_reader.dart';
 
 import '../../helpers/fake_adhan_platform.dart';
+import '../../helpers/fake_downloads.dart';
+import '../../helpers/fake_recitation.dart';
 import '../../helpers/launch_app.dart';
 import '../../helpers/test_environment.dart';
-
-class _FakeAudio extends Fake
-    implements AudioServiceContract, RecitationPlayer {
-  final List<RecitationRequest> requests = [];
-
-  @override
-  String get defaultReciterId => 'test';
-
-  @override
-  RecitationPlayer get player => this;
-
-  @override
-  Future<Result<void>> play(RecitationRequest request) async {
-    requests.add(request);
-    return const Ok(null);
-  }
-}
 
 void main() {
   late AppDatabase database;
@@ -50,7 +33,8 @@ void main() {
     int page = 2,
     MushafReadingMode mode = MushafReadingMode.page,
     Size size = const Size(360, 780),
-    List<Override> overrides = const [],
+    FakeRecitationBackend? recitation,
+    FakeDownloads? downloads,
   }) async {
     final preferences = await launchApp(
       tester,
@@ -61,7 +45,8 @@ void main() {
         PreferenceKeys.mushafReadingMode: mode.key,
       },
       adhan: platform,
-      overrides: overrides,
+      recitation: recitation,
+      downloads: downloads,
     );
     await skipDedication(tester);
     await tester.tap(tabLabel('المصحف'));
@@ -209,26 +194,34 @@ void main() {
       await tester.pumpAndSettle();
       final row = (await database.quranDao.bookmarkOf(2001))!;
       expect((row.ayahId, row.colorTag), (2001, 'green'));
-
-      // No recordings, so no button that does nothing.
-      expect(find.byIcon(Icons.play_arrow_outlined), findsNothing);
     });
 
-    testWidgets('the play button works once there is an audio service', (
+    testWidgets('the recitation starts at the ayah and is followed', (
       tester,
     ) async {
-      final audio = _FakeAudio();
-      await open(
-        tester,
-        overrides: [audioServiceProvider.overrideWithValue(audio)],
-      );
+      final backend = FakeRecitationBackend();
+      final downloads = FakeDownloads();
+      await open(tester, recitation: backend, downloads: downloads);
       await selectFirstAyah(tester);
-      await tester.tap(find.byTooltip('تشغيل التلاوة'));
+      await tester.tap(find.text('استمع'));
       await tester.pumpAndSettle();
+      expect(backend.loads.single.title, 'سورة تجربة ثانية');
+      // Without timings the surah plays, but no ayah can be marked.
+      backend
+        ..report(const PlayerPrepared(1000))
+        ..report(const PlayerPlaying(isPlaying: true));
+      await tester.pumpAndSettle();
+      expect(find.byType(MiniPlayer), findsOneWidget);
       expect(
-        audio.requests.single.passage,
-        const QuranRef(surahId: 2, startAyah: 1, endAyah: 1),
+        tester
+            .widget<AyahParagraph>(find.byType(AyahParagraph).first)
+            .highlightedAyahId,
+        isNull,
       );
+      await tester.tap(find.byTooltip('إغلاق المشغّل'));
+      await tester.pumpAndSettle();
+      expect(backend.log.last, 'stop');
+      expect(find.byTooltip('إغلاق المشغّل'), findsNothing);
     });
 
     testWidgets('search jumps to the page and marks the ayah', (tester) async {

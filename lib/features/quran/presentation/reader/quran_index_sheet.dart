@@ -10,7 +10,7 @@ import 'package:sakina/features/quran/application/quran_providers.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
 import 'package:sakina/shared/widgets/app_bottom_sheet.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
-import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
+import 'package:sakina/shared/widgets/number_star.dart';
 
 /// Surahs, juz, bookmarks and search. Returns where to go.
 Future<QuranTarget?> showQuranIndex(BuildContext context) =>
@@ -50,54 +50,6 @@ class _QuranIndex extends StatelessWidget {
   }
 }
 
-/// A number inside a gold eight-pointed star, like in the index of a Mushaf.
-class _NumberStar extends StatelessWidget {
-  const _NumberStar(this.number);
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox.square(
-      dimension: 40,
-      child: CustomPaint(
-        painter: _StarPainter(theme.colorScheme.secondary),
-        child: Center(
-          child: MediaQuery.withNoTextScaling(
-            child: Text(
-              '$number'.toArabicDigits(),
-              style: theme.textTheme.labelSmall!.copyWith(
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StarPainter extends CustomPainter {
-  const _StarPainter(this.gold);
-
-  final Color gold;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      eightPointStar(size.center(Offset.zero), size.shortestSide / 2 - 1),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = gold,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StarPainter oldDelegate) => oldDelegate.gold != gold;
-}
-
 class _SurahList extends ConsumerWidget {
   const _SurahList();
 
@@ -110,7 +62,7 @@ class _SurahList extends ConsumerWidget {
         final surah = surahs![index];
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: _NumberStar(surah.id),
+          leading: NumberStar(surah.id),
           title: Text('سورة ${surah.nameAr}'),
           subtitle: Text(
             '${surah.revelationType.labelAr}، ${surah.ayahCount} آية'
@@ -136,7 +88,7 @@ class _JuzList extends StatelessWidget {
         final page = MushafLayout.juzStartPage(index + 1);
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: _NumberStar(index + 1),
+          leading: NumberStar(index + 1),
           title: Text('الجزء ${index + 1}'.toArabicDigits()),
           trailing: Text('صفحة $page'.toArabicDigits()),
           onTap: () => Navigator.pop(context, QuranTarget(page: page)),

@@ -37,6 +37,13 @@ class _Sources extends StatelessWidget {
       link: 'openfontlicense.org',
     ),
     (
+      title: 'التلاوات',
+      detail:
+          'المكتبة الصوتية للقرآن الكريم. لا تأتي مع التطبيق، بل تُسمع أو '
+          'تُحمّل حين تطلبها.',
+      link: 'mp3quran.net',
+    ),
+    (
       title: 'الأذان المرفق',
       detail: 'بصوت عاقب عزيز، ملكية عامة CC0، من ويكيميديا كومنز.',
       link: 'commons.wikimedia.org',

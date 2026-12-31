@@ -18,6 +18,10 @@ class QuranDao extends DatabaseAccessor<AppDatabase> with _$QuranDaoMixin {
   Future<List<SurahRow>> allSurahs() =>
       (select(surahs)..orderBy([(t) => OrderingTerm(expression: t.id)])).get();
 
+  Stream<List<SurahRow>> watchSurahs() => (select(
+    surahs,
+  )..orderBy([(t) => OrderingTerm(expression: t.id)])).watch();
+
   Future<List<AyahRow>> ayahsByPage(int page) =>
       (select(ayahs)
             ..where((t) => t.pageNumber.equals(page))

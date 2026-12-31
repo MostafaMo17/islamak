@@ -8,6 +8,12 @@ enum AppFailureKind {
   notFound,
   platform,
   invalidData,
+
+  /// No connection, or it broke too often.
+  network,
+
+  /// By the user, so there is nothing to report.
+  cancelled,
 }
 
 final class AppFailure {

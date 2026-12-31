@@ -53,7 +53,9 @@ void main() {
       final existing = resources(type);
       final used = {
         for (final source in kotlin.values)
-          for (final match in RegExp('R\\.$type\\.(\\w+)').allMatches(source))
+          for (final match in RegExp(
+            '(?<!android\\.)R\\.$type\\.(\\w+)',
+          ).allMatches(source))
             match[1]!,
         for (final match in RegExp('"@$type/(\\w+)"').allMatches(manifest))
           match[1]!,

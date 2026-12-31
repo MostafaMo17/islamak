@@ -314,6 +314,7 @@ void main() {
           AppRoutes.adhkar,
           AppRoutes.adhkarCategory('morning'),
           AppRoutes.tasbih,
+          AppRoutes.recitation,
           AppRoutes.duas,
           AppRoutes.khatmah,
           AppRoutes.fiqh,

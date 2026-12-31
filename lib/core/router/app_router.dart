@@ -6,6 +6,7 @@ import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/router/main_shell_scaffold.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/features/adhkar/adhkar.dart';
+import 'package:sakina/features/audio/audio.dart';
 import 'package:sakina/features/fiqh/fiqh.dart';
 import 'package:sakina/features/home/home.dart';
 import 'package:sakina/features/khatmah/khatmah.dart';
@@ -114,6 +115,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     const TasbihScreen(),
                     navigatorKey: rootNavigatorKey,
                   ),
+                  _child(AppRoutes.recitation, const RecitationScreen()),
                   _child(AppRoutes.duas, const DuasScreen()),
                   _child(AppRoutes.khatmah, const KhatmahScreen()),
                   _child(AppRoutes.fiqh, const FiqhScreen()),

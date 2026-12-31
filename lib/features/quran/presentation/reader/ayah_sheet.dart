@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
-import 'package:sakina/core/constants/quran_ref.dart';
-import 'package:sakina/core/services/audio_service_contract.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/theme/bookmark_colors.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
+import 'package:sakina/features/audio/audio.dart';
 import 'package:sakina/features/quran/application/mushaf_settings_controller.dart';
 import 'package:sakina/features/quran/application/quran_providers.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
@@ -40,7 +39,6 @@ class _AyahDetails extends ConsumerWidget {
     final theme = Theme.of(context);
     final settings = ref.watch(mushafSettingsControllerProvider);
     final tafsir = ref.watch(tafsirProvider(ayah.id));
-    final audio = ref.watch(audioServiceProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
@@ -102,22 +100,19 @@ class _AyahDetails extends ConsumerWidget {
                 ),
               ),
             ),
-            if (audio != null)
-              IconButton(
-                tooltip: 'تشغيل التلاوة',
-                icon: const Icon(Icons.play_arrow_outlined),
-                onPressed: () => audio.player.play(
-                  RecitationRequest(
-                    reciterId: audio.defaultReciterId,
-                    passage: QuranRef(
-                      surahId: ayah.surahId,
-                      startAyah: ayah.number,
-                      endAyah: ayah.number,
-                    ),
-                    title: _source,
-                  ),
-                ),
+            Tooltip(
+              message: 'تشغيل التلاوة',
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.play_arrow_outlined, size: 18),
+                label: const Text('استمع'),
+                onPressed: () {
+                  ref
+                      .read(recitationControllerProvider.notifier)
+                      .play(surahId: ayah.surahId, ayah: ayah.number);
+                  Navigator.pop(context);
+                },
               ),
+            ),
           ],
         ),
         _BookmarkEditor(ayah: ayah),

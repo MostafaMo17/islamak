@@ -35,6 +35,9 @@ Optional. See [Adhan sounds](#adhan-sounds-androidappsrcmainresraw).
 | `adhan_abdelbasset.mp3`, `adhan_refaat.mp3`, `adhan_afasy.mp3`, `adhan_makkah.mp3` | The bundled adhan, or a sound picked on the phone. No recording of these voices with a clear permission to distribute was found |
 | `pre_adhan_reminder.mp3` | The phone's notification sound |
 
+Instead of a file, a voice can get a `downloadUrl` in `lib/core/constants/adhan_voices.dart`.
+Check the licence at the source first, and write it into `licenseNote`.
+
 ## Images: `assets/images/`
 
 | File | What it is |
@@ -76,6 +79,7 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 |---|---|
 | `quran.json`, `tafsir_muyassar.json` | Included, made by the script above |
 | `cities.json` | Included: 78 cities |
+| `reciters.json` | Included: 12 recitations from mp3quran.net, with the size of each surah |
 | `adhkar.json`, `duas.json`, `fiqh.json` | Included starter content, to be reviewed |
 | `extra_adhkar.json`, `extra_duas.json` | Optional additions |
 

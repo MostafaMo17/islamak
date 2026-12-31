@@ -18,6 +18,7 @@ import com.islamak.app.platform.CustomAudioPicker
 import com.islamak.app.platform.FileSharer
 import com.islamak.app.platform.LocationFinder
 import com.islamak.app.platform.PermissionHelper
+import com.islamak.app.recitation.RecitationChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -36,6 +37,7 @@ class MainActivity : FlutterActivity() {
 
     private var channel: MethodChannel? = null
     private var compass: CompassStreamHandler? = null
+    private var recitation: RecitationChannel? = null
     private var preview: AdhanPlayer? = null
     private var previewFocus: AdhanAudioFocus? = null
     private var shownAlert: AdhanAlert? = null
@@ -50,6 +52,7 @@ class MainActivity : FlutterActivity() {
         val newCompass = CompassStreamHandler(this)
         EventChannel(messenger, "com.islamak/compass").setStreamHandler(newCompass)
         compass = newCompass
+        recitation = RecitationChannel(applicationContext, messenger)
 
         val newChannel = MethodChannel(messenger, "com.islamak/adhan")
         newChannel.setMethodCallHandler { call, result -> onMethodCall(call, result) }
@@ -61,6 +64,8 @@ class MainActivity : FlutterActivity() {
         channel = null
         compass?.onCancel(null)
         compass = null
+        recitation?.close()
+        recitation = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

@@ -1,7 +1,8 @@
 # Architecture of إسلامك (Islamak)
 
-Offline-first Islamic app for Android. Arabic only, right to left. No servers, no
-Firebase, no HTTP client.
+Offline-first Islamic app for Android. Arabic only, right to left. No servers of its
+own and no Firebase. It uses the internet only when the user asks for a download or a
+recitation.
 
 ## Layers
 
@@ -30,6 +31,7 @@ lib/
 | `prayer_times` | Calculation, cities, GPS, timeline, adhan screen and schedule |
 | `qibla` | Bearing and live compass dial |
 | `adhkar` | Adhkar, duas and tasbih |
+| `audio` | Listening: reciters, player, repeating, downloads |
 | `khatmah` | Daily reading plan |
 | `fiqh` | Simplified fiqh entries |
 | `sadaqah` | Dedication screens and duas for the deceased |
@@ -58,7 +60,8 @@ content is constant, so its screens read `data/` directly.
 2. `core/` and `shared/` never import a feature. The one exception is
    `core/router/`, which imports barrels.
 3. `domain/` never imports Flutter, Riverpod, Drift, `data/` or `presentation/`.
-4. No networking packages.
+4. No networking packages. `DownloadService` in `core/services/` is the only code that
+   opens connections; the native recitation player streams by itself.
 5. Always `package:sakina/...` imports: the internal package name was kept when
    the app was renamed. Import Material from
    `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`:
@@ -190,8 +193,26 @@ On the Dart side:
   screen listens.
 - Widget tests replace the whole native side with `FakeAdhanPlatform`.
 
-`AudioServiceContract` (recitation) has no implementation yet, so there are no play
-buttons in the Mushaf.
+## Downloads
+
+`DownloadService` accepts only https, also after redirects. It writes to `<file>.part`,
+continues after a broken connection, and gives the file its name only once it is
+complete and valid. So a file that exists can be trusted.
+
+- **Adhan voices:** the list is the enum `Muadhin` in `core/constants/adhan_voices.dart`,
+  with a link and a licence note where a recording may be shared. `AdhanVoiceLibrary`
+  keeps downloads in `adhan_voices/`, where `AdhanVoices.kt` finds them.
+- **Recitations:** the list is `assets/data/reciters.json`. `RecitationStore` keeps
+  surahs in `recitations/<reciter>/`, each with its ayah timings.
+
+Never add a link without checking the file and its licence at the source.
+
+## Recitation
+
+`features/audio/` plays one recording per surah. The player, `RecitationService.kt`,
+knows positions but no ayahs. `RepeatPlan` decides which ayah comes next and sets one
+marker at a time: at its position the player jumps back at once, or goes on, and
+reports either way. Without complete timings the surah plays as a whole.
 
 ## Known gaps
 

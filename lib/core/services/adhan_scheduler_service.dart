@@ -200,7 +200,7 @@ abstract interface class AdhanSchedulerService {
 
 class MethodChannelAdhanSchedulerService implements AdhanSchedulerService {
   MethodChannelAdhanSchedulerService(this._native) {
-    _native.listen((method) async {
+    _native.listen((method, _) async {
       if (method == 'onPreviewStopped') _previewStopped.add(null);
     });
   }

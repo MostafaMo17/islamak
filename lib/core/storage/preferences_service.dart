@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:sakina/core/constants/app_constants.dart';
@@ -272,6 +274,35 @@ class PreferencesService {
 
   Future<void> setRespectSilentMode(bool value) =>
       _store.setBool(PreferenceKeys.respectSilentMode, value);
+
+  /// `null` until the user chooses one.
+  String? get reciterId => _store.getString(PreferenceKeys.reciterId);
+
+  Future<void> setReciterId(String id) =>
+      _store.setString(PreferenceKeys.reciterId, id);
+
+  /// Links to recordings that the user added, by voice id.
+  Map<String, String> get adhanVoiceLinks {
+    try {
+      final json = jsonDecode(
+        _store.getString(PreferenceKeys.adhanVoiceLinks) ?? '{}',
+      );
+      return (json as Map<String, Object?>).cast<String, String>();
+    } on Object {
+      // Nothing worth failing a launch for.
+      return const {};
+    }
+  }
+
+  Future<void> setAdhanVoiceLink(String voiceId, String? link) =>
+      _store.setString(
+        PreferenceKeys.adhanVoiceLinks,
+        jsonEncode({
+          for (final MapEntry(:key, :value) in adhanVoiceLinks.entries)
+            if (key != voiceId) key: value,
+          voiceId: ?link,
+        }),
+      );
 
   // --- Zad ---
 

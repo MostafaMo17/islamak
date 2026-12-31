@@ -32,7 +32,12 @@ abstract final class PreferenceKeys {
   static const String muadhinId = 'adhan.muadhinId';
   static const String preAdhanEnabled = 'adhan.preAdhanEnabled';
   static const String preAdhanMinutes = 'adhan.preAdhanMinutes';
+  static const String reciterId = 'audio.reciterId';
+
   static const String respectSilentMode = 'adhan.respectSilentMode';
+
+  /// JSON object: voice id to a link the user added.
+  static const String adhanVoiceLinks = 'adhan.voiceLinks';
 
   static const String tasbihHaptics = 'tasbih.haptics';
   static const String adhkarAutoAdvance = 'adhkar.autoAdvance';
@@ -68,7 +73,9 @@ abstract final class PreferenceKeys {
     muadhinId: PreferenceType.text,
     preAdhanEnabled: PreferenceType.boolean,
     preAdhanMinutes: PreferenceType.integer,
+    reciterId: PreferenceType.text,
     respectSilentMode: PreferenceType.boolean,
+    adhanVoiceLinks: PreferenceType.text,
     tasbihHaptics: PreferenceType.boolean,
     adhkarAutoAdvance: PreferenceType.boolean,
     readingFontSize: PreferenceType.decimal,

@@ -47,6 +47,12 @@ class ZadScreen extends ConsumerWidget {
               onTap: () => context.go(AppRoutes.khatmah),
             ),
             FeatureTile(
+              icon: Icons.headphones_outlined,
+              title: 'التلاوة',
+              subtitle: 'استمع وكرّر للحفظ',
+              onTap: () => context.go(AppRoutes.recitation),
+            ),
+            FeatureTile(
               icon: Icons.touch_app_outlined,
               title: 'المسبحة',
               subtitle: tasbihTotal == 0

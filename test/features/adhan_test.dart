@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
@@ -14,6 +16,7 @@ import 'package:sakina/features/prayer_times/domain/prayer_calendar.dart';
 import 'package:sakina/features/prayer_times/domain/prayer_settings.dart';
 
 import '../helpers/fake_adhan_platform.dart';
+import '../helpers/fake_downloads.dart';
 import '../helpers/launch_app.dart';
 import '../helpers/test_environment.dart';
 
@@ -110,11 +113,15 @@ void main() {
       WidgetTester tester, {
       int? cityId = 1,
       bool onboarded = true,
+      FakeDownloads? downloads,
+      Directory? storage,
     }) async {
       final preferences = await launchApp(
         tester,
         database: database,
         adhan: platform,
+        downloads: downloads,
+        storage: storage,
         clock: () => now,
         onboarded: onboarded,
         preferences: {PreferenceKeys.cityId: ?cityId},
@@ -237,22 +244,20 @@ void main() {
       expect(find.textContaining('أقفل الشاشة لترى'), findsNothing);
     });
 
-    testWidgets('voices show what is ready and can be previewed', (
-      tester,
-    ) async {
-      platform
-        ..permissions = FakeAdhanPlatform.permissionsWith()
-        ..availableVoices = {Muadhin.makkah, Muadhin.afasy};
-      final preferences = await launch(tester);
+    testWidgets('the bundled voice can be previewed', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      await launch(tester);
       await openAdhan(tester);
-      expect(find.text('جاهز'), findsNWidgets(2));
-      expect(find.text('أضف الملف أو اختر من جهازك'), findsNWidgets(3));
+      expect(find.text('مدمج'), findsOneWidget);
+      expect(find.textContaining('جاهز للتحميل، '), findsNWidgets(2));
+      expect(find.textContaining('غير متاح للتحميل'), findsNWidgets(3));
+      expect(find.textContaining('CC BY'), findsNWidgets(2));
 
-      final play = find.byTooltip('استمع: أذان الحرم المكي');
+      final play = find.byTooltip('استمع: القارئ عاقب عزيز');
       final stop = find.byTooltip('إيقاف التجربة');
       await scrollAndTap(tester, play);
       await tester.pumpAndSettle();
-      expect(platform.calls, contains('previewAdhan makkah'));
+      expect(platform.calls, contains('previewAdhan aaqib'));
       expect(stop, findsOneWidget);
       platform.endPreview();
       await tester.pumpAndSettle();
@@ -264,7 +269,82 @@ void main() {
       await tester.tap(find.byType(BackButton).hitTestable());
       await tester.pumpAndSettle();
       expect(platform.calls, contains('stopPreview'));
+    });
+
+    testWidgets('a voice is downloaded, played, and deleted again', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final downloads = FakeDownloads();
+      final storage = createTestStorage();
+      final preferences = await launch(
+        tester,
+        downloads: downloads,
+        storage: storage,
+      );
+      await openAdhan(tester);
+      final file = File('${storage.path}/adhan_voices/makkah.mp3');
+      final start = find.byTooltip('تحميل: أذان الحرم المكي');
+      await scrollAndTap(tester, start);
+      await tester.pump();
+      downloads.report(50, 100);
+      await tester.pumpAndSettle();
+      expect(find.text('جارٍ التحميل ٥٠٪'), findsOneWidget);
+      await tester.tap(find.byTooltip('إلغاء التحميل'));
+      await tester.pumpAndSettle();
+      expect(start, findsOneWidget);
+
+      await tester.tap(start);
+      await tester.pump();
+      downloads.fail(AppFailureKind.invalidData);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ليس تسجيلًا صالحًا'), findsOneWidget);
+
+      await tester.tap(start);
+      await tester.pump();
+      downloads.succeed();
+      await tester.pumpAndSettle();
+      expect(downloads.requested.last.host, 'upload.wikimedia.org');
+      expect(file.existsSync(), isTrue);
+      expect(find.textContaining('محمّل، '), findsOneWidget);
+
+      await tester.ensureVisible(find.text('أذان الحرم المكي'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('أذان الحرم المكي'));
+      await tester.pumpAndSettle();
+      expect(preferences.muadhin, Muadhin.makkah);
+      await tester.tap(find.byTooltip('حذف الملف: أذان الحرم المكي'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+      await tester.pumpAndSettle();
+      expect(file.existsSync(), isFalse);
+      // The adhan must not depend on a file that is gone.
       expect(preferences.muadhin, Muadhin.aaqib);
+    });
+
+    testWidgets('a link of the user is checked, kept and used', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final downloads = FakeDownloads();
+      final preferences = await launch(tester, downloads: downloads);
+      await openAdhan(tester);
+      await scrollAndTap(tester, find.byTooltip('إضافة رابط: الشيخ محمد رفعت'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'http://x.org/a.mp3');
+      await tester.tap(find.text('حفظ الرابط'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('يجب أن يبدأ الرابط'), findsOneWidget);
+      expect(downloads.requested, isEmpty);
+
+      const link = 'https://example.org/refaat.mp3';
+      await tester.enterText(find.byType(TextField), link);
+      await tester.tap(find.text('حفظ الرابط'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(downloads.requested.single, Uri.parse(link));
+      expect(preferences.adhanVoiceLinks, {'refaat': link});
+      downloads.succeed();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('محمّل، '), findsOneWidget);
     });
 
     testWidgets('a sound from the phone is selected, and can go again', (

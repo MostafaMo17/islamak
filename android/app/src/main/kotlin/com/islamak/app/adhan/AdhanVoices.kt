@@ -33,8 +33,8 @@ sealed class AdhanSource {
 }
 
 /**
- * The selectable voices. The ids are the keys of `Muadhin` in Dart, and each file
- * is `res/raw/adhan_<id>.mp3`. A missing file is not an error.
+ * Finds the sound of a voice. The ids are the keys of `Muadhin` in Dart, whose list
+ * also says where a voice can be downloaded. A missing file is not an error.
  */
 object AdhanVoices {
     const val CUSTOM = "custom"
@@ -42,7 +42,7 @@ object AdhanVoices {
     /** In the order in which they stand in for a missing one. */
     private val bundledIds = listOf("aaqib", "abdelbasset", "refaat", "afasy", "makkah")
 
-    val allIds: List<String> = bundledIds + CUSTOM
+    val allIds: List<String> = bundledIds + "casablanca" + CUSTOM
 
     fun isAvailable(context: Context, id: String): Boolean = find(context, id) != null
 
@@ -52,6 +52,10 @@ object AdhanVoices {
             val file = AdhanPrefsStore(context).customAudioFile
             return if (file.exists()) AdhanSource.Imported(file) else null
         }
+        // Written by Dart, and complete whenever it exists. Not readable before the
+        // first unlock after a restart, when a bundled voice stands in.
+        val downloaded = File(context.filesDir, "adhan_voices/$id.mp3")
+        if (downloaded.canRead()) return AdhanSource.Imported(downloaded)
         // By name, because the files are optional. res/raw/keep.xml stops the
         // release build from removing them as unused.
         val resourceId = context.resources.getIdentifier("adhan_$id", "raw", context.packageName)

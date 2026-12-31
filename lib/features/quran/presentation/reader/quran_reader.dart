@@ -8,6 +8,7 @@ import 'package:sakina/core/router/immersive_reading.dart';
 import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/mushaf_theme.dart';
+import 'package:sakina/features/audio/audio.dart';
 import 'package:sakina/features/quran/application/mushaf_settings_controller.dart';
 import 'package:sakina/features/quran/application/quran_providers.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
@@ -51,6 +52,9 @@ class _QuranReaderState extends ConsumerState<QuranReader>
 
   late int _page;
   int? _highlightedAyahId;
+
+  /// Being recited. A selected or searched ayah is shown instead.
+  int? _playingAyahId;
 
   /// Only for the surah mode.
   int? _surahId;
@@ -212,6 +216,24 @@ class _QuranReaderState extends ConsumerState<QuranReader>
     if (mounted) setState(() => _highlightedAyahId = null);
   }
 
+  /// Turns the page with the recitation, unless the reader has gone elsewhere.
+  Future<void> _followRecitation(int? previousId, int? ayahId) async {
+    if (ayahId == null || !_isPageMode || !_isVisible) return;
+    final repository = ref.read(quranRepositoryProvider);
+    final page = (await repository.ayah(ayahId))?.page;
+    final previousPage = previousId == null
+        ? null
+        : (await repository.ayah(previousId))?.page;
+    if (!mounted || page == null || page == _page) return;
+    final wasFollowing = previousPage == null || previousPage == _page;
+    if (wasFollowing && page == _page + 1 && _pages.hasClients) {
+      await _pages.nextPage(
+        duration: AppMotion.standard,
+        curve: AppMotion.curve,
+      );
+    }
+  }
+
   // --- Building ---
 
   @override
@@ -232,6 +254,12 @@ class _QuranReaderState extends ConsumerState<QuranReader>
         }
         if (previous?.readingMode != next.readingMode) _onModeChanged();
       });
+
+    _playingAyahId = ref.watch(playingAyahIdProvider);
+    ref.listen(
+      playingAyahIdProvider,
+      (previous, ayahId) => _followRecitation(previous, ayahId),
+    );
 
     final colors = MushafThemeColors.of(settings.readingTheme);
     return PopScope(
@@ -334,7 +362,7 @@ class _QuranReaderState extends ConsumerState<QuranReader>
         colors: colors,
         isPrinted: settings.printedPages,
         fontSize: settings.fontSize,
-        highlightedAyahId: _highlightedAyahId,
+        highlightedAyahId: _highlightedAyahId ?? _playingAyahId,
         onAyahTap: _onAyahTap,
         onAyahLongPress: _openAyah,
       ),
@@ -354,7 +382,7 @@ class _QuranReaderState extends ConsumerState<QuranReader>
       controller: _surahScroller,
       colors: colors,
       fontSize: fontSize,
-      highlightedAyahId: _highlightedAyahId,
+      highlightedAyahId: _highlightedAyahId ?? _playingAyahId,
       onAyahTap: _onAyahTap,
       onAyahLongPress: _openAyah,
       onPageReached: (page) {

@@ -19,6 +19,7 @@ abstract final class AppConstants {
   /// Must match `MainActivity.kt`.
   static const String nativeChannel = 'com.islamak/adhan';
   static const String compassChannel = 'com.islamak/compass';
+  static const String recitationChannel = 'com.islamak/recitation';
 
   static const String databaseFileName = 'islamak.sqlite';
 

@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Downloads and streaming, only when the user asks for them. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Prayer times and qibla from the current position, only when asked for. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -73,6 +76,10 @@
         <service
             android:name=".adhan.AdhanPlaybackService"
             android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".recitation.RecitationService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <activity
