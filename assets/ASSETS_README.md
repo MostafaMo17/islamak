@@ -12,7 +12,7 @@ files. It stops without writing anything if a single check fails.
 | `assets/data/tafsir_muyassar.json` | King Fahd Complex, [Tafsir Muyassar 3.0](https://qurancomplex.gov.sa/quran-developer-platform) | Published for developers |
 | `assets/fonts/UthmanicHafs.ttf` | From the same Hafs 3.0 archive | [Free, unmodified](fonts/UthmanicHafs-LICENSE.txt) |
 | `assets/fonts/IBMPlexSansArabic-*.ttf` | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic) | [OFL 1.1](fonts/IBMPlexSansArabic-OFL.txt) |
-| `res/raw/adhan_aaqib.mp3` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) | CC0 |
+| `res/raw/*.mp3` | See [AUDIO_SOURCES.md](AUDIO_SOURCES.md) | CC BY 3.0 and CC0 |
 
 What the script checks:
 
@@ -86,22 +86,27 @@ The folder is declared as a whole: drop a file in and rebuild. Formats are in
 ## Adhan sounds: `android/app/src/main/res/raw/`
 
 The adhan rings while Flutter is not running, so its sounds are Android resources
-and not Flutter assets. Drop a file in and rebuild; nothing has to be declared.
+and not Flutter assets. `scripts/fetch_adhan_voices.ps1` checks a recording, converts
+it and puts it here; nothing else has to be declared:
 
-| File | Voice in the app |
-|---|---|
-| `adhan_aaqib.mp3` | القارئ عاقب عزيز. Included, and the default |
-| `adhan_abdelbasset.mp3` | الشيخ عبد الباسط عبد الصمد |
-| `adhan_refaat.mp3` | الشيخ محمد رفعت |
-| `adhan_afasy.mp3` | الشيخ مشاري راشد العفاسي |
-| `adhan_makkah.mp3` | أذان الحرم المكي |
-| `pre_adhan_reminder.mp3` | Short sound of the reminder before the adhan |
+```powershell
+.\scripts\fetch_adhan_voices.ps1 -Voice refaat -File D:\refaat.mp3 -License "..." -Source "https://..."
+```
 
-- MP3, mono, 64–96 kbps, under 1.5 MB each (about two to three minutes).
-- Names exactly as above: lower case, or the Android build fails.
+| File | Voice in the app | |
+|---|---|---|
+| `adhan_abdelbasset.mp3` | الشيخ عبد الباسط عبد الصمد | No free recording found |
+| `adhan_afasy.mp3` | الشيخ مشاري راشد العفاسي | No free recording found |
+| `adhan_nakshabandi.mp3` | الشيخ سيد النقشبندي | No free recording found |
+| `adhan_refaat.mp3` | الشيخ محمد رفعت | No free recording found |
+| `adhan_makkah.mp3` | أذان الحرم المكي | Included |
+| `adhan_aaqib.mp3` | القارئ عاقب عزيز | Included |
+| `pre_adhan_reminder.mp3` | The reminder before the adhan | Included |
+
+- New users start with the first voice of this table that has its file.
 - Only recordings you are allowed to distribute. This repository is public.
 
-Every file is optional. A voice without a file is marked `أضف الملف أو اختر من جهازك`.
-If it is chosen anyway, the adhan uses another voice that has a file, or else the
-alarm sound of the phone. A sound the user picks from the phone is copied into the
-app's own storage and needs nothing here.
+Every file is optional. Voices without one wait in a closed list on the adhan screen,
+where the user can add a link. If the chosen one is missing, the adhan uses another
+voice that has a file, or else the alarm sound of the phone. A sound the user picks
+from the phone is copied into the app's own storage and needs nothing here.

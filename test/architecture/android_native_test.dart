@@ -93,7 +93,14 @@ void main() {
         if (file is File && !file.path.endsWith('keep.xml')) file,
     ];
     expect(sounds, isNotEmpty);
+    final sources = File('assets/AUDIO_SOURCES.md').readAsLinesSync();
     for (final sound in sounds) {
+      // This repository is public: nothing without a source and a licence.
+      final row = sources.where(
+        (line) => line.startsWith('| `${sound.uri.pathSegments.last}` |'),
+      );
+      expect(row, hasLength(1), reason: sound.path);
+      expect(row.single.split('|').skip(2).take(2), everyElement(isNot(' ')));
       expect(sound.uri.pathSegments.last, matches(r'^[a-z][a-z0-9_]*\.mp3$'));
       final bytes = sound.readAsBytesSync();
       expect(bytes.length, inInclusiveRange(5000, 1500 * 1024));
