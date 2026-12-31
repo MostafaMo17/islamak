@@ -9,8 +9,8 @@ abstract final class AppConstants {
   static const String appNameLatin = 'Islamak';
 
   /// As in `pubspec.yaml`, which a test checks.
-  static const String appVersion = '1.2.0';
-  static const int appBuild = 3;
+  static const String appVersion = '1.2.1';
+  static const int appBuild = 4;
 
   /// Where people get the app. Fill it in once it is published: until then the
   /// shared message has no link.

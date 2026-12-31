@@ -205,8 +205,9 @@ On the Dart side:
 continues after a broken connection, and gives the file its name only once it is
 complete and valid. So a file that exists can be trusted.
 
-- **Adhan voices:** the list is the enum `Muadhin` in `core/constants/adhan_voices.dart`,
-  with a link and a licence note where a recording may be shared. `AdhanVoiceLibrary`
+- **Adhan voices:** the list is the enum `Muadhin` in `core/constants/adhan_voices.dart`.
+  Android reports which of them are bundled, by the names of the files in `res/raw/`
+  (see `assets/AUDIO_SOURCES.md`). Links come only from the user. `AdhanVoiceLibrary`
   keeps downloads in `adhan_voices/`, where `AdhanVoices.kt` finds them.
 - **Recitations:** the list is `assets/data/reciters.json`. `RecitationStore` keeps
   surahs in `recitations/<reciter>/`, each with its ayah timings.
