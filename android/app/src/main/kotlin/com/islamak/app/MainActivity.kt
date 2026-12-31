@@ -249,7 +249,8 @@ class MainActivity : FlutterActivity() {
 
     /** The screen a tapped reminder asks for. Only once, and not from the recents. */
     private fun takeRoute(source: Intent?): String? {
-        val route = source?.getStringExtra(EXTRA_ROUTE) ?: return null
+        if (source == null) return null
+        val route = source.getStringExtra(EXTRA_ROUTE) ?: return null
         source.removeExtra(EXTRA_ROUTE)
         val isFromRecents = source.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         return if (isFromRecents) null else route

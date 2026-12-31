@@ -96,13 +96,16 @@ class RecitationService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent != null && intent.action == ACTION_LOAD) {
+            load(intent)
+            return START_NOT_STICKY
+        }
         // A button of an old notification: nothing is loaded, so there is nothing to do.
-        if (intent?.action != ACTION_LOAD && player == null) {
+        if (player == null) {
             stopSelf()
             return START_NOT_STICKY
         }
         when (intent?.action) {
-            ACTION_LOAD -> load(intent)
             ACTION_TOGGLE -> if (isWantedPlaying) pause() else resume()
             ACTION_NEXT -> emit("command", "name" to "next")
             ACTION_PREVIOUS -> emit("command", "name" to "previous")
