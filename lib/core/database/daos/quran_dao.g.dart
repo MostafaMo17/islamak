@@ -8,6 +8,7 @@ mixin _$QuranDaoMixin on DatabaseAccessor<AppDatabase> {
   $SurahsTable get surahs => attachedDatabase.surahs;
   $AyahsTable get ayahs => attachedDatabase.ayahs;
   $TafsirEntriesTable get tafsirEntries => attachedDatabase.tafsirEntries;
+  $TafsirPacksTable get tafsirPacks => attachedDatabase.tafsirPacks;
   $AyahBookmarksTable get ayahBookmarks => attachedDatabase.ayahBookmarks;
   Future<int> fillAyahsFts() {
     return customInsert(
@@ -47,6 +48,8 @@ class QuranDaoManager {
       $$AyahsTableTableManager(_db.attachedDatabase, _db.ayahs);
   $$TafsirEntriesTableTableManager get tafsirEntries =>
       $$TafsirEntriesTableTableManager(_db.attachedDatabase, _db.tafsirEntries);
+  $$TafsirPacksTableTableManager get tafsirPacks =>
+      $$TafsirPacksTableTableManager(_db.attachedDatabase, _db.tafsirPacks);
   $$AyahBookmarksTableTableManager get ayahBookmarks =>
       $$AyahBookmarksTableTableManager(_db.attachedDatabase, _db.ayahBookmarks);
 }

@@ -133,6 +133,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       _child(AppRoutes.backup, const BackupScreen()),
                       _child(AppRoutes.privacy, const PrivacyScreen()),
                       _child(AppRoutes.reminders, const RemindersScreen()),
+                      _child(AppRoutes.tafsirPacks, const TafsirPacksScreen()),
                     ],
                   ),
                 ],

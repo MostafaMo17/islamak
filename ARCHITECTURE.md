@@ -211,6 +211,10 @@ complete and valid. So a file that exists can be trusted.
 - **Recitations:** the list is `assets/data/reciters.json`. `RecitationStore` keeps
   surahs in `recitations/<reciter>/`, each with its ayah timings.
 
+- **Tafsirs:** the list is `TafsirOffer.all`. `TafsirPacksController` fetches one file
+  for each surah, checks them, and imports all 6,236 ayahs in one transaction. The
+  bundled Muyassar is never touched.
+
 Never add a link without checking the file and its licence at the source.
 
 ## Recitation

@@ -1,6 +1,7 @@
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
+import 'package:sakina/features/quran/domain/tafsir_source.dart';
 
 abstract interface class QuranRepository {
   Future<List<Surah>> surahs();
@@ -15,7 +16,11 @@ abstract interface class QuranRepository {
   Future<List<AyahSearchHit>> search(String query);
 
   /// `null` when that tafsir is not available.
-  Future<String?> tafsir({required String sourceId, required int ayahId});
+  Future<TafsirText?> tafsir({required String sourceId, required int ayahId});
+
+  /// The additional tafsirs, without the bundled one.
+  Stream<List<TafsirSource>> watchTafsirPacks();
+  Future<void> deleteTafsirPack(String id);
 
   Stream<List<AyahBookmark>> watchBookmarks();
 

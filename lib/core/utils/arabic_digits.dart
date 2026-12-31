@@ -16,3 +16,16 @@ String signedArabic(int value) {
   final sign = value > 0 ? '+' : '\u2212';
   return '\u2066$sign${value.abs()}\u2069'.toArabicDigits();
 }
+
+/// Reads digits from any Arabic, Persian or Western keyboard. `null` when there is
+/// anything else, or nothing.
+int? parseArabicInt(String input) => int.tryParse(
+  String.fromCharCodes([
+    for (final code in input.trim().runes)
+      switch (code) {
+        >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
+        >= 0x06F0 && <= 0x06F9 => code - 0x06F0 + 0x30,
+        _ => code,
+      },
+  ]),
+);

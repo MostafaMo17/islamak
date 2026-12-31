@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/router/app_routes.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/theme/bookmark_colors.dart';
@@ -8,7 +10,9 @@ import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/audio/audio.dart';
 import 'package:sakina/features/quran/application/mushaf_settings_controller.dart';
 import 'package:sakina/features/quran/application/quran_providers.dart';
+import 'package:sakina/features/quran/application/tafsir_providers.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
+import 'package:sakina/features/quran/domain/tafsir_source.dart';
 import 'package:sakina/features/share_card/share_card.dart';
 import 'package:sakina/shared/widgets/app_bottom_sheet.dart';
 import 'package:sakina/shared/widgets/copy_text.dart';
@@ -39,6 +43,7 @@ class _AyahDetails extends ConsumerWidget {
     final theme = Theme.of(context);
     final settings = ref.watch(mushafSettingsControllerProvider);
     final tafsir = ref.watch(tafsirProvider(ayah.id));
+    final source = ref.watch(tafsirSourceProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
@@ -80,7 +85,12 @@ class _AyahDetails extends ConsumerWidget {
                   [
                     ayah.textWithNumber,
                     _source,
-                    if (tafsir.value case final text?) 'التفسير الميسر: $text',
+                    if (tafsir.value case (
+                      :final text,
+                      firstAyah: _,
+                      lastAyah: _,
+                    ))
+                      '${source.nameAr}: $text',
                   ].join('\n'),
                 ),
               ),
@@ -118,7 +128,7 @@ class _AyahDetails extends ConsumerWidget {
         _BookmarkEditor(ayah: ayah),
         Row(
           children: [
-            const Expanded(child: SectionHeader('التفسير الميسر')),
+            Expanded(child: SectionHeader(source.nameAr)),
             IconButton(
               tooltip: 'تصغير خط التفسير',
               icon: const Icon(Icons.text_decrease),
@@ -131,8 +141,15 @@ class _AyahDetails extends ConsumerWidget {
             ),
           ],
         ),
+        _TafsirSwitcher(selected: source),
+        if (tafsir.value case (text: _, :final firstAyah, :final lastAyah)
+            when firstAyah != lastAyah)
+          Text(
+            'تفسير الآيات من $firstAyah إلى $lastAyah'.toArabicDigits(),
+            style: theme.textTheme.labelMedium,
+          ),
         Text(
-          tafsir.value ??
+          tafsir.value?.text ??
               (tafsir.isLoading ? '' : 'لم يُضف التفسير إلى التطبيق بعد.'),
           style: theme.textTheme.bodyLarge!.copyWith(
             fontSize: settings.tafsirFontSize,
@@ -148,6 +165,46 @@ class _AyahDetails extends ConsumerWidget {
     ref
         .read(mushafSettingsControllerProvider.notifier)
         .setTafsirFontSize((size + by).clamp(13, 30));
+  }
+}
+
+/// The tafsirs on this phone, and the way to more of them.
+class _TafsirSwitcher extends ConsumerWidget {
+  const _TafsirSwitcher({required this.selected});
+
+  final TafsirSource selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sources = ref.watch(tafsirSourcesProvider).value ?? const [];
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: [
+        // One tafsir is nothing to choose from.
+        if (sources.length > 1)
+          for (final source in sources)
+            ChoiceChip(
+              // «الميسر», «السعدي»: the title above has the whole name.
+              label: Text(
+                source.nameAr.replaceFirst(RegExp('^(ال)?تفسير '), ''),
+              ),
+              showCheckmark: false,
+              selected: source.id == selected.id,
+              onSelected: (_) => ref
+                  .read(tafsirPacksControllerProvider.notifier)
+                  .choose(source),
+            ),
+        ActionChip(
+          avatar: const Icon(Icons.library_add_outlined),
+          label: const Text('تفاسير أخرى'),
+          onPressed: () {
+            Navigator.pop(context);
+            GoRouter.of(context).go(AppRoutes.tafsirPacks);
+          },
+        ),
+      ],
+    );
   }
 }
 

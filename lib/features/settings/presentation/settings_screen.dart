@@ -14,6 +14,7 @@ import 'package:sakina/features/settings/application/dedication_setting_controll
 import 'package:sakina/features/settings/presentation/widgets/sources_sheet.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_card.dart';
+import 'package:sakina/shared/widgets/calm_link_card.dart';
 import 'package:sakina/shared/widgets/grouped_card.dart';
 import 'package:sakina/shared/widgets/section_header.dart';
 import 'package:sakina/shared/widgets/share_app_button.dart';
@@ -50,6 +51,12 @@ class SettingsScreen extends ConsumerWidget {
               .setReadingTheme,
         ),
         const QuranContentCard(),
+        CalmLinkCard(
+          icon: Icons.library_books_outlined,
+          title: 'التفاسير الإضافية',
+          subtitle: 'تنزيل تفسير السعدي، أو إضافة تفسير من ملف',
+          onTap: () => context.go(AppRoutes.tafsirPacks),
+        ),
         const SectionHeader('الصلاة والأذان'),
         GroupedCard(
           children: [

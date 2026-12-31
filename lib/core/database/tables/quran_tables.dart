@@ -48,16 +48,38 @@ class Ayahs extends Table {
 class TafsirEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// `muyassar`, later `saadi`, `ibn_kathir`.
+  /// `muyassar`, or the id of a [TafsirPacks] row.
   TextColumn get sourceId => text()();
   IntColumn get ayahId => integer()();
+
+  /// Empty when [sameAsAyahId] is set.
   TextColumn get textContent => text()();
+
+  /// Empty for packs, which are not searched.
   TextColumn get textNormalized => text()();
+
+  /// The first ayah of a passage that is explained as a whole. Its row has the
+  /// text, which would otherwise be stored for every ayah. Since schema version 3.
+  IntColumn get sameAsAyahId => integer().nullable()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
     {sourceId, ayahId},
   ];
+}
+
+/// Additional tafsirs that the user downloaded or imported. Since schema version 3.
+@DataClassName('TafsirPackRow')
+class TafsirPacks extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get nameAr => text()();
+
+  /// Size of the texts, without what is stored only once.
+  IntColumn get storedBytes => integer()();
+  DateTimeColumn get installedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId};
 }
 
 @DataClassName('AyahBookmarkRow')

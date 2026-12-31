@@ -44,6 +44,13 @@ class _Sources extends StatelessWidget {
       link: 'mp3quran.net',
     ),
     (
+      title: 'تفسير السعدي (اختياري)',
+      detail:
+          'من مكتبة QUL عبر مشروع tafsir_api. لا يأتي مع التطبيق، بل يُنزّل '
+          'حين تطلبه، ولا يُغيّر فيه إلا شكل الأقواس.',
+      link: 'github.com/spa5k/tafsir_api',
+    ),
+    (
       title: 'الأذان المرفق',
       detail: 'بصوت عاقب عزيز، ملكية عامة CC0، من ويكيميديا كومنز.',
       link: 'commons.wikimedia.org',

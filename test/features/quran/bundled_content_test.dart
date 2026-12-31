@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/asset_paths.dart';
+import 'package:sakina/core/constants/ayah_counts.dart';
 import 'package:sakina/core/constants/mushaf_layout.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
@@ -135,6 +136,14 @@ void main() {
     expect(await find('يا موسى إني أنا ربك'), isEmpty);
     expect(await find('يا موسى'), isNotEmpty);
   });
+
+  test(
+    'the ayah counts for checking downloads are those of the Quran',
+    () async {
+      final surahs = await database.quranDao.allSurahs();
+      expect(ayahCounts, [for (final surah in surahs) surah.ayahCount]);
+    },
+  );
 
   test('every ayah has its tafsir, without markup', () async {
     final entries = await database.select(database.tafsirEntries).get();

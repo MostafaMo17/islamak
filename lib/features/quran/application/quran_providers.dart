@@ -43,10 +43,6 @@ final quranSearchProvider = FutureProvider.autoDispose
       (ref, query) => _content(ref).search(query),
     );
 
-final tafsirProvider = FutureProvider.autoDispose.family<String?, int>(
-  (ref, ayahId) => _content(ref).tafsir(sourceId: 'muyassar', ayahId: ayahId),
-);
-
 final ayahBookmarksProvider = StreamProvider<List<AyahBookmark>>(
   (ref) => ref.watch(quranRepositoryProvider).watchBookmarks(),
 );

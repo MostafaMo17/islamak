@@ -19,6 +19,9 @@ abstract final class AppColors {
   /// enough for those under WCAG AA (3:1), not for body text (4.5:1).
   static const Color lightAccentStrong = Color(0xFF9A7432);
 
+  /// Gold for small text on paper: 4.6:1.
+  static const Color lightAccentText = Color(0xFF8F6A2B);
+
   static const Color lightPrimaryContainer = Color(0xFFE3EAEE);
   static const Color lightError = Color(0xFF9B2C2C);
 

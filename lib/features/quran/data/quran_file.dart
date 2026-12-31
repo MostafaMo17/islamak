@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/constants/ayah_counts.dart';
 import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/utils/arabic_normalizer.dart';
+import 'package:sakina/features/quran/domain/tafsir_source.dart';
 
 /// The files described in `assets/DATA_SCHEMA.md`, checked and turned into rows.
 /// Anything unexpected throws a [FormatException] that names the place, so a
@@ -116,31 +118,88 @@ final class QuranTextFile extends QuranFile {
 }
 
 final class TafsirFile extends QuranFile {
-  const TafsirFile._(this.sourceId, this.entries);
+  const TafsirFile._(this.sourceId, this.entries, {this.nameAr});
 
   factory TafsirFile._fromJson(Map<String, Object?> json) {
     final sourceId = json['sourceId']! as String;
-    final entries = <int, TafsirEntriesCompanion>{};
+    final texts = <int, String>{};
     for (final entry in _objects(json['entries'])) {
       final id = ayahIdOf(
         entry['surahId']! as int,
         entry['ayahNumber']! as int,
       );
-      final text = entry['textContent']! as String;
-      _check(!entries.containsKey(id), 'تفسير مكرر للآية $id');
-      entries[id] = TafsirEntriesCompanion.insert(
+      _check(!texts.containsKey(id), 'تفسير مكرر للآية $id');
+      texts[id] = entry['textContent']! as String;
+    }
+    _check(texts.isNotEmpty, 'الملف فارغ');
+    if (sourceId != TafsirSource.muyassar.id) {
+      return TafsirFile.pack(
         sourceId: sourceId,
-        ayahId: id,
-        textContent: text,
-        textNormalized: ArabicNormalizer.normalize(text),
+        nameAr: json['nameAr'] as String?,
+        texts: texts,
       );
     }
-    _check(entries.isNotEmpty, 'الملف فارغ');
-    return TafsirFile._(sourceId, entries.values.toList());
+    return TafsirFile._(sourceId, [
+      for (final MapEntry(key: id, value: text) in texts.entries)
+        TafsirEntriesCompanion.insert(
+          sourceId: sourceId,
+          ayahId: id,
+          textContent: text,
+          textNormalized: ArabicNormalizer.normalize(text),
+        ),
+    ]);
   }
 
+  /// An additional tafsir, with [texts] by ayah id. It has to cover every ayah of
+  /// the Quran, and nothing else.
+  factory TafsirFile.pack({
+    required String sourceId,
+    required String? nameAr,
+    required Map<int, String> texts,
+  }) {
+    _check(_packId.hasMatch(sourceId), 'sourceId: $sourceId');
+    final entries = <TafsirEntriesCompanion>[];
+    for (final (index, ayahCount) in ayahCounts.indexed) {
+      final surahId = index + 1;
+      // The start of the passage, for ayahs that share one explanation.
+      var first = 0;
+      for (var number = 1; number <= ayahCount; number++) {
+        final id = ayahIdOf(surahId, number);
+        final text = texts[id];
+        _check(
+          text != null && text.trim() != '',
+          'لا تفسير للآية $surahId:$number',
+        );
+        final isRepeated = first != 0 && texts[first] == text;
+        if (!isRepeated) first = id;
+        entries.add(
+          TafsirEntriesCompanion.insert(
+            sourceId: sourceId,
+            ayahId: id,
+            textContent: isRepeated ? '' : text!,
+            textNormalized: '',
+            sameAsAyahId: Value(isRepeated ? first : null),
+          ),
+        );
+      }
+    }
+    _check(texts.length == entries.length, 'آيات غير موجودة في المصحف');
+    return TafsirFile._(sourceId, entries, nameAr: nameAr);
+  }
+
+  static final RegExp _packId = RegExp(r'^[a-z][a-z0-9_]{1,30}$');
+
   final String sourceId;
+
+  /// Only packs may have one.
+  final String? nameAr;
   final List<TafsirEntriesCompanion> entries;
+
+  /// In UTF-8, as SQLite stores it.
+  int get storedBytes => entries.fold(
+    0,
+    (sum, entry) => sum + utf8.encode(entry.textContent.value).length,
+  );
 }
 
 Iterable<Map<String, Object?>> _objects(Object? list) =>

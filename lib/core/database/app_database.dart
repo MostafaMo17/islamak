@@ -43,6 +43,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
     Cities,
     ContentVersions,
     PrayerLogEntries,
+    TafsirPacks,
   ],
   include: {'tables/ayahs_fts.drift'},
   daos: [QuranDao, AdhkarDao, FiqhDao, KhatmahDao, CitiesDao, TrackerDao],
@@ -51,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +61,10 @@ class AppDatabase extends _$AppDatabase {
     // version. `migration_test.dart` starts from the real schema of 1.1.0.
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(prayerLogEntries);
+      if (from < 3) {
+        await migrator.createTable(tafsirPacks);
+        await migrator.addColumn(tafsirEntries, tafsirEntries.sameAsAyahId);
+      }
     },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

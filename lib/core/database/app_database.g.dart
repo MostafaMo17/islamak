@@ -1286,6 +1286,17 @@ class $TafsirEntriesTable extends TafsirEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sameAsAyahIdMeta = const VerificationMeta(
+    'sameAsAyahId',
+  );
+  @override
+  late final GeneratedColumn<int> sameAsAyahId = GeneratedColumn<int>(
+    'same_as_ayah_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1293,6 +1304,7 @@ class $TafsirEntriesTable extends TafsirEntries
     ayahId,
     textContent,
     textNormalized,
+    sameAsAyahId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1347,6 +1359,15 @@ class $TafsirEntriesTable extends TafsirEntries
     } else if (isInserting) {
       context.missing(_textNormalizedMeta);
     }
+    if (data.containsKey('same_as_ayah_id')) {
+      context.handle(
+        _sameAsAyahIdMeta,
+        sameAsAyahId.isAcceptableOrUnknown(
+          data['same_as_ayah_id']!,
+          _sameAsAyahIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1380,6 +1401,10 @@ class $TafsirEntriesTable extends TafsirEntries
         DriftSqlType.string,
         data['${effectivePrefix}text_normalized'],
       )!,
+      sameAsAyahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}same_as_ayah_id'],
+      ),
     );
   }
 
@@ -1392,17 +1417,26 @@ class $TafsirEntriesTable extends TafsirEntries
 class TafsirRow extends DataClass implements Insertable<TafsirRow> {
   final int id;
 
-  /// `muyassar`, later `saadi`, `ibn_kathir`.
+  /// `muyassar`, or the id of a [TafsirPacks] row.
   final String sourceId;
   final int ayahId;
+
+  /// Empty when [sameAsAyahId] is set.
   final String textContent;
+
+  /// Empty for packs, which are not searched.
   final String textNormalized;
+
+  /// The first ayah of a passage that is explained as a whole. Its row has the
+  /// text, which would otherwise be stored for every ayah. Since schema version 3.
+  final int? sameAsAyahId;
   const TafsirRow({
     required this.id,
     required this.sourceId,
     required this.ayahId,
     required this.textContent,
     required this.textNormalized,
+    this.sameAsAyahId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1412,6 +1446,9 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
     map['ayah_id'] = Variable<int>(ayahId);
     map['text_content'] = Variable<String>(textContent);
     map['text_normalized'] = Variable<String>(textNormalized);
+    if (!nullToAbsent || sameAsAyahId != null) {
+      map['same_as_ayah_id'] = Variable<int>(sameAsAyahId);
+    }
     return map;
   }
 
@@ -1422,6 +1459,9 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
       ayahId: Value(ayahId),
       textContent: Value(textContent),
       textNormalized: Value(textNormalized),
+      sameAsAyahId: sameAsAyahId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sameAsAyahId),
     );
   }
 
@@ -1436,6 +1476,7 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
       ayahId: serializer.fromJson<int>(json['ayahId']),
       textContent: serializer.fromJson<String>(json['textContent']),
       textNormalized: serializer.fromJson<String>(json['textNormalized']),
+      sameAsAyahId: serializer.fromJson<int?>(json['sameAsAyahId']),
     );
   }
   @override
@@ -1447,6 +1488,7 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
       'ayahId': serializer.toJson<int>(ayahId),
       'textContent': serializer.toJson<String>(textContent),
       'textNormalized': serializer.toJson<String>(textNormalized),
+      'sameAsAyahId': serializer.toJson<int?>(sameAsAyahId),
     };
   }
 
@@ -1456,12 +1498,14 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
     int? ayahId,
     String? textContent,
     String? textNormalized,
+    Value<int?> sameAsAyahId = const Value.absent(),
   }) => TafsirRow(
     id: id ?? this.id,
     sourceId: sourceId ?? this.sourceId,
     ayahId: ayahId ?? this.ayahId,
     textContent: textContent ?? this.textContent,
     textNormalized: textNormalized ?? this.textNormalized,
+    sameAsAyahId: sameAsAyahId.present ? sameAsAyahId.value : this.sameAsAyahId,
   );
   TafsirRow copyWithCompanion(TafsirEntriesCompanion data) {
     return TafsirRow(
@@ -1474,6 +1518,9 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
       textNormalized: data.textNormalized.present
           ? data.textNormalized.value
           : this.textNormalized,
+      sameAsAyahId: data.sameAsAyahId.present
+          ? data.sameAsAyahId.value
+          : this.sameAsAyahId,
     );
   }
 
@@ -1484,14 +1531,21 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
           ..write('sourceId: $sourceId, ')
           ..write('ayahId: $ayahId, ')
           ..write('textContent: $textContent, ')
-          ..write('textNormalized: $textNormalized')
+          ..write('textNormalized: $textNormalized, ')
+          ..write('sameAsAyahId: $sameAsAyahId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, sourceId, ayahId, textContent, textNormalized);
+  int get hashCode => Object.hash(
+    id,
+    sourceId,
+    ayahId,
+    textContent,
+    textNormalized,
+    sameAsAyahId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1500,7 +1554,8 @@ class TafsirRow extends DataClass implements Insertable<TafsirRow> {
           other.sourceId == this.sourceId &&
           other.ayahId == this.ayahId &&
           other.textContent == this.textContent &&
-          other.textNormalized == this.textNormalized);
+          other.textNormalized == this.textNormalized &&
+          other.sameAsAyahId == this.sameAsAyahId);
 }
 
 class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
@@ -1509,12 +1564,14 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
   final Value<int> ayahId;
   final Value<String> textContent;
   final Value<String> textNormalized;
+  final Value<int?> sameAsAyahId;
   const TafsirEntriesCompanion({
     this.id = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.ayahId = const Value.absent(),
     this.textContent = const Value.absent(),
     this.textNormalized = const Value.absent(),
+    this.sameAsAyahId = const Value.absent(),
   });
   TafsirEntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -1522,6 +1579,7 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
     required int ayahId,
     required String textContent,
     required String textNormalized,
+    this.sameAsAyahId = const Value.absent(),
   }) : sourceId = Value(sourceId),
        ayahId = Value(ayahId),
        textContent = Value(textContent),
@@ -1532,6 +1590,7 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
     Expression<int>? ayahId,
     Expression<String>? textContent,
     Expression<String>? textNormalized,
+    Expression<int>? sameAsAyahId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1539,6 +1598,7 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
       if (ayahId != null) 'ayah_id': ayahId,
       if (textContent != null) 'text_content': textContent,
       if (textNormalized != null) 'text_normalized': textNormalized,
+      if (sameAsAyahId != null) 'same_as_ayah_id': sameAsAyahId,
     });
   }
 
@@ -1548,6 +1608,7 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
     Value<int>? ayahId,
     Value<String>? textContent,
     Value<String>? textNormalized,
+    Value<int?>? sameAsAyahId,
   }) {
     return TafsirEntriesCompanion(
       id: id ?? this.id,
@@ -1555,6 +1616,7 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
       ayahId: ayahId ?? this.ayahId,
       textContent: textContent ?? this.textContent,
       textNormalized: textNormalized ?? this.textNormalized,
+      sameAsAyahId: sameAsAyahId ?? this.sameAsAyahId,
     );
   }
 
@@ -1576,6 +1638,9 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
     if (textNormalized.present) {
       map['text_normalized'] = Variable<String>(textNormalized.value);
     }
+    if (sameAsAyahId.present) {
+      map['same_as_ayah_id'] = Variable<int>(sameAsAyahId.value);
+    }
     return map;
   }
 
@@ -1586,7 +1651,8 @@ class TafsirEntriesCompanion extends UpdateCompanion<TafsirRow> {
           ..write('sourceId: $sourceId, ')
           ..write('ayahId: $ayahId, ')
           ..write('textContent: $textContent, ')
-          ..write('textNormalized: $textNormalized')
+          ..write('textNormalized: $textNormalized, ')
+          ..write('sameAsAyahId: $sameAsAyahId')
           ..write(')'))
         .toString();
   }
@@ -2045,6 +2111,336 @@ class AyahBookmarksCompanion extends UpdateCompanion<AyahBookmarkRow> {
           ..write('colorTag: $colorTag, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TafsirPacksTable extends TafsirPacks
+    with TableInfo<$TafsirPacksTable, TafsirPackRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TafsirPacksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameArMeta = const VerificationMeta('nameAr');
+  @override
+  late final GeneratedColumn<String> nameAr = GeneratedColumn<String>(
+    'name_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storedBytesMeta = const VerificationMeta(
+    'storedBytes',
+  );
+  @override
+  late final GeneratedColumn<int> storedBytes = GeneratedColumn<int>(
+    'stored_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _installedAtMeta = const VerificationMeta(
+    'installedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> installedAt = GeneratedColumn<DateTime>(
+    'installed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    nameAr,
+    storedBytes,
+    installedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tafsir_packs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TafsirPackRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('name_ar')) {
+      context.handle(
+        _nameArMeta,
+        nameAr.isAcceptableOrUnknown(data['name_ar']!, _nameArMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameArMeta);
+    }
+    if (data.containsKey('stored_bytes')) {
+      context.handle(
+        _storedBytesMeta,
+        storedBytes.isAcceptableOrUnknown(
+          data['stored_bytes']!,
+          _storedBytesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_storedBytesMeta);
+    }
+    if (data.containsKey('installed_at')) {
+      context.handle(
+        _installedAtMeta,
+        installedAt.isAcceptableOrUnknown(
+          data['installed_at']!,
+          _installedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_installedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId};
+  @override
+  TafsirPackRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TafsirPackRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      nameAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_ar'],
+      )!,
+      storedBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stored_bytes'],
+      )!,
+      installedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}installed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TafsirPacksTable createAlias(String alias) {
+    return $TafsirPacksTable(attachedDatabase, alias);
+  }
+}
+
+class TafsirPackRow extends DataClass implements Insertable<TafsirPackRow> {
+  final String sourceId;
+  final String nameAr;
+
+  /// Size of the texts, without what is stored only once.
+  final int storedBytes;
+  final DateTime installedAt;
+  const TafsirPackRow({
+    required this.sourceId,
+    required this.nameAr,
+    required this.storedBytes,
+    required this.installedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['name_ar'] = Variable<String>(nameAr);
+    map['stored_bytes'] = Variable<int>(storedBytes);
+    map['installed_at'] = Variable<DateTime>(installedAt);
+    return map;
+  }
+
+  TafsirPacksCompanion toCompanion(bool nullToAbsent) {
+    return TafsirPacksCompanion(
+      sourceId: Value(sourceId),
+      nameAr: Value(nameAr),
+      storedBytes: Value(storedBytes),
+      installedAt: Value(installedAt),
+    );
+  }
+
+  factory TafsirPackRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TafsirPackRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      nameAr: serializer.fromJson<String>(json['nameAr']),
+      storedBytes: serializer.fromJson<int>(json['storedBytes']),
+      installedAt: serializer.fromJson<DateTime>(json['installedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'nameAr': serializer.toJson<String>(nameAr),
+      'storedBytes': serializer.toJson<int>(storedBytes),
+      'installedAt': serializer.toJson<DateTime>(installedAt),
+    };
+  }
+
+  TafsirPackRow copyWith({
+    String? sourceId,
+    String? nameAr,
+    int? storedBytes,
+    DateTime? installedAt,
+  }) => TafsirPackRow(
+    sourceId: sourceId ?? this.sourceId,
+    nameAr: nameAr ?? this.nameAr,
+    storedBytes: storedBytes ?? this.storedBytes,
+    installedAt: installedAt ?? this.installedAt,
+  );
+  TafsirPackRow copyWithCompanion(TafsirPacksCompanion data) {
+    return TafsirPackRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
+      storedBytes: data.storedBytes.present
+          ? data.storedBytes.value
+          : this.storedBytes,
+      installedAt: data.installedAt.present
+          ? data.installedAt.value
+          : this.installedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TafsirPackRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('nameAr: $nameAr, ')
+          ..write('storedBytes: $storedBytes, ')
+          ..write('installedAt: $installedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceId, nameAr, storedBytes, installedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TafsirPackRow &&
+          other.sourceId == this.sourceId &&
+          other.nameAr == this.nameAr &&
+          other.storedBytes == this.storedBytes &&
+          other.installedAt == this.installedAt);
+}
+
+class TafsirPacksCompanion extends UpdateCompanion<TafsirPackRow> {
+  final Value<String> sourceId;
+  final Value<String> nameAr;
+  final Value<int> storedBytes;
+  final Value<DateTime> installedAt;
+  final Value<int> rowid;
+  const TafsirPacksCompanion({
+    this.sourceId = const Value.absent(),
+    this.nameAr = const Value.absent(),
+    this.storedBytes = const Value.absent(),
+    this.installedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TafsirPacksCompanion.insert({
+    required String sourceId,
+    required String nameAr,
+    required int storedBytes,
+    required DateTime installedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       nameAr = Value(nameAr),
+       storedBytes = Value(storedBytes),
+       installedAt = Value(installedAt);
+  static Insertable<TafsirPackRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? nameAr,
+    Expression<int>? storedBytes,
+    Expression<DateTime>? installedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (nameAr != null) 'name_ar': nameAr,
+      if (storedBytes != null) 'stored_bytes': storedBytes,
+      if (installedAt != null) 'installed_at': installedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TafsirPacksCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? nameAr,
+    Value<int>? storedBytes,
+    Value<DateTime>? installedAt,
+    Value<int>? rowid,
+  }) {
+    return TafsirPacksCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      nameAr: nameAr ?? this.nameAr,
+      storedBytes: storedBytes ?? this.storedBytes,
+      installedAt: installedAt ?? this.installedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (nameAr.present) {
+      map['name_ar'] = Variable<String>(nameAr.value);
+    }
+    if (storedBytes.present) {
+      map['stored_bytes'] = Variable<int>(storedBytes.value);
+    }
+    if (installedAt.present) {
+      map['installed_at'] = Variable<DateTime>(installedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TafsirPacksCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('nameAr: $nameAr, ')
+          ..write('storedBytes: $storedBytes, ')
+          ..write('installedAt: $installedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6782,6 +7178,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AyahsTable ayahs = $AyahsTable(this);
   late final $TafsirEntriesTable tafsirEntries = $TafsirEntriesTable(this);
   late final $AyahBookmarksTable ayahBookmarks = $AyahBookmarksTable(this);
+  late final $TafsirPacksTable tafsirPacks = $TafsirPacksTable(this);
   late final Index ayahsPage = Index(
     'ayahs_page',
     'CREATE INDEX ayahs_page ON ayahs (page_number)',
@@ -6859,6 +7256,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ayahs,
     tafsirEntries,
     ayahBookmarks,
+    tafsirPacks,
     ayahsPage,
     ayahsJuz,
     adhkarCategories,
@@ -7742,6 +8140,7 @@ typedef $$TafsirEntriesTableCreateCompanionBuilder =
       required int ayahId,
       required String textContent,
       required String textNormalized,
+      Value<int?> sameAsAyahId,
     });
 typedef $$TafsirEntriesTableUpdateCompanionBuilder =
     TafsirEntriesCompanion Function({
@@ -7750,6 +8149,7 @@ typedef $$TafsirEntriesTableUpdateCompanionBuilder =
       Value<int> ayahId,
       Value<String> textContent,
       Value<String> textNormalized,
+      Value<int?> sameAsAyahId,
     });
 
 class $$TafsirEntriesTableFilterComposer
@@ -7783,6 +8183,11 @@ class $$TafsirEntriesTableFilterComposer
 
   ColumnFilters<String> get textNormalized => $composableBuilder(
     column: $table.textNormalized,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sameAsAyahId => $composableBuilder(
+    column: $table.sameAsAyahId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7820,6 +8225,11 @@ class $$TafsirEntriesTableOrderingComposer
     column: $table.textNormalized,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get sameAsAyahId => $composableBuilder(
+    column: $table.sameAsAyahId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TafsirEntriesTableAnnotationComposer
@@ -7847,6 +8257,11 @@ class $$TafsirEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get textNormalized => $composableBuilder(
     column: $table.textNormalized,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sameAsAyahId => $composableBuilder(
+    column: $table.sameAsAyahId,
     builder: (column) => column,
   );
 }
@@ -7887,12 +8302,14 @@ class $$TafsirEntriesTableTableManager
                 Value<int> ayahId = const Value.absent(),
                 Value<String> textContent = const Value.absent(),
                 Value<String> textNormalized = const Value.absent(),
+                Value<int?> sameAsAyahId = const Value.absent(),
               }) => TafsirEntriesCompanion(
                 id: id,
                 sourceId: sourceId,
                 ayahId: ayahId,
                 textContent: textContent,
                 textNormalized: textNormalized,
+                sameAsAyahId: sameAsAyahId,
               ),
           createCompanionCallback:
               ({
@@ -7901,12 +8318,14 @@ class $$TafsirEntriesTableTableManager
                 required int ayahId,
                 required String textContent,
                 required String textNormalized,
+                Value<int?> sameAsAyahId = const Value.absent(),
               }) => TafsirEntriesCompanion.insert(
                 id: id,
                 sourceId: sourceId,
                 ayahId: ayahId,
                 textContent: textContent,
                 textNormalized: textNormalized,
+                sameAsAyahId: sameAsAyahId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8189,6 +8608,200 @@ typedef $$AyahBookmarksTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $AyahBookmarksTable, AyahBookmarkRow>,
       ),
       AyahBookmarkRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TafsirPacksTableCreateCompanionBuilder =
+    TafsirPacksCompanion Function({
+      required String sourceId,
+      required String nameAr,
+      required int storedBytes,
+      required DateTime installedAt,
+      Value<int> rowid,
+    });
+typedef $$TafsirPacksTableUpdateCompanionBuilder =
+    TafsirPacksCompanion Function({
+      Value<String> sourceId,
+      Value<String> nameAr,
+      Value<int> storedBytes,
+      Value<DateTime> installedAt,
+      Value<int> rowid,
+    });
+
+class $$TafsirPacksTableFilterComposer
+    extends Composer<_$AppDatabase, $TafsirPacksTable> {
+  $$TafsirPacksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameAr => $composableBuilder(
+    column: $table.nameAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get storedBytes => $composableBuilder(
+    column: $table.storedBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TafsirPacksTableOrderingComposer
+    extends Composer<_$AppDatabase, $TafsirPacksTable> {
+  $$TafsirPacksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameAr => $composableBuilder(
+    column: $table.nameAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get storedBytes => $composableBuilder(
+    column: $table.storedBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TafsirPacksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TafsirPacksTable> {
+  $$TafsirPacksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get nameAr =>
+      $composableBuilder(column: $table.nameAr, builder: (column) => column);
+
+  GeneratedColumn<int> get storedBytes => $composableBuilder(
+    column: $table.storedBytes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$TafsirPacksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TafsirPacksTable,
+          TafsirPackRow,
+          $$TafsirPacksTableFilterComposer,
+          $$TafsirPacksTableOrderingComposer,
+          $$TafsirPacksTableAnnotationComposer,
+          $$TafsirPacksTableCreateCompanionBuilder,
+          $$TafsirPacksTableUpdateCompanionBuilder,
+          (
+            TafsirPackRow,
+            BaseReferences<_$AppDatabase, $TafsirPacksTable, TafsirPackRow>,
+          ),
+          TafsirPackRow,
+          PrefetchHooks Function()
+        > {
+  $$TafsirPacksTableTableManager(_$AppDatabase db, $TafsirPacksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TafsirPacksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TafsirPacksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TafsirPacksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> nameAr = const Value.absent(),
+                Value<int> storedBytes = const Value.absent(),
+                Value<DateTime> installedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TafsirPacksCompanion(
+                sourceId: sourceId,
+                nameAr: nameAr,
+                storedBytes: storedBytes,
+                installedAt: installedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String nameAr,
+                required int storedBytes,
+                required DateTime installedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TafsirPacksCompanion.insert(
+                sourceId: sourceId,
+                nameAr: nameAr,
+                storedBytes: storedBytes,
+                installedAt: installedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TafsirPacksTable, TafsirPackRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TafsirPacksTable,
+                    TafsirPackRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TafsirPacksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TafsirPacksTable,
+      TafsirPackRow,
+      $$TafsirPacksTableFilterComposer,
+      $$TafsirPacksTableOrderingComposer,
+      $$TafsirPacksTableAnnotationComposer,
+      $$TafsirPacksTableCreateCompanionBuilder,
+      $$TafsirPacksTableUpdateCompanionBuilder,
+      (
+        TafsirPackRow,
+        BaseReferences<_$AppDatabase, $TafsirPacksTable, TafsirPackRow>,
+      ),
+      TafsirPackRow,
       PrefetchHooks Function()
     >;
 typedef $$AdhkarCategoriesTableCreateCompanionBuilder =
@@ -10929,6 +11542,8 @@ class $AppDatabaseManager {
       $$TafsirEntriesTableTableManager(_db, _db.tafsirEntries);
   $$AyahBookmarksTableTableManager get ayahBookmarks =>
       $$AyahBookmarksTableTableManager(_db, _db.ayahBookmarks);
+  $$TafsirPacksTableTableManager get tafsirPacks =>
+      $$TafsirPacksTableTableManager(_db, _db.tafsirPacks);
   $$AdhkarCategoriesTableTableManager get adhkarCategories =>
       $$AdhkarCategoriesTableTableManager(_db, _db.adhkarCategories);
   $$AdhkarItemsTableTableManager get adhkarItems =>

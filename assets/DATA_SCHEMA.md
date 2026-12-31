@@ -59,6 +59,24 @@ it is incomplete.
 }
 ```
 
+`muyassar` is the bundled tafsir. A file with any other `sourceId` is an **additional
+tafsir**: never bundled, but added on the phone under الإعدادات ← التفاسير الإضافية.
+
+```json
+{
+  "sourceId": "my_tafsir",
+  "nameAr": "…",
+  "entries": [{"surahId": 1, "ayahNumber": 1, "textContent": "…"}]
+}
+```
+
+- `sourceId`: 2 to 31 lowercase letters, digits and `_`, beginning with a letter.
+- `nameAr` is what the app shows. Without it the `sourceId` appears.
+- `entries` must have all 6,236 ayahs, each once and none empty. Otherwise nothing
+  is imported.
+- For a passage that explains several ayahs, repeat its text for each of them. The
+  app stores it once and shows which ayahs it covers.
+
 ## `adhkar.json` and `extra_adhkar.json`
 
 Items appear in file order. The app opens `morning` and `evening` by their slug.

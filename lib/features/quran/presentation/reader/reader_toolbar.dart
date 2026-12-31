@@ -10,6 +10,7 @@ class ReaderToolbar extends ConsumerWidget {
   const ReaderToolbar({
     required this.colors,
     required this.onOpenIndex,
+    required this.onQuickJump,
     required this.onToggleAutoScroll,
     required this.onFullScreen,
     super.key,
@@ -17,6 +18,7 @@ class ReaderToolbar extends ConsumerWidget {
 
   final MushafThemeColors colors;
   final VoidCallback onOpenIndex;
+  final VoidCallback onQuickJump;
   final VoidCallback onToggleAutoScroll;
   final VoidCallback onFullScreen;
 
@@ -34,6 +36,11 @@ class ReaderToolbar extends ConsumerWidget {
           tooltip: 'الفهرس والبحث',
           icon: const Icon(Icons.manage_search_outlined),
           onPressed: onOpenIndex,
+        ),
+        IconButton(
+          tooltip: 'الانتقال السريع',
+          icon: const Icon(Icons.pin_outlined),
+          onPressed: onQuickJump,
         ),
         IconButton(
           tooltip: isPageMode ? 'وضع السورة' : 'وضع الصفحات',

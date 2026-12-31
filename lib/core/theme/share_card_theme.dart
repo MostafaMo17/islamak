@@ -11,6 +11,7 @@ enum ShareCardTheme {
     text: AppColors.darkText,
     muted: AppColors.darkTextMuted,
     gold: AppColors.darkAccent,
+    caption: AppColors.darkAccent,
   ),
   paper(
     'الورقي',
@@ -18,6 +19,7 @@ enum ShareCardTheme {
     text: AppColors.mushafPaperInk,
     muted: AppColors.lightTextMuted,
     gold: AppColors.lightAccent,
+    caption: AppColors.lightAccentText,
   ),
   night(
     'الليلي',
@@ -25,6 +27,7 @@ enum ShareCardTheme {
     text: AppColors.mushafNightInk,
     muted: AppColors.darkTextMuted,
     gold: AppColors.darkAccent,
+    caption: AppColors.darkAccent,
   );
 
   const ShareCardTheme(
@@ -33,11 +36,15 @@ enum ShareCardTheme {
     required this.text,
     required this.muted,
     required this.gold,
+    required this.caption,
   });
 
   final String labelAr;
   final Color background;
   final Color text;
   final Color muted;
+
+  /// For the frame and ornaments. Not for text: too faint on paper.
   final Color gold;
+  final Color caption;
 }

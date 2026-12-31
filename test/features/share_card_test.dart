@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +10,9 @@ import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/share_service.dart';
 import 'package:sakina/core/theme/share_card_theme.dart';
 import 'package:sakina/features/share_card/application/card_export_service.dart';
+import 'package:sakina/features/share_card/domain/share_card_content.dart';
 import 'package:sakina/features/share_card/presentation/widgets/share_card.dart';
+import 'package:sakina/shared/widgets/ornamental_divider.dart';
 
 import '../helpers/launch_app.dart';
 
@@ -76,6 +80,100 @@ void main() {
     await tester.tap(share);
     await tester.pumpAndSettle();
     expect(find.textContaining('تعذّرت مشاركة الصورة'), findsOneWidget);
+  });
+
+  group('the image', () {
+    double contrast(Color a, Color b) {
+      final (la, lb) = (a.computeLuminance(), b.computeLuminance());
+      return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+    }
+
+    for (final theme in ShareCardTheme.values) {
+      test('${theme.labelAr}: every text can be read', () {
+        for (final color in [theme.text, theme.caption, theme.muted]) {
+          expect(contrast(color, theme.background), greaterThan(4.5));
+        }
+      });
+    }
+
+    Future<void> show(
+      WidgetTester tester,
+      String text, {
+      bool showDedication = true,
+      String? caption = 'مصدر',
+    }) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: SingleChildScrollView(
+          child: Center(
+            child: ShareCard(
+              content: ShareCardContent(text: text, caption: caption),
+              theme: ShareCardTheme.paper,
+              showDedication: showDedication,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('leaves room around the marks of short and long texts', (
+      tester,
+    ) async {
+      for (final words in [2, 12, 60, 200]) {
+        final text = List.filled(words, 'تَجْرِبَةٌ').join(' ');
+        await show(tester, text);
+        final card = tester.getRect(find.byType(ShareCard));
+        final box = tester.getRect(find.text(text));
+        final fontSize = tester.widget<Text>(find.text(text)).style!.fontSize!;
+        // The frame is 16 from the edge.
+        expect(
+          box.top - card.top - 16,
+          greaterThan(fontSize),
+          reason: '$words',
+        );
+        expect(box.left - card.left, greaterThanOrEqualTo(40));
+        expect(card.right - box.right, greaterThanOrEqualTo(40));
+        expect(
+          box.bottom,
+          lessThan(tester.getRect(find.byType(OrnamentalDivider)).top),
+        );
+        expect(
+          tester.getRect(find.text(AppConstants.dedicationFullLine)).bottom,
+          lessThan(card.bottom - 32),
+        );
+      }
+    });
+
+    testWidgets('lines are balanced without adding one', (tester) async {
+      final text = List.filled(9, 'كلمات').join(' ');
+      await show(tester, text);
+      final balanced = tester.renderObject<RenderBox>(find.text(text)).size;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: SizedBox(
+              width: 280,
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 26, height: 1.9),
+              ),
+            ),
+          ),
+        ),
+      );
+      final plain = tester.renderObject<RenderBox>(find.text(text)).size;
+      expect(balanced.height, closeTo(plain.height, 1));
+      expect(balanced.width, lessThanOrEqualTo(plain.width));
+    });
+
+    testWidgets('needs no ornament without a caption and dedication', (
+      tester,
+    ) async {
+      await show(tester, 'نص', caption: null, showDedication: false);
+      expect(find.byType(OrnamentalDivider), findsNothing);
+      expect(find.text(AppConstants.dedicationFullLine), findsNothing);
+    });
   });
 
   testWidgets('exports a PNG three times the card size', (tester) async {

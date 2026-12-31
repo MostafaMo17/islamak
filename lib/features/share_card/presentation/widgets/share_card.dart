@@ -4,6 +4,7 @@ import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/theme/share_card_theme.dart';
 import 'package:sakina/features/share_card/domain/share_card_content.dart';
+import 'package:sakina/shared/widgets/ornamental_divider.dart';
 import 'package:sakina/shared/widgets/subtle_geometric_backdrop.dart';
 
 /// The card itself, always [width] wide so every phone exports the same image.
@@ -59,25 +60,32 @@ class ShareCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: AppSpacing.md,
                 children: [
-                  Text(
-                    content.text,
-                    textAlign: TextAlign.center,
-                    style: content.isQuran
-                        ? AppTypography.quran(
-                            fontSize: _fontSize,
-                            color: theme.text,
-                          )
-                        : text.bodyLarge!.copyWith(
-                            fontSize: _fontSize,
-                            height: 1.9,
-                            color: theme.text,
-                          ),
+                  // Room for the marks above the first and below the last line.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: BalancedText(
+                      content.text,
+                      style: content.isQuran
+                          ? AppTypography.quran(
+                              fontSize: _fontSize,
+                              color: theme.text,
+                            )
+                          : text.bodyLarge!.copyWith(
+                              fontSize: _fontSize,
+                              height: 1.9,
+                              color: theme.text,
+                            ),
+                    ),
                   ),
+                  if (caption != null || showDedication)
+                    OrnamentalDivider(color: theme.gold),
                   if (caption != null)
                     Text(
                       caption,
                       textAlign: TextAlign.center,
-                      style: text.titleSmall!.copyWith(color: theme.gold),
+                      style: text.titleSmall!.copyWith(color: theme.caption),
                     ),
                   if (showDedication)
                     FittedBox(
@@ -95,4 +103,42 @@ class ShareCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Centred text whose lines are about equally long, instead of a single word on
+/// the last one. It never needs more lines than usual.
+class BalancedText extends StatelessWidget {
+  const BalancedText(this.text, {required this.style, super.key});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textAlign: TextAlign.center,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      );
+      double heightAt(double width) {
+        painter.layout(maxWidth: width);
+        return painter.height;
+      }
+
+      final height = heightAt(constraints.maxWidth);
+      var narrow = constraints.maxWidth / 2;
+      var wide = constraints.maxWidth;
+      while (wide - narrow > 4) {
+        final middle = (narrow + wide) / 2;
+        heightAt(middle) > height ? narrow = middle : wide = middle;
+      }
+      painter.dispose();
+      return SizedBox(
+        width: wide,
+        child: Text(text, style: style, textAlign: TextAlign.center),
+      );
+    },
+  );
 }

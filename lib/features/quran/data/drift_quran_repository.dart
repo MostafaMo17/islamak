@@ -5,6 +5,7 @@ import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/database/daos/quran_dao.dart';
 import 'package:sakina/features/quran/domain/quran_models.dart';
 import 'package:sakina/features/quran/domain/quran_repository.dart';
+import 'package:sakina/features/quran/domain/tafsir_source.dart';
 import 'package:uuid/uuid.dart';
 
 class DriftQuranRepository implements QuranRepository {
@@ -52,11 +53,34 @@ class DriftQuranRepository implements QuranRepository {
   ];
 
   @override
-  Future<String?> tafsir({
+  Future<TafsirText?> tafsir({
     required String sourceId,
     required int ayahId,
-  }) async =>
-      (await _dao.tafsir(sourceId: sourceId, ayahId: ayahId))?.textContent;
+  }) async {
+    final found = await _dao.tafsir(sourceId: sourceId, ayahId: ayahId);
+    return found == null
+        ? null
+        : (
+            text: found.row.textContent,
+            firstAyah: found.row.ayahId % 1000,
+            lastAyah: found.lastAyahId % 1000,
+          );
+  }
+
+  @override
+  Stream<List<TafsirSource>> watchTafsirPacks() => _dao.watchTafsirPacks().map(
+    (rows) => [
+      for (final row in rows)
+        TafsirSource(
+          id: row.sourceId,
+          nameAr: row.nameAr,
+          storedBytes: row.storedBytes,
+        ),
+    ],
+  );
+
+  @override
+  Future<void> deleteTafsirPack(String id) => _dao.deleteTafsirPack(id);
 
   @override
   Stream<List<AyahBookmark>> watchBookmarks() => _dao.watchBookmarks().map(

@@ -147,6 +147,12 @@ class PreferencesService {
   Future<void> setMushafFontSize(double value) =>
       _store.setDouble(PreferenceKeys.mushafFontSize, value);
 
+  String get tafsirSourceId =>
+      _store.getString(PreferenceKeys.tafsirSourceId) ?? 'muyassar';
+
+  Future<void> setTafsirSourceId(String id) =>
+      _store.setString(PreferenceKeys.tafsirSourceId, id);
+
   double get tafsirFontSize =>
       _store.getDouble(PreferenceKeys.tafsirFontSize) ?? 17;
 

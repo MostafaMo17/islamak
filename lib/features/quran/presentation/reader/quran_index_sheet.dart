@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/mushaf_layout.dart';
+import 'package:sakina/core/constants/quran_ref.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/theme/app_typography.dart';
 import 'package:sakina/core/theme/bookmark_colors.dart';
@@ -69,8 +70,11 @@ class _SurahList extends ConsumerWidget {
                 .toArabicDigits(),
           ),
           trailing: Text('صفحة ${surah.startPage}'.toArabicDigits()),
-          onTap: () =>
-              Navigator.pop(context, QuranTarget(page: surah.startPage)),
+          // With the ayah, because several surahs can begin on one page.
+          onTap: () => Navigator.pop(
+            context,
+            QuranTarget(page: surah.startPage, ayahId: ayahIdOf(surah.id, 1)),
+          ),
         );
       },
     );

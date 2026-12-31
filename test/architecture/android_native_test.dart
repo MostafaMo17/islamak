@@ -48,6 +48,14 @@ void main() {
     }
   });
 
+  test('a restart arms both the adhan and the quiet reminders again', () {
+    final receiver = kotlin['com/islamak/app/adhan/AdhanBootReceiver.kt']!;
+    expect(receiver, contains('AdhanAlarmScheduler.rescheduleAllFromPrefs('));
+    expect(receiver, contains('QuietReminders.arm('));
+    expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    expect(manifest, contains('android.intent.action.BOOT_COMPLETED'));
+  });
+
   test('every layout, drawable and xml resource exists', () {
     for (final type in ['layout', 'drawable', 'xml']) {
       final existing = resources(type);

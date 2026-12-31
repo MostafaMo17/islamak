@@ -114,6 +114,8 @@ class _WeekCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             Row(
+              // A name that had to shrink must not lift its ring.
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (var daysAgo = 6; daysAgo >= 0; daysAgo--)
                   Expanded(
@@ -165,7 +167,11 @@ class _DayDot extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.field),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          // The space at the sides keeps large names apart.
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.xs,
+            horizontal: AppSpacing.xs / 2,
+          ),
           child: Column(
             spacing: AppSpacing.sm,
             children: [

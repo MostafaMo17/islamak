@@ -15,6 +15,7 @@ import 'package:sakina/features/quran/domain/quran_models.dart';
 import 'package:sakina/features/quran/presentation/reader/auto_scroller.dart';
 import 'package:sakina/features/quran/presentation/reader/ayah_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/mushaf_page.dart';
+import 'package:sakina/features/quran/presentation/reader/quick_jump_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/quran_index_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/reader_settings_sheet.dart';
 import 'package:sakina/features/quran/presentation/reader/reader_toolbar.dart';
@@ -196,6 +197,11 @@ class _QuranReaderState extends ConsumerState<QuranReader>
     if (target != null && mounted) await _goTo(target);
   }
 
+  Future<void> _openQuickJump() async {
+    final target = await showQuickJump(context);
+    if (target != null && mounted) await _goTo(target);
+  }
+
   /// The first tap in full screen only brings the controls back.
   void _onAyahTap(Ayah ayah) {
     final immersive = ref.read(immersiveReadingProvider.notifier);
@@ -321,6 +327,7 @@ class _QuranReaderState extends ConsumerState<QuranReader>
                               : ReaderToolbar(
                                   colors: colors,
                                   onOpenIndex: _openIndex,
+                                  onQuickJump: _openQuickJump,
                                   onToggleAutoScroll: _toggleAutoScroll,
                                   onFullScreen: ref
                                       .read(immersiveReadingProvider.notifier)
