@@ -14,6 +14,7 @@ abstract final class AppRoutes {
   static const String adhkar = '$zad/adhkar';
   static const String tasbih = '$zad/tasbih';
   static const String recitation = '$zad/recitation';
+  static const String tracker = '$zad/tracker';
   static const String duas = '$zad/duas';
   static const String khatmah = '$zad/khatmah';
   static const String fiqh = '$zad/fiqh';
@@ -22,6 +23,7 @@ abstract final class AppRoutes {
   static const String batteryGuide = '$settings/battery-guide';
   static const String backup = '$settings/backup';
   static const String privacy = '$settings/privacy';
+  static const String reminders = '$settings/reminders';
 
   static String adhkarCategory(String slug) => '$adhkar/$slug';
   static String quranPage(int page) => '$quran?page=$page';

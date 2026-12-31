@@ -12,6 +12,8 @@ import com.islamak.app.adhan.AdhanPlayer
 import com.islamak.app.adhan.AdhanPrefsStore
 import com.islamak.app.adhan.AdhanSchedule
 import com.islamak.app.adhan.AdhanVoices
+import com.islamak.app.adhan.QuietReminder
+import com.islamak.app.adhan.QuietReminders
 import com.islamak.app.adhan.ScheduledPrayer
 import com.islamak.app.compass.CompassStreamHandler
 import com.islamak.app.platform.CustomAudioPicker
@@ -81,6 +83,12 @@ class MainActivity : FlutterActivity() {
         startActivity(Intent(this, AdhanAlertActivity::class.java))
     }
 
+    /** A reminder was tapped while the app was open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeRoute(intent)?.let { channel?.invokeMethod("onOpenRoute", it) }
+    }
+
     override fun onResume() {
         super.onResume()
         compass?.resume()
@@ -131,6 +139,10 @@ class MainActivity : FlutterActivity() {
             "cancelSchedule" -> schedule(result) {
                 AdhanAlarmScheduler.cancelSchedule(applicationContext)
             }
+            "scheduleReminders" -> schedule(result) {
+                QuietReminders.replace(applicationContext, readReminders(call))
+            }
+            "takeLaunchRoute" -> result.success(takeRoute(intent))
             "scheduleSingleTest" -> answer(result) {
                 AdhanAlarmScheduler.scheduleSingleTest(applicationContext, readSeconds(call))
             }
@@ -223,6 +235,26 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    private fun readReminders(call: MethodCall): List<QuietReminder> =
+        call.argument<List<Map<String, Any?>>>("reminders").orEmpty().map { reminder ->
+            QuietReminder(
+                id = reminder["id"] as String,
+                title = reminder["title"] as String,
+                text = reminder["text"] as String,
+                route = reminder["route"] as String,
+                minutesOfDay = (reminder["minutesOfDay"] as Number).toInt(),
+                dayOfWeek = (reminder["dayOfWeek"] as Number).toInt(),
+            )
+        }
+
+    /** The screen a tapped reminder asks for. Only once, and not from the recents. */
+    private fun takeRoute(source: Intent?): String? {
+        val route = source?.getStringExtra(EXTRA_ROUTE) ?: return null
+        source.removeExtra(EXTRA_ROUTE)
+        val isFromRecents = source.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        return if (isFromRecents) null else route
+    }
+
     private fun readVoices(): Map<String, Any?> = mapOf(
         "available" to AdhanVoices.allIds.filter { AdhanVoices.isAvailable(this, it) },
         "customName" to AdhanPrefsStore(this).customAudioName,
@@ -267,5 +299,9 @@ class MainActivity : FlutterActivity() {
             return
         }
         answer(result) { FileSharer(this).share(bytes, fileName, mimeType, call.argument<String>("text")) }
+    }
+
+    companion object {
+        const val EXTRA_ROUTE = "route"
     }
 }

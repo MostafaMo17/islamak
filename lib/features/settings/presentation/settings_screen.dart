@@ -66,6 +66,12 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.go(AppRoutes.adhan),
             ),
             GroupedLink(
+              icon: Icons.notifications_none_outlined,
+              title: 'التذكيرات الهادئة',
+              subtitle: 'الجمعة والأذكار وورد الختمة',
+              onTap: () => context.go(AppRoutes.reminders),
+            ),
+            GroupedLink(
               icon: Icons.battery_saver_outlined,
               title: 'إرشادات البطارية',
               subtitle: 'إن تأخر الأذان على هاتفك',

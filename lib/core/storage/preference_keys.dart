@@ -1,4 +1,5 @@
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/constants/reminder_kind.dart';
 
 enum PreferenceType { boolean, integer, decimal, text }
 
@@ -47,6 +48,12 @@ abstract final class PreferenceKeys {
       'prayer.adjust.${slot.key}';
   static String adhanEnabled(PrayerSlot slot) => 'adhan.enabled.${slot.key}';
 
+  static String reminderEnabled(ReminderKind kind) =>
+      'reminders.${kind.key}.enabled';
+
+  static String reminderMinutes(ReminderKind kind) =>
+      'reminders.${kind.key}.minutes';
+
   /// The type of every key, which a restored backup has to match.
   static final Map<String, PreferenceType> types = {
     themeMode: PreferenceType.text,
@@ -79,6 +86,10 @@ abstract final class PreferenceKeys {
     tasbihHaptics: PreferenceType.boolean,
     adhkarAutoAdvance: PreferenceType.boolean,
     readingFontSize: PreferenceType.decimal,
+    for (final kind in ReminderKind.values) ...{
+      reminderEnabled(kind): PreferenceType.boolean,
+      reminderMinutes(kind): PreferenceType.integer,
+    },
     for (final slot in PrayerSlot.values) ...{
       prayerAdjustment(slot): PreferenceType.integer,
       adhanEnabled(slot): PreferenceType.boolean,

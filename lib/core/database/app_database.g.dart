@@ -6146,6 +6146,634 @@ class ContentVersionsCompanion extends UpdateCompanion<ContentVersionRow> {
   }
 }
 
+class $PrayerLogEntriesTable extends PrayerLogEntries
+    with TableInfo<$PrayerLogEntriesTable, PrayerLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrayerLogEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
+    'dateKey',
+  );
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+    'date_key',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fajrMeta = const VerificationMeta('fajr');
+  @override
+  late final GeneratedColumn<bool> fajr = GeneratedColumn<bool>(
+    'fajr',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fajr" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dhuhrMeta = const VerificationMeta('dhuhr');
+  @override
+  late final GeneratedColumn<bool> dhuhr = GeneratedColumn<bool>(
+    'dhuhr',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dhuhr" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _asrMeta = const VerificationMeta('asr');
+  @override
+  late final GeneratedColumn<bool> asr = GeneratedColumn<bool>(
+    'asr',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("asr" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _maghribMeta = const VerificationMeta(
+    'maghrib',
+  );
+  @override
+  late final GeneratedColumn<bool> maghrib = GeneratedColumn<bool>(
+    'maghrib',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("maghrib" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _ishaMeta = const VerificationMeta('isha');
+  @override
+  late final GeneratedColumn<bool> isha = GeneratedColumn<bool>(
+    'isha',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("isha" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _adhkarMorningMeta = const VerificationMeta(
+    'adhkarMorning',
+  );
+  @override
+  late final GeneratedColumn<bool> adhkarMorning = GeneratedColumn<bool>(
+    'adhkar_morning',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("adhkar_morning" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _adhkarEveningMeta = const VerificationMeta(
+    'adhkarEvening',
+  );
+  @override
+  late final GeneratedColumn<bool> adhkarEvening = GeneratedColumn<bool>(
+    'adhkar_evening',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("adhkar_evening" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _wirdDoneMeta = const VerificationMeta(
+    'wirdDone',
+  );
+  @override
+  late final GeneratedColumn<bool> wirdDone = GeneratedColumn<bool>(
+    'wird_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("wird_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    dateKey,
+    fajr,
+    dhuhr,
+    asr,
+    maghrib,
+    isha,
+    adhkarMorning,
+    adhkarEvening,
+    wirdDone,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prayer_log_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrayerLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date_key')) {
+      context.handle(
+        _dateKeyMeta,
+        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('fajr')) {
+      context.handle(
+        _fajrMeta,
+        fajr.isAcceptableOrUnknown(data['fajr']!, _fajrMeta),
+      );
+    }
+    if (data.containsKey('dhuhr')) {
+      context.handle(
+        _dhuhrMeta,
+        dhuhr.isAcceptableOrUnknown(data['dhuhr']!, _dhuhrMeta),
+      );
+    }
+    if (data.containsKey('asr')) {
+      context.handle(
+        _asrMeta,
+        asr.isAcceptableOrUnknown(data['asr']!, _asrMeta),
+      );
+    }
+    if (data.containsKey('maghrib')) {
+      context.handle(
+        _maghribMeta,
+        maghrib.isAcceptableOrUnknown(data['maghrib']!, _maghribMeta),
+      );
+    }
+    if (data.containsKey('isha')) {
+      context.handle(
+        _ishaMeta,
+        isha.isAcceptableOrUnknown(data['isha']!, _ishaMeta),
+      );
+    }
+    if (data.containsKey('adhkar_morning')) {
+      context.handle(
+        _adhkarMorningMeta,
+        adhkarMorning.isAcceptableOrUnknown(
+          data['adhkar_morning']!,
+          _adhkarMorningMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adhkar_evening')) {
+      context.handle(
+        _adhkarEveningMeta,
+        adhkarEvening.isAcceptableOrUnknown(
+          data['adhkar_evening']!,
+          _adhkarEveningMeta,
+        ),
+      );
+    }
+    if (data.containsKey('wird_done')) {
+      context.handle(
+        _wirdDoneMeta,
+        wirdDone.isAcceptableOrUnknown(data['wird_done']!, _wirdDoneMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dateKey};
+  @override
+  PrayerLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrayerLogRow(
+      dateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_key'],
+      )!,
+      fajr: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fajr'],
+      )!,
+      dhuhr: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dhuhr'],
+      )!,
+      asr: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}asr'],
+      )!,
+      maghrib: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}maghrib'],
+      )!,
+      isha: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}isha'],
+      )!,
+      adhkarMorning: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}adhkar_morning'],
+      )!,
+      adhkarEvening: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}adhkar_evening'],
+      )!,
+      wirdDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}wird_done'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PrayerLogEntriesTable createAlias(String alias) {
+    return $PrayerLogEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PrayerLogRow extends DataClass implements Insertable<PrayerLogRow> {
+  /// Local date as `YYYY-MM-DD`, see `dateKeyOf`.
+  final String dateKey;
+  final bool fajr;
+  final bool dhuhr;
+  final bool asr;
+  final bool maghrib;
+  final bool isha;
+  final bool adhkarMorning;
+  final bool adhkarEvening;
+  final bool wirdDone;
+  final DateTime updatedAt;
+  const PrayerLogRow({
+    required this.dateKey,
+    required this.fajr,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
+    required this.adhkarMorning,
+    required this.adhkarEvening,
+    required this.wirdDone,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date_key'] = Variable<String>(dateKey);
+    map['fajr'] = Variable<bool>(fajr);
+    map['dhuhr'] = Variable<bool>(dhuhr);
+    map['asr'] = Variable<bool>(asr);
+    map['maghrib'] = Variable<bool>(maghrib);
+    map['isha'] = Variable<bool>(isha);
+    map['adhkar_morning'] = Variable<bool>(adhkarMorning);
+    map['adhkar_evening'] = Variable<bool>(adhkarEvening);
+    map['wird_done'] = Variable<bool>(wirdDone);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PrayerLogEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PrayerLogEntriesCompanion(
+      dateKey: Value(dateKey),
+      fajr: Value(fajr),
+      dhuhr: Value(dhuhr),
+      asr: Value(asr),
+      maghrib: Value(maghrib),
+      isha: Value(isha),
+      adhkarMorning: Value(adhkarMorning),
+      adhkarEvening: Value(adhkarEvening),
+      wirdDone: Value(wirdDone),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PrayerLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrayerLogRow(
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      fajr: serializer.fromJson<bool>(json['fajr']),
+      dhuhr: serializer.fromJson<bool>(json['dhuhr']),
+      asr: serializer.fromJson<bool>(json['asr']),
+      maghrib: serializer.fromJson<bool>(json['maghrib']),
+      isha: serializer.fromJson<bool>(json['isha']),
+      adhkarMorning: serializer.fromJson<bool>(json['adhkarMorning']),
+      adhkarEvening: serializer.fromJson<bool>(json['adhkarEvening']),
+      wirdDone: serializer.fromJson<bool>(json['wirdDone']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dateKey': serializer.toJson<String>(dateKey),
+      'fajr': serializer.toJson<bool>(fajr),
+      'dhuhr': serializer.toJson<bool>(dhuhr),
+      'asr': serializer.toJson<bool>(asr),
+      'maghrib': serializer.toJson<bool>(maghrib),
+      'isha': serializer.toJson<bool>(isha),
+      'adhkarMorning': serializer.toJson<bool>(adhkarMorning),
+      'adhkarEvening': serializer.toJson<bool>(adhkarEvening),
+      'wirdDone': serializer.toJson<bool>(wirdDone),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PrayerLogRow copyWith({
+    String? dateKey,
+    bool? fajr,
+    bool? dhuhr,
+    bool? asr,
+    bool? maghrib,
+    bool? isha,
+    bool? adhkarMorning,
+    bool? adhkarEvening,
+    bool? wirdDone,
+    DateTime? updatedAt,
+  }) => PrayerLogRow(
+    dateKey: dateKey ?? this.dateKey,
+    fajr: fajr ?? this.fajr,
+    dhuhr: dhuhr ?? this.dhuhr,
+    asr: asr ?? this.asr,
+    maghrib: maghrib ?? this.maghrib,
+    isha: isha ?? this.isha,
+    adhkarMorning: adhkarMorning ?? this.adhkarMorning,
+    adhkarEvening: adhkarEvening ?? this.adhkarEvening,
+    wirdDone: wirdDone ?? this.wirdDone,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PrayerLogRow copyWithCompanion(PrayerLogEntriesCompanion data) {
+    return PrayerLogRow(
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      fajr: data.fajr.present ? data.fajr.value : this.fajr,
+      dhuhr: data.dhuhr.present ? data.dhuhr.value : this.dhuhr,
+      asr: data.asr.present ? data.asr.value : this.asr,
+      maghrib: data.maghrib.present ? data.maghrib.value : this.maghrib,
+      isha: data.isha.present ? data.isha.value : this.isha,
+      adhkarMorning: data.adhkarMorning.present
+          ? data.adhkarMorning.value
+          : this.adhkarMorning,
+      adhkarEvening: data.adhkarEvening.present
+          ? data.adhkarEvening.value
+          : this.adhkarEvening,
+      wirdDone: data.wirdDone.present ? data.wirdDone.value : this.wirdDone,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerLogRow(')
+          ..write('dateKey: $dateKey, ')
+          ..write('fajr: $fajr, ')
+          ..write('dhuhr: $dhuhr, ')
+          ..write('asr: $asr, ')
+          ..write('maghrib: $maghrib, ')
+          ..write('isha: $isha, ')
+          ..write('adhkarMorning: $adhkarMorning, ')
+          ..write('adhkarEvening: $adhkarEvening, ')
+          ..write('wirdDone: $wirdDone, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    dateKey,
+    fajr,
+    dhuhr,
+    asr,
+    maghrib,
+    isha,
+    adhkarMorning,
+    adhkarEvening,
+    wirdDone,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrayerLogRow &&
+          other.dateKey == this.dateKey &&
+          other.fajr == this.fajr &&
+          other.dhuhr == this.dhuhr &&
+          other.asr == this.asr &&
+          other.maghrib == this.maghrib &&
+          other.isha == this.isha &&
+          other.adhkarMorning == this.adhkarMorning &&
+          other.adhkarEvening == this.adhkarEvening &&
+          other.wirdDone == this.wirdDone &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PrayerLogEntriesCompanion extends UpdateCompanion<PrayerLogRow> {
+  final Value<String> dateKey;
+  final Value<bool> fajr;
+  final Value<bool> dhuhr;
+  final Value<bool> asr;
+  final Value<bool> maghrib;
+  final Value<bool> isha;
+  final Value<bool> adhkarMorning;
+  final Value<bool> adhkarEvening;
+  final Value<bool> wirdDone;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PrayerLogEntriesCompanion({
+    this.dateKey = const Value.absent(),
+    this.fajr = const Value.absent(),
+    this.dhuhr = const Value.absent(),
+    this.asr = const Value.absent(),
+    this.maghrib = const Value.absent(),
+    this.isha = const Value.absent(),
+    this.adhkarMorning = const Value.absent(),
+    this.adhkarEvening = const Value.absent(),
+    this.wirdDone = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrayerLogEntriesCompanion.insert({
+    required String dateKey,
+    this.fajr = const Value.absent(),
+    this.dhuhr = const Value.absent(),
+    this.asr = const Value.absent(),
+    this.maghrib = const Value.absent(),
+    this.isha = const Value.absent(),
+    this.adhkarMorning = const Value.absent(),
+    this.adhkarEvening = const Value.absent(),
+    this.wirdDone = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : dateKey = Value(dateKey),
+       updatedAt = Value(updatedAt);
+  static Insertable<PrayerLogRow> custom({
+    Expression<String>? dateKey,
+    Expression<bool>? fajr,
+    Expression<bool>? dhuhr,
+    Expression<bool>? asr,
+    Expression<bool>? maghrib,
+    Expression<bool>? isha,
+    Expression<bool>? adhkarMorning,
+    Expression<bool>? adhkarEvening,
+    Expression<bool>? wirdDone,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dateKey != null) 'date_key': dateKey,
+      if (fajr != null) 'fajr': fajr,
+      if (dhuhr != null) 'dhuhr': dhuhr,
+      if (asr != null) 'asr': asr,
+      if (maghrib != null) 'maghrib': maghrib,
+      if (isha != null) 'isha': isha,
+      if (adhkarMorning != null) 'adhkar_morning': adhkarMorning,
+      if (adhkarEvening != null) 'adhkar_evening': adhkarEvening,
+      if (wirdDone != null) 'wird_done': wirdDone,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrayerLogEntriesCompanion copyWith({
+    Value<String>? dateKey,
+    Value<bool>? fajr,
+    Value<bool>? dhuhr,
+    Value<bool>? asr,
+    Value<bool>? maghrib,
+    Value<bool>? isha,
+    Value<bool>? adhkarMorning,
+    Value<bool>? adhkarEvening,
+    Value<bool>? wirdDone,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PrayerLogEntriesCompanion(
+      dateKey: dateKey ?? this.dateKey,
+      fajr: fajr ?? this.fajr,
+      dhuhr: dhuhr ?? this.dhuhr,
+      asr: asr ?? this.asr,
+      maghrib: maghrib ?? this.maghrib,
+      isha: isha ?? this.isha,
+      adhkarMorning: adhkarMorning ?? this.adhkarMorning,
+      adhkarEvening: adhkarEvening ?? this.adhkarEvening,
+      wirdDone: wirdDone ?? this.wirdDone,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (fajr.present) {
+      map['fajr'] = Variable<bool>(fajr.value);
+    }
+    if (dhuhr.present) {
+      map['dhuhr'] = Variable<bool>(dhuhr.value);
+    }
+    if (asr.present) {
+      map['asr'] = Variable<bool>(asr.value);
+    }
+    if (maghrib.present) {
+      map['maghrib'] = Variable<bool>(maghrib.value);
+    }
+    if (isha.present) {
+      map['isha'] = Variable<bool>(isha.value);
+    }
+    if (adhkarMorning.present) {
+      map['adhkar_morning'] = Variable<bool>(adhkarMorning.value);
+    }
+    if (adhkarEvening.present) {
+      map['adhkar_evening'] = Variable<bool>(adhkarEvening.value);
+    }
+    if (wirdDone.present) {
+      map['wird_done'] = Variable<bool>(wirdDone.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerLogEntriesCompanion(')
+          ..write('dateKey: $dateKey, ')
+          ..write('fajr: $fajr, ')
+          ..write('dhuhr: $dhuhr, ')
+          ..write('asr: $asr, ')
+          ..write('maghrib: $maghrib, ')
+          ..write('isha: $isha, ')
+          ..write('adhkarMorning: $adhkarMorning, ')
+          ..write('adhkarEvening: $adhkarEvening, ')
+          ..write('wirdDone: $wirdDone, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6176,6 +6804,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ContentVersionsTable contentVersions = $ContentVersionsTable(
     this,
   );
+  late final $PrayerLogEntriesTable prayerLogEntries = $PrayerLogEntriesTable(
+    this,
+  );
   late final Index adhkarItemsCategory = Index(
     'adhkar_items_category',
     'CREATE INDEX adhkar_items_category ON adhkar_items (category_id, sort_order)',
@@ -6193,6 +6824,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final FiqhDao fiqhDao = FiqhDao(this as AppDatabase);
   late final KhatmahDao khatmahDao = KhatmahDao(this as AppDatabase);
   late final CitiesDao citiesDao = CitiesDao(this as AppDatabase);
+  late final TrackerDao trackerDao = TrackerDao(this as AppDatabase);
   Future<int> fillAyahsFts() {
     return customInsert(
       'INSERT INTO ayahs_fts ("rowid", text_normalized, surah_name_normalized) SELECT ayahs.id, ayahs.text_normalized, surahs.name_normalized FROM ayahs INNER JOIN surahs ON surahs.id = ayahs.surah_id',
@@ -6238,6 +6870,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     khatmahPlans,
     cities,
     contentVersions,
+    prayerLogEntries,
     adhkarItemsCategory,
     duasCategory,
     fiqhEntriesCategory,
@@ -9972,6 +10605,316 @@ typedef $$ContentVersionsTableProcessedTableManager =
       ContentVersionRow,
       PrefetchHooks Function()
     >;
+typedef $$PrayerLogEntriesTableCreateCompanionBuilder =
+    PrayerLogEntriesCompanion Function({
+      required String dateKey,
+      Value<bool> fajr,
+      Value<bool> dhuhr,
+      Value<bool> asr,
+      Value<bool> maghrib,
+      Value<bool> isha,
+      Value<bool> adhkarMorning,
+      Value<bool> adhkarEvening,
+      Value<bool> wirdDone,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PrayerLogEntriesTableUpdateCompanionBuilder =
+    PrayerLogEntriesCompanion Function({
+      Value<String> dateKey,
+      Value<bool> fajr,
+      Value<bool> dhuhr,
+      Value<bool> asr,
+      Value<bool> maghrib,
+      Value<bool> isha,
+      Value<bool> adhkarMorning,
+      Value<bool> adhkarEvening,
+      Value<bool> wirdDone,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$PrayerLogEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $PrayerLogEntriesTable> {
+  $$PrayerLogEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fajr => $composableBuilder(
+    column: $table.fajr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dhuhr => $composableBuilder(
+    column: $table.dhuhr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get asr => $composableBuilder(
+    column: $table.asr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get maghrib => $composableBuilder(
+    column: $table.maghrib,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isha => $composableBuilder(
+    column: $table.isha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get adhkarMorning => $composableBuilder(
+    column: $table.adhkarMorning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get adhkarEvening => $composableBuilder(
+    column: $table.adhkarEvening,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get wirdDone => $composableBuilder(
+    column: $table.wirdDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrayerLogEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrayerLogEntriesTable> {
+  $$PrayerLogEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fajr => $composableBuilder(
+    column: $table.fajr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dhuhr => $composableBuilder(
+    column: $table.dhuhr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get asr => $composableBuilder(
+    column: $table.asr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get maghrib => $composableBuilder(
+    column: $table.maghrib,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isha => $composableBuilder(
+    column: $table.isha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get adhkarMorning => $composableBuilder(
+    column: $table.adhkarMorning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get adhkarEvening => $composableBuilder(
+    column: $table.adhkarEvening,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get wirdDone => $composableBuilder(
+    column: $table.wirdDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrayerLogEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrayerLogEntriesTable> {
+  $$PrayerLogEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<bool> get fajr =>
+      $composableBuilder(column: $table.fajr, builder: (column) => column);
+
+  GeneratedColumn<bool> get dhuhr =>
+      $composableBuilder(column: $table.dhuhr, builder: (column) => column);
+
+  GeneratedColumn<bool> get asr =>
+      $composableBuilder(column: $table.asr, builder: (column) => column);
+
+  GeneratedColumn<bool> get maghrib =>
+      $composableBuilder(column: $table.maghrib, builder: (column) => column);
+
+  GeneratedColumn<bool> get isha =>
+      $composableBuilder(column: $table.isha, builder: (column) => column);
+
+  GeneratedColumn<bool> get adhkarMorning => $composableBuilder(
+    column: $table.adhkarMorning,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get adhkarEvening => $composableBuilder(
+    column: $table.adhkarEvening,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get wirdDone =>
+      $composableBuilder(column: $table.wirdDone, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PrayerLogEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrayerLogEntriesTable,
+          PrayerLogRow,
+          $$PrayerLogEntriesTableFilterComposer,
+          $$PrayerLogEntriesTableOrderingComposer,
+          $$PrayerLogEntriesTableAnnotationComposer,
+          $$PrayerLogEntriesTableCreateCompanionBuilder,
+          $$PrayerLogEntriesTableUpdateCompanionBuilder,
+          (
+            PrayerLogRow,
+            BaseReferences<_$AppDatabase, $PrayerLogEntriesTable, PrayerLogRow>,
+          ),
+          PrayerLogRow,
+          PrefetchHooks Function()
+        > {
+  $$PrayerLogEntriesTableTableManager(
+    _$AppDatabase db,
+    $PrayerLogEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrayerLogEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrayerLogEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrayerLogEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> dateKey = const Value.absent(),
+                Value<bool> fajr = const Value.absent(),
+                Value<bool> dhuhr = const Value.absent(),
+                Value<bool> asr = const Value.absent(),
+                Value<bool> maghrib = const Value.absent(),
+                Value<bool> isha = const Value.absent(),
+                Value<bool> adhkarMorning = const Value.absent(),
+                Value<bool> adhkarEvening = const Value.absent(),
+                Value<bool> wirdDone = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerLogEntriesCompanion(
+                dateKey: dateKey,
+                fajr: fajr,
+                dhuhr: dhuhr,
+                asr: asr,
+                maghrib: maghrib,
+                isha: isha,
+                adhkarMorning: adhkarMorning,
+                adhkarEvening: adhkarEvening,
+                wirdDone: wirdDone,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String dateKey,
+                Value<bool> fajr = const Value.absent(),
+                Value<bool> dhuhr = const Value.absent(),
+                Value<bool> asr = const Value.absent(),
+                Value<bool> maghrib = const Value.absent(),
+                Value<bool> isha = const Value.absent(),
+                Value<bool> adhkarMorning = const Value.absent(),
+                Value<bool> adhkarEvening = const Value.absent(),
+                Value<bool> wirdDone = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerLogEntriesCompanion.insert(
+                dateKey: dateKey,
+                fajr: fajr,
+                dhuhr: dhuhr,
+                asr: asr,
+                maghrib: maghrib,
+                isha: isha,
+                adhkarMorning: adhkarMorning,
+                adhkarEvening: adhkarEvening,
+                wirdDone: wirdDone,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrayerLogEntriesTable, PrayerLogRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PrayerLogEntriesTable,
+                    PrayerLogRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrayerLogEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrayerLogEntriesTable,
+      PrayerLogRow,
+      $$PrayerLogEntriesTableFilterComposer,
+      $$PrayerLogEntriesTableOrderingComposer,
+      $$PrayerLogEntriesTableAnnotationComposer,
+      $$PrayerLogEntriesTableCreateCompanionBuilder,
+      $$PrayerLogEntriesTableUpdateCompanionBuilder,
+      (
+        PrayerLogRow,
+        BaseReferences<_$AppDatabase, $PrayerLogEntriesTable, PrayerLogRow>,
+      ),
+      PrayerLogRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10003,6 +10946,8 @@ class $AppDatabaseManager {
       $$CitiesTableTableManager(_db, _db.cities);
   $$ContentVersionsTableTableManager get contentVersions =>
       $$ContentVersionsTableTableManager(_db, _db.contentVersions);
+  $$PrayerLogEntriesTableTableManager get prayerLogEntries =>
+      $$PrayerLogEntriesTableTableManager(_db, _db.prayerLogEntries);
 }
 
 class SearchAyahsFtsResult {

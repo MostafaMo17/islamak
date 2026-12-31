@@ -28,6 +28,8 @@ answers every method and knows every argument.
 | `scheduleAlarms` | `prayers`, `city`, `muadhinId`, `preAdhanMinutes?`, `respectSilentMode` | – |
 | `cancelSchedule` | – | – |
 | `scheduleSingleTest`, `scheduleTestPreAdhanReminder` | `seconds` | – |
+| `scheduleReminders` | `reminders` | – |
+| `takeLaunchRoute` | – | Route of the reminder that started the app, once |
 | `getAvailableVoices` | – | `available`: ids, `customName?` |
 | `previewAdhan` | `muadhinId` | – |
 | `stopPreview` | – | – |
@@ -41,7 +43,10 @@ answers every method and knows every argument.
 
 - Each of the `prayers` has `slot`, `label`, `timeMillis`, `timeLabel`, `dateLabel` and
   `adhanEnabled`. The texts arrive ready to show, so Kotlin formats nothing.
-- Kotlin calls `onPreviewStopped` when a preview ends.
+- Each of the `reminders` has `id`, `title`, `text`, `route`, `minutesOfDay` and
+  `dayOfWeek` (as in `java.util.Calendar`, 0 for every day).
+- Kotlin calls `onPreviewStopped` when a preview ends, and `onOpenRoute` when a
+  reminder is tapped while the app is open.
 - `NativeChannel` maps the error codes to `AppFailureKind`.
 
 Event channel `com.islamak/compass`: listen with `latitude` and `longitude`, get
@@ -78,6 +83,17 @@ AdhanAlarmReceiver → AdhanPlaybackService → notification with a full-screen 
 - **`respectSilentMode`** vibrates instead of playing while the phone is not in normal
   mode. During a call it always vibrates.
 
+## Optional reminders
+
+`QuietReminders` keeps rules (a time, and perhaps a weekday), not dates, so they go on
+however long the app stays closed. They use inexact alarms, a silent channel, and the
+same `AdhanAlarmReceiver`, `AdhanPrefsStore` and `AdhanBootReceiver` as the adhan.
+
+| | Adhan | Reminder before it | Tests | Widget | Optional reminders | Recitation |
+|---|---|---|---|---|---|---|
+| Alarm codes | 1000+ | 5000+ | 9001, 9002 | 9100 | 7000+ | – |
+| Notification ids | 1 to 3 | | | – | 100+ | 4 |
+
 ## Permissions
 
 | Permission | Granted by default? | Without it |
@@ -110,6 +126,8 @@ and the media playback service. Each needs a declaration in the Play Console.
 - [ ] A sound from the phone still plays after its original was deleted.
 - [ ] A recitation goes on with the screen off, and pauses for a call and for the adhan.
 - [ ] The lock screen shows the surah, and its buttons change the ayah.
+- [ ] A reminder comes at its time, without sound, also after a restart. Tapping it opens
+      its screen, with the app closed and open.
 - [ ] The qibla turns with the phone and agrees with another compass.
 - [ ] The widget changes after each prayer.
 - [ ] A shared card arrives as an image in WhatsApp.

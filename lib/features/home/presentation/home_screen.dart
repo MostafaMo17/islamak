@@ -11,6 +11,7 @@ import 'package:sakina/features/home/domain/home_shortcut.dart';
 import 'package:sakina/features/khatmah/khatmah.dart';
 import 'package:sakina/features/prayer_times/prayer_times.dart';
 import 'package:sakina/features/quran/quran.dart';
+import 'package:sakina/features/tracker/tracker.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
 import 'package:sakina/shared/widgets/ticking_builder.dart';
@@ -28,6 +29,14 @@ class HomeScreen extends ConsumerWidget {
         NextPrayerHero(onTap: () => context.go(AppRoutes.prayerTimes)),
         if (AdhanPermissionNotice.isNeeded(ref))
           const AdhanPermissionNotice.compact(),
+        if (ref.watch(trackedPrayersTodayProvider) case final prayers?)
+          Center(
+            child: ActionChip(
+              avatar: const Icon(Icons.checklist_outlined),
+              label: Text('صلوات اليوم: $prayers / 5'.toArabicDigits()),
+              onPressed: () => context.go(AppRoutes.tracker),
+            ),
+          ),
         const _ContinueReading(),
         TickingBuilder(
           every: const Duration(minutes: 1),
@@ -50,6 +59,7 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (NextOccasionCard.isNeeded(ref)) const NextOccasionCard(),
         const DailyDua(),
         const _DedicationFooter(),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:sakina/core/constants/app_constants.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/constants/reminder_kind.dart';
 import 'package:sakina/core/storage/data_revision.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -274,6 +275,21 @@ class PreferencesService {
 
   Future<void> setRespectSilentMode(bool value) =>
       _store.setBool(PreferenceKeys.respectSilentMode, value);
+
+  bool reminderEnabled(ReminderKind kind) =>
+      _store.getBool(PreferenceKeys.reminderEnabled(kind)) ?? false;
+
+  Future<void> setReminderEnabled(ReminderKind kind, bool value) =>
+      _store.setBool(PreferenceKeys.reminderEnabled(kind), value);
+
+  /// Since midnight.
+  int reminderMinutes(ReminderKind kind) =>
+      (_store.getInt(PreferenceKeys.reminderMinutes(kind)) ??
+              kind.defaultMinutes)
+          .clamp(0, 24 * 60 - 1);
+
+  Future<void> setReminderMinutes(ReminderKind kind, int value) =>
+      _store.setInt(PreferenceKeys.reminderMinutes(kind), value);
 
   /// `null` until the user chooses one.
   String? get reciterId => _store.getString(PreferenceKeys.reciterId);

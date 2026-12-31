@@ -28,7 +28,8 @@ class BackupScreen extends ConsumerWidget {
       children: [
         Text(
           'تشمل النسخة إعداداتك وعلاماتك ومفضلتك وتقدّمك في الأذكار والتسبيح '
-          'والختمة. لا تُرسل إلى أي مكان إلا إذا شاركتها أنت.',
+          'والختمة ومتابعة العبادة، دون الملفات التي نزّلتها. لا تُرسل إلى أي '
+          'مكان إلا إذا شاركتها أنت.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SectionHeader('حفظ نسخة'),
@@ -121,7 +122,8 @@ class BackupScreen extends ConsumerWidget {
                   '• أيام الأذكار: ${summary.adhkarDays}\n'
                   '• أذكار المسبحة: ${summary.tasbihPhrases}\n'
                   '• المفضلة: ${summary.favorites}\n'
-                  '• الختمات: ${summary.khatmahs}\n\n'
+                  '• الختمات: ${summary.khatmahs}\n'
+                  '• أيام متابعة العبادة: ${summary.trackedDays}\n\n'
                   'ستحل محل بياناتك وإعداداتك الحالية.'
               .toArabicDigits(),
       confirmLabel: 'استعادة',

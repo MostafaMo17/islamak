@@ -15,6 +15,7 @@ object AdhanNotificationChannels {
      */
     const val PLAYBACK = "islamak_adhan_playback"
 
+    private const val QUIET = "islamak_quiet_reminders"
     private const val REMINDER_DEFAULT_SOUND = "islamak_pre_adhan"
     private const val REMINDER_OWN_SOUND = "islamak_pre_adhan_sound"
     private const val REMINDER_FILE = "pre_adhan_reminder"
@@ -61,6 +62,22 @@ object AdhanNotificationChannels {
         }
         manager(context).createNotificationChannel(channel)
         return id
+    }
+
+    /** For the optional reminders: seen, not heard. */
+    fun createQuiet(context: Context): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                QUIET,
+                "التذكيرات الهادئة",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            )
+            channel.description = "الأذكار ويوم الجمعة وورد الختمة، بلا صوت"
+            channel.setSound(null, null)
+            channel.enableVibration(false)
+            manager(context).createNotificationChannel(channel)
+        }
+        return QUIET
     }
 
     private fun manager(context: Context): NotificationManager =

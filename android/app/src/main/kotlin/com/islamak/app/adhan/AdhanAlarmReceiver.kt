@@ -7,6 +7,10 @@ import com.islamak.app.widget.NextPrayerWidgetProvider
 
 class AdhanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_QUIET_REMINDER) {
+            QuietReminders.onAlarm(context, intent)
+            return
+        }
         val alert = AdhanAlert.readFrom(intent) ?: return
         // Moving the clock forward releases every alarm in between at once.
         val isLate = System.currentTimeMillis() - alert.timeMillis > LATE_MILLIS
@@ -26,6 +30,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_ADHAN = "com.islamak.app.ADHAN"
         const val ACTION_REMINDER = "com.islamak.app.PRE_ADHAN"
+        const val ACTION_QUIET_REMINDER = "com.islamak.app.QUIET_REMINDER"
         private const val LATE_MILLIS = 15 * 60_000L
     }
 }

@@ -31,6 +31,43 @@ class AdhanPrefsStore(context: Context) {
         get() = prefs.getBoolean("hasAskedForNotifications", false)
         set(value) = prefs.edit().putBoolean("hasAskedForNotifications", value).apply()
 
+    /** Empty until the user turns one on. */
+    var reminders: List<QuietReminder>
+        get() {
+            val source = prefs.getString("reminders", null) ?: return emptyList()
+            return try {
+                val array = JSONArray(source)
+                List(array.length()) { index ->
+                    val item = array.getJSONObject(index)
+                    QuietReminder(
+                        id = item.getString("id"),
+                        title = item.getString("title"),
+                        text = item.getString("text"),
+                        route = item.getString("route"),
+                        minutesOfDay = item.getInt("minutesOfDay"),
+                        dayOfWeek = item.getInt("dayOfWeek"),
+                    )
+                }
+            } catch (error: JSONException) {
+                emptyList()
+            }
+        }
+        set(value) {
+            val array = JSONArray()
+            for (reminder in value) {
+                array.put(
+                    JSONObject()
+                        .put("id", reminder.id)
+                        .put("title", reminder.title)
+                        .put("text", reminder.text)
+                        .put("route", reminder.route)
+                        .put("minutesOfDay", reminder.minutesOfDay)
+                        .put("dayOfWeek", reminder.dayOfWeek),
+                )
+            }
+            prefs.edit().putString("reminders", array.toString()).apply()
+        }
+
     fun saveSchedule(schedule: AdhanSchedule) {
         prefs.edit().putString("schedule", toJson(schedule).toString()).apply()
     }

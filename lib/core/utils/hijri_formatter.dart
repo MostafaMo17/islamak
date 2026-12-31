@@ -51,6 +51,8 @@ abstract final class HijriFormatter {
     'الأحد',
   ];
 
+  static String weekday(DateTime date) => _weekdays[date.weekday - 1];
+
   static HijriDate fromGregorian(DateTime date, {int offsetDays = 0}) {
     // UTC midnight avoids daylight-saving days that are not 24 hours long.
     final day = DateTime.utc(date.year, date.month, date.day + offsetDays);
@@ -60,9 +62,9 @@ abstract final class HijriFormatter {
   /// `الأربعاء ٢١ رجب ١٤٤٨ هـ`. The offset never changes the weekday.
   static String format(DateTime date, {int offsetDays = 0}) {
     final hijri = fromGregorian(date, offsetDays: offsetDays);
-    final weekday = _weekdays[date.weekday - 1];
     final month = monthNames[hijri.month - 1];
-    return '$weekday ${hijri.day} $month ${hijri.year} هـ'.toArabicDigits();
+    return '${weekday(date)} ${hijri.day} $month ${hijri.year} هـ'
+        .toArabicDigits();
   }
 
   static HijriDate? _ummAlQura(DateTime day) {

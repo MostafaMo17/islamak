@@ -28,11 +28,12 @@ lib/
 | `onboarding` | City and muadhin on the first launch |
 | `home` | Next prayer, last page, shortcuts for the time of day |
 | `quran` | Import, reader, tafsir, bookmarks, search |
-| `prayer_times` | Calculation, cities, GPS, timeline, adhan screen and schedule |
+| `prayer_times` | Calculation, cities, GPS, timeline, adhan screen and schedule, optional reminders, Islamic occasions |
 | `qibla` | Bearing and live compass dial |
 | `adhkar` | Adhkar, duas and tasbih |
 | `audio` | Listening: reciters, player, repeating, downloads |
 | `khatmah` | Daily reading plan |
+| `tracker` | Ticking off prayers, adhkar and the daily wird |
 | `fiqh` | Simplified fiqh entries |
 | `sadaqah` | Dedication screens and duas for the deceased |
 | `share_card` | Text as an image |
@@ -174,8 +175,10 @@ versions.
 
 1. Edit a file in `core/database/tables/`.
 2. Run `dart run build_runner build`.
-3. Once an APK is in use, also raise `AppDatabase.schemaVersion` and add an
-   `onUpgrade` step.
+3. Raise `AppDatabase.schemaVersion` and add an `onUpgrade` step that only adds.
+4. `test/core/database/migration_test.dart` updates the real schema of 1.1.0
+   (`test/fixtures/schema_v1.sql`, never change it) and compares the result with a
+   new database. For a new user table, also extend `JsonBackupService`.
 
 SQLite ships with the `sqlite3` package (FTS5 included), which downloads a prebuilt
 library **at build time**. `sqlite3_flutter_libs` is obsolete; do not add it.
@@ -189,6 +192,9 @@ On the Dart side:
 - `adhanScheduleSyncProvider`, kept alive by `App`, sends the next 14 days to Android
   on launch, on return, and half a second after the last change to the location,
   the calculation or the adhan settings. No screen schedules anything itself.
+- `reminderSyncProvider` sends the optional reminders (`ReminderKind`, all off at
+  first) in the same way. A tap brings back a route, which `openedRouteProvider`
+  hands to the router.
 - `CompassHeadingService` smooths the heading. The sensors run only while the qibla
   screen listens.
 - Widget tests replace the whole native side with `FakeAdhanPlatform`.

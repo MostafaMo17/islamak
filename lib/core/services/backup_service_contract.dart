@@ -9,6 +9,7 @@ final class BackupSummary {
     required this.tasbihPhrases,
     required this.favorites,
     required this.khatmahs,
+    this.trackedDays = 0,
   });
 
   final DateTime createdAt;
@@ -17,13 +18,16 @@ final class BackupSummary {
   final int tasbihPhrases;
   final int favorites;
   final int khatmahs;
+  final int trackedDays;
 }
 
 /// JSON backup of user data only: settings, bookmarks, favourites, adhkar
-/// progress, tasbih phrases and khatmah plans. Never bundled content.
+/// progress, tasbih phrases, khatmah plans and the worship log. Never bundled
+/// content or downloads.
 abstract interface class BackupServiceContract {
-  /// Written into every export; files of another version are rejected.
-  static const int schemaVersion = 1;
+  /// Written into every export. Older files can still be restored, newer ones are
+  /// rejected. 2 added the worship log.
+  static const int schemaVersion = 2;
 
   Future<String> exportJson();
 

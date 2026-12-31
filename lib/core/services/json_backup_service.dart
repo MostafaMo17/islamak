@@ -56,6 +56,7 @@ class JsonBackupService implements BackupServiceContract {
         'adhkarProgress': await db.select(db.adhkarDailyProgress).get(),
         'tasbihSessions': await db.select(db.tasbihSessions).get(),
         'khatmahPlans': await db.select(db.khatmahPlans).get(),
+        'prayerLog': await db.select(db.prayerLogEntries).get(),
         'favoriteDuas': [for (final row in await favoriteDuas.get()) row.id],
         'favoriteFiqh': [for (final row in await favoriteFiqh.get()) row.id],
       }),
@@ -76,6 +77,7 @@ class JsonBackupService implements BackupServiceContract {
           tasbihPhrases: backup.tasbihSessions.length,
           favorites: backup.favoriteDuas.length + backup.favoriteFiqh.length,
           khatmahs: backup.khatmahPlans.length,
+          trackedDays: backup.prayerLog?.length ?? 0,
         ),
       ),
     };
@@ -115,12 +117,15 @@ class JsonBackupService implements BackupServiceContract {
     await db.delete(db.adhkarDailyProgress).go();
     await db.delete(db.tasbihSessions).go();
     await db.delete(db.khatmahPlans).go();
+    // An older backup knows nothing about it, so it says nothing against it.
+    if (backup.prayerLog != null) await db.delete(db.prayerLogEntries).go();
     await db.batch((batch) {
       batch
         ..insertAll(db.ayahBookmarks, backup.bookmarks)
         ..insertAll(db.adhkarDailyProgress, backup.adhkarProgress)
         ..insertAll(db.tasbihSessions, backup.tasbihSessions)
-        ..insertAll(db.khatmahPlans, backup.khatmahPlans);
+        ..insertAll(db.khatmahPlans, backup.khatmahPlans)
+        ..insertAll(db.prayerLogEntries, backup.prayerLog ?? const []);
     });
     await db
         .update(db.duas)
@@ -164,6 +169,9 @@ final class _Backup {
       ),
       tasbihSessions = _rows(json, 'tasbihSessions', TasbihSessionRow.fromJson),
       khatmahPlans = _rows(json, 'khatmahPlans', KhatmahPlanRow.fromJson),
+      prayerLog = json['schemaVersion'] == 1
+          ? null
+          : _rows(json, 'prayerLog', PrayerLogRow.fromJson),
       favoriteDuas = (json['favoriteDuas']! as List<Object?>)
           .cast<int>()
           .toList(),
@@ -175,6 +183,10 @@ final class _Backup {
         (row) => _dateKey.hasMatch(row.dateKey) && row.currentCount >= 0,
       ),
       'adhkarProgress',
+    );
+    _check(
+      prayerLog?.every((row) => _dateKey.hasMatch(row.dateKey)) ?? true,
+      'prayerLog',
     );
     _check(
       tasbihSessions.every((row) => row.currentCount >= 0 && row.target >= 0) &&
@@ -203,13 +215,19 @@ final class _Backup {
   final List<AdhkarProgressRow> adhkarProgress;
   final List<TasbihSessionRow> tasbihSessions;
   final List<KhatmahPlanRow> khatmahPlans;
+
+  /// `null` in a backup from before there was one.
+  final List<PrayerLogRow>? prayerLog;
   final List<int> favoriteDuas;
   final List<int> favoriteFiqh;
 
   static DateTime _header(Map<String, Object?> json) {
     _check(json['format'] == JsonBackupService._format, 'format');
+    final version = json['schemaVersion'];
     _check(
-      json['schemaVersion'] == BackupServiceContract.schemaVersion,
+      version is int &&
+          version >= 1 &&
+          version <= BackupServiceContract.schemaVersion,
       'schemaVersion',
     );
     return DateTime.parse(json['createdAt']! as String);

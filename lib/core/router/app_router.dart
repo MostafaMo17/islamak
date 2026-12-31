@@ -16,6 +16,7 @@ import 'package:sakina/features/qibla/qibla.dart';
 import 'package:sakina/features/quran/quran.dart';
 import 'package:sakina/features/sadaqah/sadaqah.dart';
 import 'package:sakina/features/settings/settings.dart';
+import 'package:sakina/features/tracker/tracker.dart';
 import 'package:sakina/features/zad/zad.dart';
 import 'package:sakina/shared/widgets/app_state_view.dart';
 
@@ -116,6 +117,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     navigatorKey: rootNavigatorKey,
                   ),
                   _child(AppRoutes.recitation, const RecitationScreen()),
+                  _child(AppRoutes.tracker, const TrackerScreen()),
                   _child(AppRoutes.duas, const DuasScreen()),
                   _child(AppRoutes.khatmah, const KhatmahScreen()),
                   _child(AppRoutes.fiqh, const FiqhScreen()),
@@ -130,6 +132,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       ),
                       _child(AppRoutes.backup, const BackupScreen()),
                       _child(AppRoutes.privacy, const PrivacyScreen()),
+                      _child(AppRoutes.reminders, const RemindersScreen()),
                     ],
                   ),
                 ],

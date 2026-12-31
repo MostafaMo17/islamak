@@ -12,10 +12,12 @@ import 'package:sakina/core/database/daos/cities_dao.dart';
 import 'package:sakina/core/database/daos/fiqh_dao.dart';
 import 'package:sakina/core/database/daos/khatmah_dao.dart';
 import 'package:sakina/core/database/daos/quran_dao.dart';
+import 'package:sakina/core/database/daos/tracker_dao.dart';
 import 'package:sakina/core/database/stored_enum_converter.dart';
 import 'package:sakina/core/database/tables/adhkar_tables.dart';
 import 'package:sakina/core/database/tables/library_tables.dart';
 import 'package:sakina/core/database/tables/quran_tables.dart';
+import 'package:sakina/core/database/tables/tracker_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -40,19 +42,25 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
     KhatmahPlans,
     Cities,
     ContentVersions,
+    PrayerLogEntries,
   ],
   include: {'tables/ayahs_fts.drift'},
-  daos: [QuranDao, AdhkarDao, FiqhDao, KhatmahDao, CitiesDao],
+  daos: [QuranDao, AdhkarDao, FiqhDao, KhatmahDao, CitiesDao, TrackerDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
+    // Only ever adds. Every step stays forever: someone may update from any
+    // version. `migration_test.dart` starts from the real schema of 1.1.0.
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(prayerLogEntries);
+    },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
 

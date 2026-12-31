@@ -72,6 +72,39 @@ final class AdhanSchedulePayload {
   };
 }
 
+/// An optional reminder that Android repeats by itself, every day or every week.
+final class QuietReminder {
+  const QuietReminder({
+    required this.id,
+    required this.title,
+    required this.text,
+    required this.route,
+    required this.minutesOfDay,
+    this.weekday,
+  });
+
+  final String id;
+  final String title;
+  final String text;
+
+  /// Where a tap leads.
+  final String route;
+  final int minutesOfDay;
+
+  /// `DateTime.friday`, or `null` for every day.
+  final int? weekday;
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'title': title,
+    'text': text,
+    'route': route,
+    'minutesOfDay': minutesOfDay,
+    // `Calendar` in Java counts from Sunday as 1. 0 is every day.
+    'dayOfWeek': weekday == null ? 0 : weekday! % 7 + 1,
+  };
+}
+
 /// What Android allows right now.
 final class AdhanPermissions {
   const AdhanPermissions({
@@ -163,6 +196,15 @@ abstract interface class AdhanSchedulerService {
   Future<Result<void>> scheduleAlarms(AdhanSchedulePayload payload);
   Future<Result<void>> cancelSchedule();
 
+  /// Replaces the optional reminders. An empty list turns them all off.
+  Future<Result<void>> scheduleReminders(List<QuietReminder> reminders);
+
+  /// The route of the reminder that started the app, once. `Ok(null)` otherwise.
+  Future<Result<String?>> takeLaunchRoute();
+
+  /// Routes of reminders that are tapped while the app is open.
+  Stream<String> get openedRoutes;
+
   /// Rings like a real adhan after [seconds], also with the screen locked.
   Future<Result<void>> scheduleSingleTest({int seconds = 10});
   Future<Result<void>> scheduleTestPreAdhanReminder({int seconds = 5});
@@ -200,17 +242,20 @@ abstract interface class AdhanSchedulerService {
 
 class MethodChannelAdhanSchedulerService implements AdhanSchedulerService {
   MethodChannelAdhanSchedulerService(this._native) {
-    _native.listen((method, _) async {
+    _native.listen((method, arguments) async {
       if (method == 'onPreviewStopped') _previewStopped.add(null);
+      if (method == 'onOpenRoute') _openedRoutes.add(arguments! as String);
     });
   }
 
   final NativeChannel _native;
   final StreamController<void> _previewStopped = StreamController.broadcast();
+  final StreamController<String> _openedRoutes = StreamController.broadcast();
 
   void dispose() {
     _native.listen(null);
     _previewStopped.close();
+    _openedRoutes.close();
   }
 
   @override
@@ -219,6 +264,19 @@ class MethodChannelAdhanSchedulerService implements AdhanSchedulerService {
 
   @override
   Future<Result<void>> cancelSchedule() => _native.run('cancelSchedule');
+
+  @override
+  Future<Result<void>> scheduleReminders(List<QuietReminder> reminders) =>
+      _native.run('scheduleReminders', {
+        'reminders': [for (final reminder in reminders) reminder.toMap()],
+      });
+
+  @override
+  Future<Result<String?>> takeLaunchRoute() =>
+      _native.call('takeLaunchRoute', (reply) => reply as String?);
+
+  @override
+  Stream<String> get openedRoutes => _openedRoutes.stream;
 
   @override
   Future<Result<void>> scheduleSingleTest({int seconds = 10}) =>

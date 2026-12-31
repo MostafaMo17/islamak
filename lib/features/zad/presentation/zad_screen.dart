@@ -7,6 +7,7 @@ import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/adhkar/adhkar.dart';
 import 'package:sakina/features/khatmah/khatmah.dart';
+import 'package:sakina/features/tracker/tracker.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
 import 'package:sakina/shared/widgets/lapis_card.dart';
@@ -22,6 +23,7 @@ class ZadScreen extends ConsumerWidget {
     final adhkar = ref.watch(adhkarProgressProvider);
     final tasbihTotal = ref.watch(tasbihTotalProvider);
     final khatmah = ref.watch(khatmahSummaryProvider);
+    final prayers = ref.watch(trackedPrayersTodayProvider);
     return AppPage(
       title: 'الزاد',
       children: [
@@ -59,6 +61,15 @@ class ZadScreen extends ConsumerWidget {
                   ? 'تحفظ عدد كل ذكر'
                   : 'سبّحت $tasbihTotal مرة'.toArabicDigits(),
               onTap: () => context.go(AppRoutes.tasbih),
+            ),
+            FeatureTile(
+              icon: Icons.checklist_outlined,
+              title: 'متابعة العبادة',
+              subtitle: prayers == null || prayers == 0
+                  ? 'صلواتك وأذكارك ووردك'
+                  : 'صلوات اليوم: $prayers / 5'.toArabicDigits(),
+              progress: prayers == null || prayers == 0 ? null : prayers / 5,
+              onTap: () => context.go(AppRoutes.tracker),
             ),
             FeatureTile(
               icon: Icons.volunteer_activism_outlined,

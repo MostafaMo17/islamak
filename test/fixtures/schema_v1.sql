@@ -1,0 +1,20 @@
+-- The database of version 1.1.0 (schemaVersion 1), as SQLite reports it. Never change.
+CREATE TABLE "adhkar_categories" ("id" INTEGER NOT NULL, "slug" TEXT NOT NULL UNIQUE, "title_ar" TEXT NOT NULL, "sort_order" INTEGER NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "adhkar_daily_progress" ("date_key" TEXT NOT NULL, "item_id" INTEGER NOT NULL, "current_count" INTEGER NOT NULL DEFAULT 0, "completed" INTEGER NOT NULL DEFAULT 0 CHECK ("completed" IN (0, 1)), "updated_at" TEXT NOT NULL, PRIMARY KEY ("date_key", "item_id"));
+CREATE TABLE "adhkar_items" ("id" INTEGER NOT NULL, "category_id" INTEGER NOT NULL REFERENCES adhkar_categories (id), "title_ar" TEXT NULL, "text_ar" TEXT NULL, "ref_surah_id" INTEGER NULL, "ref_start_ayah" INTEGER NULL, "ref_end_ayah" INTEGER NULL, "reference" TEXT NULL, "repeat_target" INTEGER NOT NULL DEFAULT 1, "sort_order" INTEGER NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "ayah_bookmarks" ("id" TEXT NOT NULL, "ayah_id" INTEGER NOT NULL, "surah_id" INTEGER NOT NULL, "page_number" INTEGER NOT NULL, "color_tag" TEXT NULL, "note" TEXT NULL, "created_at" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "ayahs" ("id" INTEGER NOT NULL, "surah_id" INTEGER NOT NULL REFERENCES surahs (id), "ayah_number" INTEGER NOT NULL, "page_number" INTEGER NOT NULL, "juz_number" INTEGER NOT NULL, "hizb_number" INTEGER NOT NULL, "text_uthmani" TEXT NOT NULL, "text_normalized" TEXT NOT NULL, PRIMARY KEY ("id"), UNIQUE ("surah_id", "ayah_number"));
+CREATE VIRTUAL TABLE "ayahs_fts" USING fts5(text_normalized, surah_name_normalized, content='', tokenize='unicode61 remove_diacritics 0', prefix='2 3');
+CREATE TABLE "cities" ("id" INTEGER NOT NULL, "name_ar" TEXT NOT NULL, "region_ar" TEXT NULL, "name_normalized" TEXT NOT NULL, "country_code" TEXT NOT NULL, "country_name_ar" TEXT NOT NULL, "latitude" REAL NOT NULL, "longitude" REAL NOT NULL, "time_zone" TEXT NOT NULL, "default_calc_method" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "content_versions" ("dataset" TEXT NOT NULL, "version" INTEGER NOT NULL, "imported_at" TEXT NOT NULL, PRIMARY KEY ("dataset"));
+CREATE TABLE "duas" ("id" INTEGER NOT NULL, "category" TEXT NOT NULL, "title_ar" TEXT NULL, "text_ar" TEXT NULL, "ref_surah_id" INTEGER NULL, "ref_start_ayah" INTEGER NULL, "ref_end_ayah" INTEGER NULL, "reference" TEXT NULL, "is_favorite" INTEGER NOT NULL DEFAULT 0 CHECK ("is_favorite" IN (0, 1)), PRIMARY KEY ("id"));
+CREATE TABLE "fiqh_entries" ("id" INTEGER NOT NULL, "category" TEXT NOT NULL, "title" TEXT NOT NULL, "content" TEXT NOT NULL, "is_favorite" INTEGER NOT NULL DEFAULT 0 CHECK ("is_favorite" IN (0, 1)), PRIMARY KEY ("id"));
+CREATE TABLE "khatmah_plans" ("id" TEXT NOT NULL, "title" TEXT NOT NULL, "start_date" TEXT NOT NULL, "target_days" INTEGER NOT NULL, "start_juz" INTEGER NOT NULL DEFAULT 1, "current_page" INTEGER NOT NULL DEFAULT 1, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "completed_at" TEXT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "surahs" ("id" INTEGER NOT NULL, "name_ar" TEXT NOT NULL, "name_normalized" TEXT NOT NULL, "name_en" TEXT NOT NULL, "revelation_type" TEXT NOT NULL, "ayah_count" INTEGER NOT NULL, "start_page" INTEGER NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "tafsir_entries" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "source_id" TEXT NOT NULL, "ayah_id" INTEGER NOT NULL, "text_content" TEXT NOT NULL, "text_normalized" TEXT NOT NULL, UNIQUE ("source_id", "ayah_id"));
+CREATE TABLE "tasbih_sessions" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "label" TEXT NOT NULL, "target" INTEGER NOT NULL DEFAULT 33, "current_count" INTEGER NOT NULL DEFAULT 0, "total_lifetime_count" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 0 CHECK ("is_active" IN (0, 1)), "updated_at" TEXT NOT NULL);
+CREATE INDEX adhkar_items_category ON adhkar_items (category_id, sort_order);
+CREATE INDEX ayahs_juz ON ayahs (juz_number);
+CREATE INDEX ayahs_page ON ayahs (page_number);
+CREATE INDEX duas_category ON duas (category);
+CREATE INDEX fiqh_entries_category ON fiqh_entries (category);

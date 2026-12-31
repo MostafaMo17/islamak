@@ -55,6 +55,30 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
   @override
   Future<Result<void>> cancelSchedule() async => _done('cancelSchedule', null);
 
+  final List<List<QuietReminder>> reminders = [];
+
+  /// Set to start the app from a reminder.
+  String? launchRoute;
+  final StreamController<String> _openedRoutes = StreamController.broadcast();
+
+  void openRoute(String route) => _openedRoutes.add(route);
+
+  @override
+  Future<Result<void>> scheduleReminders(List<QuietReminder> reminders) async {
+    this.reminders.add(reminders);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<String?>> takeLaunchRoute() async {
+    final route = launchRoute;
+    launchRoute = null;
+    return Ok(route);
+  }
+
+  @override
+  Stream<String> get openedRoutes => _openedRoutes.stream;
+
   @override
   Future<Result<void>> scheduleSingleTest({int seconds = 10}) async =>
       _done('scheduleSingleTest $seconds', null);

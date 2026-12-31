@@ -6,8 +6,10 @@ import 'package:sakina/features/prayer_times/application/prayer_times_providers.
 import 'package:sakina/features/prayer_times/presentation/widgets/adhan_permission_notice.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/city_picker_sheet.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/next_prayer_hero.dart';
+import 'package:sakina/features/prayer_times/presentation/widgets/occasions_card.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/prayer_settings_sheet.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/prayer_timeline.dart';
+import 'package:sakina/features/prayer_times/presentation/widgets/silent_tip.dart';
 import 'package:sakina/shared/widgets/app_page.dart';
 import 'package:sakina/shared/widgets/calm_link_card.dart';
 import 'package:sakina/shared/widgets/tile_grid.dart';
@@ -53,6 +55,8 @@ class PrayerTimesScreen extends ConsumerWidget {
             ),
           ],
         ),
+        const OccasionsCard(),
+        const SilentTipCard(),
       ],
     );
   }

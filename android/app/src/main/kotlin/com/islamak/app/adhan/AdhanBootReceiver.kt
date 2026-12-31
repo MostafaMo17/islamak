@@ -10,6 +10,7 @@ class AdhanBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in handledActions) {
             AdhanAlarmScheduler.rescheduleAllFromPrefs(context)
+            QuietReminders.arm(context)
         }
     }
 

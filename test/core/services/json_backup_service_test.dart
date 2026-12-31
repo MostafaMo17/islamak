@@ -80,6 +80,14 @@ void main() {
         currentPage: const Value(21),
       ),
     );
+    await database.trackerDao.saveLog(
+      PrayerLogEntriesCompanion.insert(
+        dateKey: '2027-01-01',
+        fajr: const Value(true),
+        wirdDone: const Value(true),
+        updatedAt: day,
+      ),
+    );
   }
 
   /// The user data, without the time the export was made.
@@ -125,6 +133,24 @@ void main() {
     expect(duas.where((dua) => dua.isFavorite), isEmpty);
   });
 
+  test('reads a backup of 1.1.0, which had no worship log', () async {
+    await addUserData();
+    final old = jsonDecode(await service().exportJson()) as Map
+      ..['schemaVersion'] = 1
+      ..remove('prayerLog');
+    await database.trackerDao.saveLog(
+      PrayerLogEntriesCompanion.insert(
+        dateKey: '2027-01-02',
+        isha: const Value(true),
+        updatedAt: DateTime(2027, 1, 2),
+      ),
+    );
+    expect((await service().restore(jsonEncode(old))).isOk, isTrue);
+    expect(await database.quranDao.watchBookmarks().first, hasLength(1));
+    // It says nothing about the log, so the log stays.
+    expect(await database.trackerDao.watchLogs().first, hasLength(2));
+  });
+
   test('summarises a file without changing anything', () async {
     await addUserData();
     final summary = service()
@@ -136,6 +162,7 @@ void main() {
     expect(summary.tasbihPhrases, 1);
     expect(summary.favorites, 2);
     expect(summary.khatmahs, 1);
+    expect(summary.trackedDays, 1);
     expect(restores, 0);
   });
 
@@ -158,7 +185,7 @@ void main() {
       'cut off': good.substring(0, good.length ~/ 2),
       'a list': '[]',
       'another app': damaged((j) => j['format'] = 'other'),
-      'a newer version': damaged((j) => j['schemaVersion'] = 2),
+      'a newer version': damaged((j) => j['schemaVersion'] = 3),
       'a missing part': damaged((j) => j.remove('bookmarks')),
       'a missing field': damaged((j) => first(j, 'bookmarks').remove('ayahId')),
       'a wrong type': damaged((j) => first(j, 'bookmarks')['ayahId'] = 'x'),
