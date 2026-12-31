@@ -115,6 +115,7 @@ void main() {
       bool onboarded = true,
       FakeDownloads? downloads,
       Directory? storage,
+      Map<String, Object> stored = const {},
     }) async {
       final preferences = await launchApp(
         tester,
@@ -124,7 +125,7 @@ void main() {
         storage: storage,
         clock: () => now,
         onboarded: onboarded,
-        preferences: {PreferenceKeys.cityId: ?cityId},
+        preferences: {PreferenceKeys.cityId: ?cityId, ...stored},
       );
       await skipDedication(tester);
       await tester.pump(const Duration(seconds: 1));
@@ -244,14 +245,88 @@ void main() {
       expect(find.textContaining('أقفل الشاشة لترى'), findsNothing);
     });
 
-    testWidgets('the bundled voice can be previewed', (tester) async {
+    testWidgets('voices that can ring come first, the others wait closed', (
+      tester,
+    ) async {
       platform.permissions = FakeAdhanPlatform.permissionsWith();
       await launch(tester);
       await openAdhan(tester);
-      expect(find.text('مدمج'), findsOneWidget);
-      expect(find.textContaining('جاهز للتحميل، '), findsNWidgets(2));
-      expect(find.textContaining('غير متاح للتحميل'), findsNWidgets(3));
-      expect(find.textContaining('CC BY'), findsNWidgets(2));
+      expect(find.text('مدمج · جاهز'), findsNWidgets(2));
+      expect(find.byTooltip('استمع: أذان الحرم المكي'), findsOneWidget);
+      final others = find.text('مشايخ بلا تسجيل مرفق');
+      final button = find.text('اختيار صوت شيخ من جهازك (MP3)');
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      expect(top(find.text('القارئ عاقب عزيز')), lessThan(top(button)));
+      expect(top(button), lessThan(top(others)));
+      const silent = [
+        'الشيخ عبد الباسط عبد الصمد',
+        'الشيخ مشاري راشد العفاسي',
+        'الشيخ سيد النقشبندي',
+        'الشيخ محمد رفعت',
+      ];
+      for (final name in silent) {
+        expect(find.text(name), findsNothing);
+      }
+      await scrollAndTap(tester, others);
+      await tester.pumpAndSettle();
+      for (final name in silent) {
+        expect(find.text(name), findsOneWidget);
+        expect(find.byTooltip('استمع: $name'), findsNothing);
+      }
+    });
+
+    testWidgets('a file added to the build is all a voice needs', (
+      tester,
+    ) async {
+      platform
+        ..permissions = FakeAdhanPlatform.permissionsWith()
+        ..bundledVoices = {Muadhin.aaqib, Muadhin.abdelbasset};
+      await launch(tester);
+      await openAdhan(tester);
+      expect(find.text('مدمج · جاهز'), findsNWidgets(2));
+      const name = 'الشيخ عبد الباسط عبد الصمد';
+      expect(find.byTooltip('استمع: $name'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(name)).dy,
+        lessThan(tester.getTopLeft(find.text('القارئ عاقب عزيز')).dy),
+      );
+    });
+
+    testWidgets('new users start with the first bundled voice', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final preferences = await launch(tester, onboarded: false);
+      expect(preferences.muadhin, Muadhin.makkah);
+      expect(preferences.hasMuadhin, isTrue);
+    });
+
+    testWidgets('an update changes no voice, chosen or not', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final preferences = await launch(tester);
+      expect(preferences.muadhin, Muadhin.aaqib);
+      expect(platform.schedules.last.muadhin, Muadhin.aaqib);
+    });
+
+    testWidgets('a chosen voice stays, also when its file is gone', (
+      tester,
+    ) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final preferences = await launch(
+        tester,
+        stored: {PreferenceKeys.muadhinId: 'refaat'},
+      );
+      await openAdhan(tester);
+      expect(preferences.muadhin, Muadhin.refaat);
+      expect(find.text('الشيخ محمد رفعت'), findsOneWidget);
+      expect(find.textContaining('فيرن صوت آخر'), findsOneWidget);
+    });
+
+    testWidgets('a bundled voice can be chosen and previewed', (tester) async {
+      platform.permissions = FakeAdhanPlatform.permissionsWith();
+      final preferences = await launch(tester);
+      await openAdhan(tester);
+      await scrollAndTap(tester, find.text('أذان الحرم المكي'));
+      await tester.pumpAndSettle();
+      expect(preferences.muadhin, Muadhin.makkah);
 
       final play = find.byTooltip('استمع: القارئ عاقب عزيز');
       final stop = find.byTooltip('إيقاف التجربة');
@@ -281,10 +356,13 @@ void main() {
         tester,
         downloads: downloads,
         storage: storage,
+        stored: {
+          PreferenceKeys.adhanVoiceLinks: '{"refaat":"https://x.org/a.mp3"}',
+        },
       );
       await openAdhan(tester);
-      final file = File('${storage.path}/adhan_voices/makkah.mp3');
-      final start = find.byTooltip('تحميل: أذان الحرم المكي');
+      final file = File('${storage.path}/adhan_voices/refaat.mp3');
+      final start = find.byTooltip('تحميل: الشيخ محمد رفعت');
       await scrollAndTap(tester, start);
       await tester.pump();
       downloads.report(50, 100);
@@ -300,26 +378,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('ليس تسجيلًا صالحًا'), findsOneWidget);
 
-      await tester.tap(start);
+      // Tapping the voice itself chooses it, once it can ring.
+      final name = find.text('الشيخ محمد رفعت');
+      await tester.ensureVisible(name);
+      await tester.pumpAndSettle();
+      await tester.tap(name);
       await tester.pump();
+      expect(preferences.muadhin, Muadhin.aaqib);
       downloads.succeed();
       await tester.pumpAndSettle();
-      expect(downloads.requested.last.host, 'upload.wikimedia.org');
+      expect(downloads.requested.last.host, 'x.org');
       expect(file.existsSync(), isTrue);
       expect(find.textContaining('محمّل، '), findsOneWidget);
+      expect(preferences.muadhin, Muadhin.refaat);
 
-      await tester.ensureVisible(find.text('أذان الحرم المكي'));
+      final delete = find.byTooltip('حذف الملف: الشيخ محمد رفعت');
+      await tester.ensureVisible(delete);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('أذان الحرم المكي'));
-      await tester.pumpAndSettle();
-      expect(preferences.muadhin, Muadhin.makkah);
-      await tester.tap(find.byTooltip('حذف الملف: أذان الحرم المكي'));
+      await tester.tap(delete);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
       await tester.pumpAndSettle();
       expect(file.existsSync(), isFalse);
       // The adhan must not depend on a file that is gone.
-      expect(preferences.muadhin, Muadhin.aaqib);
+      expect(preferences.muadhin, Muadhin.makkah);
     });
 
     testWidgets('a link of the user is checked, kept and used', (tester) async {
@@ -327,6 +409,8 @@ void main() {
       final downloads = FakeDownloads();
       final preferences = await launch(tester, downloads: downloads);
       await openAdhan(tester);
+      await scrollAndTap(tester, find.text('مشايخ بلا تسجيل مرفق'));
+      await tester.pumpAndSettle();
       await scrollAndTap(tester, find.byTooltip('إضافة رابط: الشيخ محمد رفعت'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'http://x.org/a.mp3');
@@ -345,6 +429,7 @@ void main() {
       downloads.succeed();
       await tester.pumpAndSettle();
       expect(find.textContaining('محمّل، '), findsOneWidget);
+      expect(preferences.muadhin, Muadhin.refaat);
     });
 
     testWidgets('a sound from the phone is selected, and can go again', (
@@ -355,7 +440,7 @@ void main() {
         ..nextPick = const Err(AppFailure(AppFailureKind.invalidData));
       final preferences = await launch(tester);
       await openAdhan(tester);
-      final pick = find.text('اختر صوت شيخ من جهازك (MP3)');
+      final pick = find.text('اختيار صوت شيخ من جهازك (MP3)');
       await scrollAndTap(tester, pick);
       await tester.pumpAndSettle();
       expect(find.textContaining('لا يمكن تشغيل هذا الملف'), findsOneWidget);
@@ -374,7 +459,7 @@ void main() {
       await scrollAndTap(tester, find.byTooltip('حذف الصوت'));
       await tester.pumpAndSettle();
       expect(find.text('أذان جدي'), findsNothing);
-      expect(preferences.muadhin, Muadhin.aaqib);
+      expect(preferences.muadhin, Muadhin.makkah);
     });
 
     testWidgets('reminder, silent mode and tests reach the native side', (

@@ -247,6 +247,9 @@ class PreferencesService {
 
   // --- Adhan ---
 
+  /// Whether somebody, or the first start, has chosen a voice.
+  bool get hasMuadhin => _store.getString(PreferenceKeys.muadhinId) != null;
+
   Muadhin get muadhin => enumFromKey(
     Muadhin.values,
     _store.getString(PreferenceKeys.muadhinId),

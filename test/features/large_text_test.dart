@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sakina/core/constants/app_enums.dart';
 import 'package:sakina/core/constants/reminder_kind.dart';
 import 'package:sakina/core/database/app_database.dart';
 import 'package:sakina/core/storage/preference_keys.dart';
@@ -83,8 +82,7 @@ void main() {
         ..permissions = FakeAdhanPlatform.permissionsWith(
           notifications: false,
           exactAlarms: false,
-        )
-        ..availableVoices = {Muadhin.aaqib},
+        ),
       preferences: {
         PreferenceKeys.cityId: 1,
         for (final kind in ReminderKind.values)

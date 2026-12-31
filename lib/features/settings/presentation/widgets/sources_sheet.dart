@@ -51,8 +51,15 @@ class _Sources extends StatelessWidget {
       link: 'github.com/spa5k/tafsir_api',
     ),
     (
-      title: 'الأذان المرفق',
-      detail: 'بصوت عاقب عزيز، ملكية عامة CC0، من ويكيميديا كومنز.',
+      title: 'أذان الحرم المكي',
+      detail:
+          'أذان المغرب، ٢٥ فبراير ٢٠١٢. تصوير 3omar Faruq، رخصة CC BY 3.0. '
+          'أُخذ الصوت وحده وقُصّ أوله وآخره.',
+      link: 'commons.wikimedia.org',
+    ),
+    (
+      title: 'أذان عاقب عزيز',
+      detail: 'ملكية عامة CC0، من ويكيميديا كومنز.',
       link: 'commons.wikimedia.org',
     ),
   ];

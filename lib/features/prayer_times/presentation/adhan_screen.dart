@@ -4,7 +4,6 @@ import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/features/prayer_times/application/adhan_device_providers.dart';
-import 'package:sakina/features/prayer_times/application/adhan_settings_controller.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/adhan_permission_checklist.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/adhan_reminder_form.dart';
 import 'package:sakina/features/prayer_times/presentation/widgets/muadhin_picker.dart';
@@ -19,7 +18,6 @@ class AdhanScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final permissions = ref.watch(adhanPermissionsProvider).value;
-    final settings = ref.watch(adhanSettingsControllerProvider);
     return AppPage(
       title: 'الأذان',
       children: [
@@ -30,27 +28,7 @@ class AdhanScreen extends ConsumerWidget {
         const SectionHeader('صوت المؤذن'),
         const CalmCard(padding: EdgeInsets.zero, child: MuadhinPicker()),
         const SectionHeader('التنبيه والوضع الصامت'),
-        CalmCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              const AdhanReminderForm(),
-              const Divider(),
-              SwitchListTile(
-                title: const Text('احترام الوضع الصامت للهاتف'),
-                subtitle: Text(
-                  settings.respectSilentMode
-                      ? 'يهتز الهاتف فقط إذا كان صامتًا.'
-                      : 'يرن الأذان مثل المنبه، حتى والهاتف صامت.',
-                ),
-                value: settings.respectSilentMode,
-                onChanged: ref
-                    .read(adhanSettingsControllerProvider.notifier)
-                    .setRespectSilentMode,
-              ),
-            ],
-          ),
-        ),
+        const CalmCard(padding: EdgeInsets.zero, child: AdhanReminderForm()),
         if (permissions != null) ...[
           const SectionHeader('جرّب بنفسك'),
           _TestCard(isExact: permissions.exactAlarms),

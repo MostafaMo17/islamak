@@ -39,34 +39,52 @@ sealed class AdhanSource {
 object AdhanVoices {
     const val CUSTOM = "custom"
 
-    /** In the order in which they stand in for a missing one. */
-    private val bundledIds = listOf("aaqib", "abdelbasset", "refaat", "afasy", "makkah")
+    /** In the order in which they stand in for a missing one, as in Dart. */
+    private val ids =
+        listOf("abdelbasset", "afasy", "nakshabandi", "refaat", "makkah", "aaqib")
 
-    val allIds: List<String> = bundledIds + "casablanca" + CUSTOM
+    /** The voices whose sound is part of this build. */
+    fun bundled(context: Context): List<String> = ids.filter { resourceOf(context, it) != 0 }
 
-    fun isAvailable(context: Context, id: String): Boolean = find(context, id) != null
+    fun downloaded(context: Context): List<String> = ids.filter { fileOf(context, it).canRead() }
+
+    fun hasCustom(context: Context): Boolean = AdhanPrefsStore(context).customAudioFile.exists()
 
     /** The voice itself, or `null` while its file is missing. */
     fun find(context: Context, id: String): AdhanSource? {
         if (id == CUSTOM) {
-            val file = AdhanPrefsStore(context).customAudioFile
-            return if (file.exists()) AdhanSource.Imported(file) else null
+            return if (hasCustom(context)) {
+                AdhanSource.Imported(AdhanPrefsStore(context).customAudioFile)
+            } else {
+                null
+            }
         }
-        // Written by Dart, and complete whenever it exists. Not readable before the
-        // first unlock after a restart, when a bundled voice stands in.
-        val downloaded = File(context.filesDir, "adhan_voices/$id.mp3")
-        if (downloaded.canRead()) return AdhanSource.Imported(downloaded)
-        // By name, because the files are optional. res/raw/keep.xml stops the
-        // release build from removing them as unused.
-        val resourceId = context.resources.getIdentifier("adhan_$id", "raw", context.packageName)
+        val file = fileOf(context, id)
+        if (file.canRead()) return AdhanSource.Imported(file)
+        val resourceId = resourceOf(context, id)
         return if (resourceId != 0) AdhanSource.Bundled(resourceId) else null
     }
+
+    /**
+     * Written by Dart, and complete whenever it exists. Not readable before the first
+     * unlock after a restart, when a bundled voice stands in.
+     */
+    private fun fileOf(context: Context, id: String): File =
+        File(context.filesDir, "adhan_voices/$id.mp3")
+
+    /**
+     * 0 while there is none. By name, because the files are optional: a missing one
+     * must not break the build. res/raw/keep.xml stops the release build from removing
+     * them as unused.
+     */
+    private fun resourceOf(context: Context, id: String): Int =
+        context.resources.getIdentifier("adhan_$id", "raw", context.packageName)
 
     /** The chosen voice, then any other, then the sounds of the phone. */
     fun playbackOrder(context: Context, id: String): List<AdhanSource> {
         val sources = mutableListOf<AdhanSource>()
         find(context, id)?.let { sources.add(it) }
-        for (other in bundledIds) {
+        for (other in ids) {
             if (other != id) find(context, other)?.let { sources.add(it) }
         }
         for (type in listOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_NOTIFICATION)) {

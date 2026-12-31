@@ -5,7 +5,7 @@ import 'package:sakina/core/error/app_failure.dart';
 import 'package:sakina/core/error/result.dart';
 import 'package:sakina/core/services/adhan_scheduler_service.dart';
 
-/// Stands in for `MainActivity.kt`. Grants nothing and has no voices until told.
+/// Stands in for `MainActivity.kt`. Grants nothing until told.
 class FakeAdhanPlatform implements AdhanSchedulerService {
   final List<String> calls = [];
   final List<AdhanSchedulePayload> schedules = [];
@@ -13,7 +13,9 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
 
   /// `null` behaves like a platform without a native side.
   AdhanPermissions? permissions;
-  Set<Muadhin> availableVoices = {};
+
+  /// As in the app itself.
+  Set<Muadhin> bundledVoices = {Muadhin.makkah, Muadhin.aaqib};
   String? customName;
   Result<String?> nextPick = const Ok(null);
   Result<DeviceLocation> nextLocation = const Err(
@@ -114,7 +116,11 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
   Future<Result<AdhanVoices>> getAvailableVoices() async => permissions == null
       ? const Err(AppFailure(AppFailureKind.unsupported))
       : Ok(
-          AdhanVoices(available: {...availableVoices}, customName: customName),
+          AdhanVoices(
+            bundled: bundledVoices,
+            hasCustom: customName != null,
+            customName: customName,
+          ),
         );
 
   @override
@@ -129,17 +135,13 @@ class FakeAdhanPlatform implements AdhanSchedulerService {
 
   @override
   Future<Result<String?>> pickCustomAdhanAudio() async {
-    if (nextPick case Ok(value: final name?)) {
-      customName = name;
-      availableVoices.add(Muadhin.custom);
-    }
+    if (nextPick case Ok(value: final name?)) customName = name;
     return nextPick;
   }
 
   @override
   Future<Result<void>> clearCustomAdhanAudio() async {
     customName = null;
-    availableVoices.remove(Muadhin.custom);
     return _done('clearCustomAdhanAudio', null);
   }
 

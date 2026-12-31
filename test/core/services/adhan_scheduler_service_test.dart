@@ -116,11 +116,27 @@ void main() {
         expect(activity, contains('"$name"'), reason: '${call.method} $name');
       }
     }
-    // Voices are ids on both sides.
+    // Voices are ids on both sides, and stand in for each other in one order.
     final voices = File('$root/adhan/AdhanVoices.kt').readAsStringSync();
-    for (final muadhin in Muadhin.values) {
-      expect(voices, contains('"${muadhin.key}"'), reason: muadhin.key);
-    }
+    expect(voices, contains('CUSTOM = "${Muadhin.custom.key}"'));
+    final ids = RegExp(r'ids =\s+listOf\(([^)]*)\)').firstMatch(voices)![1]!;
+    expect(ids.replaceAll(RegExp(r'["\s]'), '').split(',')..remove(''), [
+      for (final muadhin in Muadhin.values)
+        if (muadhin != Muadhin.custom) muadhin.key,
+    ]);
+  });
+
+  test('new users start with the best voice that is really there', () {
+    Muadhin standard(Set<Muadhin> bundled) =>
+        AdhanVoices(bundled: bundled).standard;
+    expect(standard({Muadhin.aaqib, Muadhin.makkah}), Muadhin.makkah);
+    expect(standard({Muadhin.makkah, Muadhin.refaat}), Muadhin.refaat);
+    expect(
+      standard({Muadhin.refaat, Muadhin.nakshabandi, Muadhin.afasy}),
+      Muadhin.afasy,
+    );
+    expect(standard({...Muadhin.values}), Muadhin.abdelbasset);
+    expect(standard({}), Muadhin.aaqib);
   });
 
   test('sends the schedule with texts ready to show', () async {
@@ -160,7 +176,9 @@ void main() {
           'sdkInt': 34,
         },
         'getAvailableVoices' => {
-          'available': ['makkah', 'custom', 'someone_new'],
+          'bundled': ['aaqib', 'makkah', 'someone_new'],
+          'downloaded': ['refaat'],
+          'hasCustom': true,
           'customName': 'أذان قديم',
         },
         'getCurrentLocation' => {
@@ -178,7 +196,9 @@ void main() {
     expect(permissions.sdkInt, 34);
 
     final voices = (await service.getAvailableVoices()).valueOrNull!;
-    expect(voices.available, {Muadhin.makkah, Muadhin.custom});
+    expect(voices.bundled, {Muadhin.makkah, Muadhin.aaqib});
+    expect(voices.downloaded, {Muadhin.refaat});
+    expect(voices.hasCustom, isTrue);
     expect(voices.customName, 'أذان قديم');
 
     final location = (await service.getCurrentLocation()).valueOrNull!;

@@ -4,7 +4,8 @@ import 'package:sakina/core/theme/app_tokens.dart';
 import 'package:sakina/core/utils/arabic_digits.dart';
 import 'package:sakina/features/prayer_times/application/adhan_settings_controller.dart';
 
-/// The reminder before the adhan and how many minutes ahead it comes.
+/// The reminder before the adhan, how many minutes ahead it comes, and what a silent
+/// phone does.
 class AdhanReminderForm extends ConsumerWidget {
   const AdhanReminderForm({super.key});
 
@@ -45,6 +46,17 @@ class AdhanReminderForm extends ConsumerWidget {
               ],
             ),
           ),
+        const Divider(),
+        SwitchListTile(
+          title: const Text('احترام الوضع الصامت للهاتف'),
+          subtitle: Text(
+            settings.respectSilentMode
+                ? 'يهتز الهاتف فقط إذا كان صامتًا.'
+                : 'يرن الأذان مثل المنبه، حتى والهاتف صامت.',
+          ),
+          value: settings.respectSilentMode,
+          onChanged: controller.setRespectSilentMode,
+        ),
       ],
     );
   }

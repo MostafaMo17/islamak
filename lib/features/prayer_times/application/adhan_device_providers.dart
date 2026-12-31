@@ -96,7 +96,7 @@ class CustomAdhanActions {
     if (settings.muadhin == Muadhin.custom) {
       await _ref
           .read(adhanSettingsControllerProvider.notifier)
-          .setMuadhin(Muadhin.aaqib);
+          .useStandardVoice();
     }
   }
 }

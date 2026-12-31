@@ -25,9 +25,7 @@ final class VoiceDownloading extends AdhanVoiceStatus {
 }
 
 final class VoiceDownloadable extends AdhanVoiceStatus {
-  const VoiceDownloadable({this.sizeKb, this.failure});
-
-  final int? sizeKb;
+  const VoiceDownloadable({this.failure});
 
   /// Why the last attempt did not work.
   final AppFailure? failure;

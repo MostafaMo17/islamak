@@ -30,7 +30,7 @@ answers every method and knows every argument.
 | `scheduleSingleTest`, `scheduleTestPreAdhanReminder` | `seconds` | – |
 | `scheduleReminders` | `reminders` | – |
 | `takeLaunchRoute` | – | Route of the reminder that started the app, once |
-| `getAvailableVoices` | – | `available`: ids, `customName?` |
+| `getAvailableVoices` | – | `bundled`, `downloaded`: ids, `hasCustom`, `customName?` |
 | `previewAdhan` | `muadhinId` | – |
 | `stopPreview` | – | – |
 | `pickCustomAdhanAudio` | – | Name of the sound, `null` if cancelled |

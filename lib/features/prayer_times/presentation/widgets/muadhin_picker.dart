@@ -14,8 +14,8 @@ import 'package:sakina/features/prayer_times/presentation/widgets/voice_link_she
 import 'package:sakina/shared/widgets/confirm_dialog.dart';
 import 'package:sakina/shared/widgets/thin_progress_bar.dart';
 
-/// The voices with what each one needs: preview, download, a link, or a file from
-/// the phone.
+/// The voices that can ring, the ones inside the app first. Voices without a sound
+/// wait in a closed list, where the user can add one.
 class MuadhinPicker extends ConsumerWidget {
   const MuadhinPicker({super.key});
 
@@ -24,34 +24,59 @@ class MuadhinPicker extends ConsumerWidget {
     // Without a native side nothing can be played, so files do not matter.
     final native = ref.watch(adhanVoicesProvider).value;
     final library = ref.watch(adhanVoiceLibraryProvider).value;
+    final selected = ref.watch(
+      adhanSettingsControllerProvider.select((s) => s.muadhin),
+    );
+    Widget tile(Muadhin voice) => _VoiceTile(
+      key: ValueKey(voice),
+      voice: voice,
+      detail: voice.styleAr,
+      status: native == null ? null : library?[voice],
+    );
+    final voices = Muadhin.values.where((voice) => voice != Muadhin.custom);
+    if (native == null || library == null) {
+      return Column(children: [for (final voice in voices) tile(voice)]);
+    }
+    final bundled = voices.where((voice) => library[voice] is VoiceBundled);
+    // The chosen one stays in sight, even when its file is gone.
+    final silent = voices.where(
+      (voice) => library[voice] is VoiceUnavailable && voice != selected,
+    );
     return Column(
       children: [
-        for (final voice in Muadhin.values)
-          if (voice != Muadhin.custom)
-            _VoiceTile(
-              voice: voice,
-              detail: voice.styleAr,
-              status: native == null ? null : library?[voice],
-            ),
-        if (native != null) ...[
-          if (native.available.contains(Muadhin.custom))
-            _VoiceTile(
-              voice: Muadhin.custom,
-              detail: native.customName ?? Muadhin.custom.styleAr,
-              status: const VoiceBundled(),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _pick(context, ref),
-                icon: const Icon(Icons.library_music_outlined, size: 18),
-                label: const Text('اختر صوت شيخ من جهازك (MP3)'),
-              ),
+        for (final voice in bundled) tile(voice),
+        for (final voice in voices)
+          if (!bundled.contains(voice) && !silent.contains(voice)) tile(voice),
+        if (native.hasCustom)
+          _VoiceTile(
+            voice: Muadhin.custom,
+            detail: native.customName ?? Muadhin.custom.styleAr,
+            status: const VoiceBundled(),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _pick(context, ref),
+              icon: const Icon(Icons.library_music_outlined, size: 18),
+              label: const Text('اختيار صوت شيخ من جهازك (MP3)'),
             ),
           ),
-        ],
+        ),
+        if (silent.isNotEmpty)
+          ExpansionTile(
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: const Text('مشايخ بلا تسجيل مرفق'),
+            subtitle: Text(
+              'أضف ملفًا أو رابطًا لتسمعهم',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            children: [for (final voice in silent) tile(voice)],
+          ),
       ],
     );
   }
@@ -79,6 +104,7 @@ class _VoiceTile extends ConsumerWidget {
     required this.voice,
     required this.detail,
     required this.status,
+    super.key,
   });
 
   final Muadhin voice;
@@ -87,10 +113,11 @@ class _VoiceTile extends ConsumerWidget {
   /// `null` when it is unknown or does not matter.
   final AdhanVoiceStatus? status;
 
-  String? get _badge => switch (status) {
+  String? _badge({required bool isSelected}) => switch (status) {
     null => null,
+    VoiceUnavailable() => isSelected ? 'ملفه غير موجود، فيرن صوت آخر.' : null,
     _ when voice == Muadhin.custom => 'جاهز',
-    VoiceBundled() => 'مدمج',
+    VoiceBundled() => 'مدمج · جاهز',
     VoiceDownloaded(:final bytes) => 'محمّل، ${formatFileSize(bytes)}',
     VoiceDownloading(:final progress) =>
       progress == null
@@ -103,11 +130,7 @@ class _VoiceTile extends ConsumerWidget {
       AppFailureKind.platform => 'لا توجد مساحة كافية على الهاتف.',
       _ => 'انقطع الاتصال. حاول مرة أخرى.',
     },
-    VoiceDownloadable(:final sizeKb) =>
-      sizeKb == null
-          ? 'جاهز للتحميل'
-          : 'جاهز للتحميل، ${formatFileSize(sizeKb * 1024)}',
-    VoiceUnavailable() => 'غير متاح للتحميل: أضف رابطًا أو اختر من جهازك',
+    VoiceDownloadable() => 'جاهز للتحميل',
   };
 
   @override
@@ -115,10 +138,10 @@ class _VoiceTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final status = this.status;
-    final badge = _badge;
     final isSelected = ref.watch(
       adhanSettingsControllerProvider.select((s) => s.muadhin == voice),
     );
+    final badge = _badge(isSelected: isSelected);
     return ListTile(
       selected: isSelected,
       leading: Icon(
@@ -130,9 +153,6 @@ class _VoiceTile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(detail),
-          // The licences ask to name the author wherever the sound is offered.
-          if (!voice.isBundled && voice.licenseNote != null)
-            Text(voice.licenseNote!, style: theme.textTheme.labelSmall),
           if (badge != null)
             Text(
               badge,
@@ -157,9 +177,30 @@ class _VoiceTile extends ConsumerWidget {
             ),
       onTap: () {
         ref.read(hapticsServiceProvider).selection();
-        ref.read(adhanSettingsControllerProvider.notifier).setMuadhin(voice);
+        _choose(context, ref);
       },
     );
+  }
+
+  void _choose(BuildContext context, WidgetRef ref) {
+    switch (status) {
+      case null || VoiceBundled() || VoiceDownloaded():
+        ref.read(adhanSettingsControllerProvider.notifier).setMuadhin(voice);
+      case VoiceDownloadable():
+        ref.read(adhanVoiceLibraryProvider.notifier).downloadAndChoose(voice);
+      case VoiceUnavailable():
+        _addLink(context, ref);
+      case VoiceDownloading():
+        break;
+    }
+  }
+
+  Future<void> _addLink(BuildContext context, WidgetRef ref) async {
+    final library = ref.read(adhanVoiceLibraryProvider.notifier);
+    final link = await showVoiceLinkSheet(context, voice);
+    if (link == null) return;
+    await library.setLink(voice, link);
+    await library.downloadAndChoose(voice);
   }
 
   List<Widget> _actions(
@@ -197,12 +238,7 @@ class _VoiceTile extends ConsumerWidget {
         VoiceUnavailable() => IconButton(
           tooltip: 'إضافة رابط: ${voice.labelAr}',
           icon: const Icon(Icons.add_link),
-          onPressed: () async {
-            final link = await showVoiceLinkSheet(context, voice);
-            if (link == null) return;
-            await library.setLink(voice, link);
-            await library.download(voice);
-          },
+          onPressed: () => _addLink(context, ref),
         ),
         VoiceBundled() when voice == Muadhin.custom => IconButton(
           tooltip: 'حذف الصوت',

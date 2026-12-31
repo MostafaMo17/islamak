@@ -3,13 +3,14 @@ import 'dart:math';
 import 'dart:typed_data';
 
 /// Whether [file] really is a sound: not an error page, not cut off at the start
-/// and not empty. Knows MP3 and WebM.
+/// and not empty. Knows MP3, Ogg and WebM.
 Future<bool> isPlayableAudioFile(File file, {int minBytes = 20 * 1024}) async {
   if (await file.length() < minBytes) return false;
   final reader = await file.open();
   try {
     var bytes = await reader.read(min(await file.length(), 256 * 1024));
     if (_startsWith(bytes, const [0x1A, 0x45, 0xDF, 0xA3])) return true;
+    if (_startsWith(bytes, const [0x4F, 0x67, 0x67, 0x53])) return true;
     // Cover pictures in front of the sound can be larger than what was read.
     final tag = _tagLength(bytes);
     if (tag > 0) {

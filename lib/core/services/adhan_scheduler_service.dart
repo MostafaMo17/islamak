@@ -143,22 +143,42 @@ final class AdhanPermissions {
       notifications && exactAlarms && fullScreenIntent && batteryUnrestricted;
 }
 
-/// Which voices have a sound file.
+/// Which voices have a sound file, and where it comes from.
 final class AdhanVoices {
-  const AdhanVoices({required this.available, this.customName});
+  const AdhanVoices({
+    this.bundled = const {},
+    this.downloaded = const {},
+    this.hasCustom = false,
+    this.customName,
+  });
 
   factory AdhanVoices.fromMap(Map<String, Object?> map) {
-    final keys = (map['available']! as List<Object?>).toSet();
-    return AdhanVoices(
-      available: {
+    Set<Muadhin> read(String name) {
+      final keys = (map[name]! as List<Object?>).toSet();
+      return {
         for (final muadhin in Muadhin.values)
           if (keys.contains(muadhin.key)) muadhin,
-      },
+      };
+    }
+
+    return AdhanVoices(
+      bundled: read('bundled'),
+      downloaded: read('downloaded'),
+      hasCustom: map['hasCustom']! as bool,
       customName: map['customName'] as String?,
     );
   }
 
-  final Set<Muadhin> available;
+  /// Part of the app itself.
+  final Set<Muadhin> bundled;
+  final Set<Muadhin> downloaded;
+
+  /// Whether [Muadhin.custom] has its file.
+  final bool hasCustom;
+
+  /// The voice of somebody who has not chosen one.
+  Muadhin get standard =>
+      Muadhin.values.firstWhere(bundled.contains, orElse: () => Muadhin.aaqib);
 
   /// Name of the file behind [Muadhin.custom].
   final String? customName;

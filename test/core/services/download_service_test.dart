@@ -197,6 +197,10 @@ void main() {
       await check([0x1A, 0x45, 0xDF, 0xA3, ...List.filled(30000, 1)]),
       isTrue,
     );
+    expect(
+      await check([...'OggS'.codeUnits, ...List.filled(30000, 1)]),
+      isTrue,
+    );
     expect(await check(mp3.sublist(0, 5000)), isFalse, reason: 'too short');
     expect(await check(List.filled(30000, 0xFF)), isFalse);
     expect(await check(List.generate(30000, (i) => i * 7 % 256)), isFalse);

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakina/core/constants/app_enums.dart';
+import 'package:sakina/core/services/adhan_scheduler_service.dart';
 import 'package:sakina/core/storage/preferences_service.dart';
 import 'package:sakina/features/prayer_times/domain/prayer_settings.dart';
 
@@ -10,7 +13,31 @@ final adhanSettingsControllerProvider =
 
 class AdhanSettingsController extends Notifier<AdhanSettings> {
   @override
-  AdhanSettings build() => _read(ref.watch(preferencesServiceProvider));
+  AdhanSettings build() {
+    final preferences = ref.watch(preferencesServiceProvider);
+    if (!preferences.hasMuadhin) unawaited(_chooseFirstVoice(preferences));
+    return _read(preferences);
+  }
+
+  /// New users begin with the best voice that this build contains. Whoever used the
+  /// app before keeps the voice they have been hearing.
+  Future<void> _chooseFirstVoice(PreferencesService preferences) async {
+    final voice = preferences.onboardingCompleted
+        ? preferences.muadhin
+        : await _standardVoice();
+    if (voice == null || !ref.mounted || preferences.hasMuadhin) return;
+    await setMuadhin(voice);
+  }
+
+  /// `null` where there is no native side.
+  Future<Muadhin?> _standardVoice() async =>
+      (await ref.read(adhanSchedulerServiceProvider).getAvailableVoices())
+          .valueOrNull
+          ?.standard;
+
+  /// For when the chosen voice has lost its file.
+  Future<void> useStandardVoice() async =>
+      setMuadhin(await _standardVoice() ?? Muadhin.aaqib);
 
   Future<void> setMuadhin(Muadhin muadhin) =>
       _save((p) => p.setMuadhin(muadhin));

@@ -257,7 +257,9 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun readVoices(): Map<String, Any?> = mapOf(
-        "available" to AdhanVoices.allIds.filter { AdhanVoices.isAvailable(this, it) },
+        "bundled" to AdhanVoices.bundled(this),
+        "downloaded" to AdhanVoices.downloaded(this),
+        "hasCustom" to AdhanVoices.hasCustom(this),
         "customName" to AdhanPrefsStore(this).customAudioName,
     )
 
